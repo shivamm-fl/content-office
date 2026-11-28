@@ -1,6 +1,6 @@
 """Save finished learnai reels in the Office private Saved reels library (KV), then write the staging manifest.
   python scripts/save_library_items.py <out_dir> <items.json>   items: [{"id","folder","title","duration_s","track"}]
-No approval, schedule or post (company rule 1). Mirrors tools/save_daily_office_20261102.py. Replaces only a version this tool delivered (office-delivery.json)."""
+No approval, schedule or post (company rule 1). Videos of 25 MiB or more go to KV in 20 MiB parts (video_parts/video_size). Mirrors tools/save_daily_office_20261102.py. Replaces only a version this tool delivered (office-delivery.json)."""
 import concurrent.futures, hashlib, json, os, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -10,6 +10,7 @@ NS = "99c28111858b4e5fbbeae1b6b663211a"; WR = ROOT / "apps/api/node_modules/wran
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 ITEMS = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 def digest(b): return hashlib.sha256(b).hexdigest()
+PART = 20 * 1024 * 1024   # = VIDEO_PART in apps/api/src/library.ts
 def kv(*args, missing=False):
     r = subprocess.run(["node", str(WR), "kv", *args, "--namespace-id", NS, "--remote"], cwd=ROOT / "apps/api", env=dict(os.environ, CI="true", NO_COLOR="1"), capture_output=True)
     if r.returncode:
@@ -28,13 +29,22 @@ for it in ITEMS:
     youtube = (T / "social" / f"{it['folder']}.youtube.txt").read_text(encoding="utf-8")
     vh, ch = digest(video.read_bytes()), digest(cover.read_bytes())
     version = digest((vh + ch + caption + youtube).encode())[:16]
-    assert video.stat().st_size < 25 * 1024 * 1024 and cover.stat().st_size < 25 * 1024 * 1024
+    assert cover.stat().st_size < 25 * 1024 * 1024
+    vsize = video.stat().st_size; parts = -(-vsize // PART) if vsize >= 25 * 1024 * 1024 else 0   # KV caps a value at 25 MiB: bigger videos go in parts
+    assert parts <= 50, "video too large"
     own.append(dict(item=it["id"], title=it["title"], track=it.get("track", "generic"), folder=it["folder"], version=version, duration_s=it["duration_s"],
                     caption=caption, youtube=youtube, video_sha256=vh, cover_sha256=ch, saved_at=datetime.now(timezone.utc).isoformat(),
                     production_date_ist=datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat(), owner_approved=False, published=False,
-                    review_scope="Rendered on GitHub runner; full decode, frame sheets and cover inspected; facts from fetched primary pages. No human listening claimed."))
-    for kind, path, sha in (("video", video, vh), ("cover", cover, ch)):
-        assets.append(dict(key=f"reel-library/{TEAM}/{it['id']}/{version}/{'video.mp4' if kind == 'video' else 'cover.png'}", path=path, sha=sha, item=it["id"], kind=kind))
+                    review_scope="Rendered on GitHub runner; full decode, frame sheets and cover inspected; facts from fetched primary pages. No human listening claimed.",
+                    **(dict(video_parts=parts, video_size=vsize) if parts else {})))
+    base = f"reel-library/{TEAM}/{it['id']}/{version}"
+    assets.append(dict(key=f"{base}/cover.png", path=cover, sha=ch, item=it["id"], kind="cover"))
+    if not parts: assets.append(dict(key=f"{base}/video.mp4", path=video, sha=vh, item=it["id"], kind="video"))
+    else:
+        data = video.read_bytes(); pdir = OUT / "parts" / it["id"]; pdir.mkdir(parents=True, exist_ok=True)
+        for i in range(parts):
+            chunk = data[i * PART:(i + 1) * PART]; f = pdir / f"video.mp4.part{i}"; f.write_bytes(chunk)
+            assets.append(dict(key=f"{base}/video.mp4.part{i}", path=f, sha=digest(chunk), item=it["id"], kind=f"video part {i}"))
 
 before = manifest(); (OUT / f"{TEAM}-library-backup.json").write_text(json.dumps(before, ensure_ascii=False, indent=2), encoding="utf-8")
 ids = {x["item"] for x in own}

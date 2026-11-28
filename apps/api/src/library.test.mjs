@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseLibrary, loadLibrary, assetKey, libraryPreview, savedReels, mediaResponse, approvalMatches, approvedLibraryReels, libraryHandover } from './library.ts';
+import { parseLibrary, loadLibrary, assetKey, libraryPreview, savedReels, mediaResponse, approvalMatches, approvedLibraryReels, libraryHandover, partedVideoResponse, partKey, VIDEO_PART } from './library.ts';
 import { buildCalendar } from './calendar.ts';
 const item={item:'b001',title:'Two Sum',track:'blind75',version:'a'.repeat(16),folder:'b001_two_sum',duration_s:78,caption:'caption',youtube:'youtube',video_sha256:'a'.repeat(64),cover_sha256:'b'.repeat(64),saved_at:'2026-11-02'};
 test('invalid imported metadata cannot select arbitrary paths or URLs',()=>{
@@ -49,4 +49,25 @@ test('approved private reel enters the normal ready list with a cover and exact-
   assert.throws(()=>libraryHandover('dsa',{...item,caption:'edited'},record),/not approved/);
   assert.equal(approvedLibraryReels('dsa',[item],{}).length,0);
   const handed=buildCalendar({team:'dsa',publishing:true,now:Date.now(),cfg:{},status:{},office:approved,posts:[{item:'b001',status:'handing_over'}],slots:false});assert.equal(handed.ready.length,0);
+});
+test('a video over the KV value cap is saved in parts and served part by part',async()=>{
+  const size=2*VIDEO_PART+5;const big={...item,video_parts:3,video_size:size};
+  assert.equal(parseLibrary({items:[big]}).length,1);
+  for(const bad of [{...item,video_parts:2,video_size:size},{...item,video_parts:3},{...item,video_parts:1,video_size:10},{...item,video_parts:3.5,video_size:size}])
+    assert.equal(parseLibrary({items:[bad]}).length,0);
+  assert.equal(partKey('learnai',big,2),`reel-library/learnai/b001/${big.version}/video.mp4.part2`);
+  const all=new Uint8Array(size);for(let i=0;i<size;i++)all[i]=i%251;
+  const asked=[];const getPart=async i=>{asked.push(i);return all.slice(i*VIDEO_PART,Math.min(size,(i+1)*VIDEO_PART)).buffer;};
+  const full=await partedVideoResponse(getPart,size,3,'abc',null);
+  assert.equal(full.status,200);assert.equal(full.headers.get('Content-Length'),String(size));
+  const got=new Uint8Array(await full.arrayBuffer());assert.equal(got.length,size);assert.equal(got[VIDEO_PART+7],(VIDEO_PART+7)%251);assert.equal(got[size-1],(size-1)%251);
+  asked.length=0;
+  const seek=await partedVideoResponse(getPart,size,3,'abc',`bytes=${VIDEO_PART-2}-`);
+  assert.equal(seek.status,206);assert.deepEqual(asked,[0]);
+  assert.equal(seek.headers.get('Content-Range'),`bytes ${VIDEO_PART-2}-${VIDEO_PART-1}/${size}`);
+  assert.deepEqual([...new Uint8Array(await seek.arrayBuffer())],[(VIDEO_PART-2)%251,(VIDEO_PART-1)%251]);
+  const tail=await partedVideoResponse(getPart,size,3,'abc','bytes=-3');
+  assert.equal(tail.headers.get('Content-Range'),`bytes ${size-3}-${size-1}/${size}`);
+  assert.deepEqual([...new Uint8Array(await tail.arrayBuffer())],[(size-3)%251,(size-2)%251,(size-1)%251]);
+  assert.equal((await partedVideoResponse(getPart,size,3,'abc',`bytes=${size}-`)).status,416);
 });

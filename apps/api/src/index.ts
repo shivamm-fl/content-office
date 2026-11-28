@@ -7,7 +7,7 @@ import { renderTranscript } from "./ops";
 import { verifyGithubOidc } from "./oidc";
 import { Office, type Env } from "./office";
 import { TEAMS, team as getTeam } from "./teams";
-import { assetKey, loadLibrary, savedReels, libraryPreview, mediaResponse } from "./library";
+import { assetKey, partKey, loadLibrary, savedReels, libraryPreview, mediaResponse, partedVideoResponse } from "./library";
 
 export { Office };
 
@@ -156,6 +156,8 @@ app.get("/api/teams/:team/library/:item/:version/:kind", async (c) => {
   if(!slug || (kind!=="video"&&kind!=="cover"))return bad(c,404,"not found");
   const entry=(await loadLibrary(c.env.TRANSCRIPTS,slug)).find(x=>x.item===item&&x.version===version);
   if(!entry)return bad(c,404,"not found");
+  if(kind==="video"&&entry.video_parts&&entry.video_size)
+    return partedVideoResponse(i=>c.env.TRANSCRIPTS.get(partKey(slug,entry,i),"arrayBuffer"),entry.video_size,entry.video_parts,entry.video_sha256,c.req.header("Range")??null);
   const bytes=await c.env.TRANSCRIPTS.get(assetKey(slug,entry,kind),"arrayBuffer");
   if(!bytes)return bad(c,404,"not found");
   return mediaResponse(bytes,kind==="video"?"video/mp4":"image/png",kind==="video"?entry.video_sha256:entry.cover_sha256,c.req.header("Range")??null);
