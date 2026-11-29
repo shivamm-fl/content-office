@@ -1,0 +1,119 @@
+{
+ "tts": "owner_v4",
+ "v4_voice": "Shivam",
+ "audio": "v2",
+ "tone": "calm",
+ "scenes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K"
+ ],
+ "min": {
+  "A": 2.0,
+  "B": 2.0,
+  "C": 2.0,
+  "D": 2.0,
+  "E": 2.0,
+  "F": 2.0,
+  "G": 2.0,
+  "H": 2.0,
+  "I": 2.0,
+  "J": 2.0,
+  "K": 2.0
+ },
+ "tail": {},
+ "cues": [
+  [
+   "impact",
+   null,
+   null,
+   0.05
+  ],
+  [
+   "tick",
+   "B",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "C",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "D",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "E",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "F",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "G",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "H",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "I",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "J",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "K",
+   0,
+   0
+  ]
+ ],
+ "copy": {
+  "hi": {
+   "A": "[warm, conversational] लगातार k numbers का सबसे बड़ा sum, हर window दोबारा जोड़े बिना कैसे निकालोगे?",
+   "B": "Problem: एक array है और एक number k। लगातार k numbers का सबसे बड़ा sum निकालो। Given: two, one, five, one, three, two, और k equals three। Answer nine, यानी five, one, three।",
+   "C": "Brute force: हर starting index से k numbers जोड़ो। Two, one, five: eight। One, five, one: seven। Five, one, three: nine। One, three, two: six। Answer सही है, पर हर window में k additions। Hundred thousand numbers और k one thousand हो, तो लगभग ninety-nine million additions, यानी O of n times k। Python में run किया, six seconds लगे।",
+   "D": "Bottleneck देखो। पहली window two, one, five, दूसरी one, five, one। One और five दोनों windows में हैं, फिर भी दोबारा जोड़े गए, क्योंकि हर window नए सिरे से जुड़ रही है।",
+   "E": "[thoughtful] तो window को हर बार नए सिरे से मत जोड़ो, उसे खिसकाओ। अगली window में एक number अंदर आता है, और एक बाहर जाता है। तो new sum equals old sum, plus अंदर आने वाला, minus बाहर जाने वाला। इसे sliding window कहते हैं: लगातार elements का एक हिस्सा, जिसके हर step पर सिर्फ़ किनारे बदलते हैं।",
+   "F": "Dry run। पहली window two, one, five: sum eight, best eight। One अंदर, two बाहर: eight plus one minus two, seven। Three अंदर, one बाहर: seven plus three minus one, nine, best nine। Two अंदर, five बाहर: nine plus two minus five, six। Answer nine।",
+   "G": "Code: s equals sum of first k numbers। फिर r को k से n तक चलाओ: s plus equals a of r minus a of r minus k, और best equals max of best and s।",
+   "H": "उसी hundred thousand numbers पर अब लगभग two hundred thousand operations, और zero point zero two seconds। हर number एक बार अंदर आता है और एक बार बाहर, तो time O of n, और extra space O of one।",
+   "I": "[curious] Signal याद रखो: सवाल में लगातार elements हों, यानी subarray या substring। और window का size हमेशा fixed नहीं होता। कई problems में right किनारा बढ़ाते जाते हैं, और condition टूटे तो left किनारे से छोटा करते हैं। Idea वही: किनारे बदलो, बीच का दोबारा मत गिनो।",
+   "J": "[warm, conversational] Interview में बोलो: लगातार elements की window पर हर बार पूरा sum दोबारा मत निकालो। अंदर आने वाला जोड़ो, बाहर जाने वाला घटाओ। Brute force O of n times k, sliding window O of n।",
+   "K": "[curious] अब बताओ: array four, two, one, seven, eight, one, two, और k equals two। सबसे बड़ा sum क्या होगा? Comment करो।"
+  }
+ },
+ "hook_type": "direct_question",
+ "sources": [],
+ "approved": "owner 2026-11-29 (scripts reviewed in chat, then: 'bana')"
+}
