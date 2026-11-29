@@ -1,0 +1,98 @@
+{
+ "tts": "owner_v4",
+ "v4_voice": "Shivam",
+ "audio": "v2",
+ "tone": "calm",
+ "scenes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H"
+ ],
+ "min": {
+  "A": 2.0,
+  "B": 2.0,
+  "C": 2.0,
+  "D": 2.0,
+  "E": 2.0,
+  "F": 2.0,
+  "G": 2.0,
+  "H": 2.0
+ },
+ "tail": {},
+ "cues": [
+  [
+   "impact",
+   null,
+   null,
+   0.05
+  ],
+  [
+   "tick",
+   "B",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "C",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "D",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "E",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "F",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "G",
+   0,
+   0
+  ],
+  [
+   "tick",
+   "H",
+   0,
+   0
+  ]
+ ],
+ "copy": {
+  "hi": {
+   "A": "[warm, conversational] Anthropic के interview में पूछा गया: embedding model upgrade करना है। पुराने और नए embeddings एक ही index में mix कर सकते हो?",
+   "B": "[thoughtful] तुम्हारा जवाब होना चाहिए: नहीं। Query और documents एक ही model से embed होने चाहिए। Model बदला, तो पूरा corpus नए model से दोबारा embed करो।",
+   "C": "[curious] Tempting idea: दोनों models के vectors three eighty four dimensions के हैं, तो नए documents नए model से डालते जाओ। मैंने run करके देखा। चार documents, सवाल: \"How do I get a refund?\" सब नए model से, तो refund वाला document zero point seven seven score के साथ पहले नंबर पर। सिर्फ़ उसी document को पुराने model का रहने दिया, तो score zero point two four, और वो चौथे नंबर पर, canteen के menu से भी नीचे।",
+   "D": "क्यों? हर model ने अपने तरीके से सीखा है कि vector की कौन सी direction किस मतलब की है। Dimension same होने से गणित चल जाता है, मतलब नहीं मिलता।",
+   "E": "[thoughtful] तो upgrade ऐसे करो। पहला step: नए model के लिए नया index। Search तब तक पुराने index से चलती रहे। दूसरा step: हर नया या बदला document दोनों index में लिखो, और पुराने सारे documents को उनके original text से नए model में embed करके भरो। तीसरा step: real user queries पर दोनों की तुलना करो, जैसे recall at ten, यानी सही document top ten में आया या नहीं। नया बेहतर निकले, तब search और query दोनों नए model पर switch करो।",
+   "F": "[curious] ध्यान रहे, re-embed के लिए original text चाहिए। सिर्फ़ vectors रखे थे, तो text वापस source से लाना पड़ेगा। इसलिए हर chunk के साथ उसका text और model का नाम भी store करो।",
+   "G": "[warm, conversational] Interview में बोलो: नहीं, अलग models के vectors अलग space में होते हैं, dimension same हो तब भी। नया index बनाओ, writes दोनों में करो, पूरा corpus re-embed करो, real queries पर eval करो, फिर switch करो।",
+   "H": "[curious] अब बताओ: migration चल रहा है। Users की search किस index से चलेगी, पुराने या नए? Comment करो।"
+  }
+ },
+ "hook_type": "company_specific",
+ "company": "Anthropic",
+ "company_source": "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
+ "sources": [
+  "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
+  "https://www.mongodb.com/docs/voyageai/tutorials/migrate-embedding-model/",
+  "https://qdrant.tech/documentation/tutorials-operations/embedding-model-migration/"
+ ],
+ "approved": "owner 2026-11-29 (scripts reviewed in chat, then: 'bana')"
+}

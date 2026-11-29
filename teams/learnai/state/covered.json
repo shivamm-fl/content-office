@@ -1646,6 +1646,45 @@
     "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
     "https://platform.claude.com/docs/en/about-claude/models/overview"
    ]
+  },
+  {
+   "id": "q177",
+   "day": null,
+   "title": "Agentic RAG or a fixed RAG pipeline: when which? (Apple)",
+   "track": "interview",
+   "status": "built",
+   "production_date_ist": "2026-11-29",
+   "owner_approved": false,
+   "hook_type": "company_specific",
+   "company": "Apple",
+   "company_source": "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
+   "company_label": "Apple · Glassdoor, 2026",
+   "question_no": "073",
+   "topic": "Fixed pipeline (one search, one LLM call) is the cheap, fast, predictable default; agentic RAG when the next search depends on the previous result (multi-step questions). Cost: more LLM calls, latency, compounding errors; cap steps, log each step, start fixed and add agentic for the multi-step questions evals show failing. Script approved 2026-11-29 ('bana'); voiced and built 2026-11-29 (state/scripts/q177.txt).",
+   "sources": [
+    "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ]
+  },
+  {
+   "id": "q178",
+   "day": null,
+   "title": "Upgrade the embedding model: mix old and new vectors in one index? (Anthropic)",
+   "track": "interview",
+   "status": "built",
+   "production_date_ist": "2026-11-29",
+   "owner_approved": false,
+   "hook_type": "company_specific",
+   "company": "Anthropic",
+   "company_source": "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
+   "company_label": "Anthropic · DataInterview, 2026",
+   "question_no": "074",
+   "topic": "No: vectors from different models are not comparable even at the same dimension; re-embed the whole corpus. New index, dual writes, backfill from original text, eval on real queries (recall@10), then switch search and query model. Demo (run 2026-11-29, reel-lab/briefs/daily-20261129/mix_demo2.py): all-MiniLM-L6-v2 (old) vs bge-small-en-v1.5 (new), both 384 dims; refund doc 0.769 rank 1 all-new, 0.244 rank 4 when left on the old model (canteen 0.391). Script approved 2026-11-29 ('bana'); voiced and built 2026-11-29 (state/scripts/q178.txt).",
+   "sources": [
+    "https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported",
+    "https://www.mongodb.com/docs/voyageai/tutorials/migrate-embedding-model/",
+    "https://qdrant.tech/documentation/tutorials-operations/embedding-model-migration/"
+   ]
   }
  ]
 }

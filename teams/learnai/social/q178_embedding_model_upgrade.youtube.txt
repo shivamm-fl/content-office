@@ -1,0 +1,10 @@
+Upgrading the embedding model: can you mix old and new vectors in one index? (Anthropic AI interview)
+
+No. Query and document vectors must come from the same model, even when both models have the same dimension. In our own run (all-MiniLM-L6-v2 as the old model, bge-small-en-v1.5 as the new one, both 384 dimensions), the refund document scored 0.77 and ranked first when everything used the new model; left on the old model it scored 0.24 and fell to fourth, below the canteen menu. Migrate with a new index, dual writes plus a backfill from the original text, an eval on real queries (recall@10), then switch search and the query model together.
+
+Sources:
+https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported
+https://www.mongodb.com/docs/voyageai/tutorials/migrate-embedding-model/
+https://qdrant.tech/documentation/tutorials-operations/embedding-model-migration/
+
+AI-assisted visuals and narration.

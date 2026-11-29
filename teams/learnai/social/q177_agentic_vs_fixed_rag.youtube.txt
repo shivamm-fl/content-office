@@ -1,0 +1,9 @@
+Agentic RAG vs fixed RAG pipeline: when to use which (Apple AI interview)
+
+Use a fixed pipeline (one search, top chunks, one LLM call) when a single retrieval answers the question: it is cheaper, faster and predictable, so it is the default. Use agentic RAG when the next search depends on the result of the previous one: the model calls search as a tool in a loop and decides each step. The cost is more LLM calls, more latency and errors that compound across steps, so cap the steps and log each one. The "three LLM calls" example in the video is an illustration.
+
+Sources:
+https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported
+https://www.anthropic.com/engineering/building-effective-agents
+
+AI-assisted visuals and narration.

@@ -1,0 +1,15 @@
+Day 31/150: Cache bhar gaya aur naya data aaya. Kaun si key niklegi? LRU vs LFU.
+
+Cache bhara ho to nayi key ke liye ek purani key nikalni padti hai, ise eviction kehte hain. Jo key nikli, uski agli read database tak jaati hai, yaani dheemi.
+
+LRU (least recently used): jo key sabse lambe samay se nahi padhi gayi, woh bahar. Example: 3 slots, Homepage 3 baar padha, phir B, phir C. Ek report D aur E ko ek-ek baar padhti hai. LRU mein D ne Homepage nikala, E ne B. Ab Homepage khola to cache miss.
+
+LFU (least frequently used): har key ki read ginti rakho, sabse kam ginti wali bahar. Wahi reads: Homepage ki ginti 3, baaki sab 1. D ne B nikala, E ne C. Homepage bacha raha, cache hit.
+
+LFU ki kamzori: kal ki viral reel ki ginti itni badi hai ki woh cache mein atki rehti hai. Isliye ginti samay ke saath ghataayi jaati hai (decay). Redis mein default par counter har 1 minute mein ghatta hai.
+
+Kab kaun sa: koi khaas wajah na ho to LRU achha default hai. Kuch keys hamesha hot hon aur beech mein bade scans aayein, to LFU.
+
+Comment karke batao: 3 slots, LRU. Reads A, B, C, A, D. D aane par kaun si key niklegi?
+
+#SystemDesign #Caching #Backend

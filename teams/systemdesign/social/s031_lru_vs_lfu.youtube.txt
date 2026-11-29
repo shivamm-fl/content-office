@@ -1,0 +1,8 @@
+LRU vs LFU Cache Eviction: Which Key Leaves When the Cache Is Full
+
+When a cache is full, a new key needs an old one to leave (eviction), and the evicted key's next read goes to the slower database. LRU (least recently used) evicts the key read longest ago: simple and quick to adapt when the access pattern shifts, but a one-time scan can push hot keys out. LFU (least frequently used) evicts the key with the lowest read count: hot keys survive scans, but the count must decay over time so that keys that were popular yesterday do not stay forever; Redis decays the LFU counter every minute by default (lfu-decay-time 1). Redis recommends allkeys-lru as a good default when a subset of keys gets far more reads than the rest. The read sequence and the viral-reel count in the video are an illustration; the LRU and LFU results were checked with a small simulation.
+
+Sources:
+https://redis.io/docs/latest/develop/reference/eviction/
+
+AI-assisted visuals and narration.

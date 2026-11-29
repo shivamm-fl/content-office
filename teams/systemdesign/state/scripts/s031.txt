@@ -1,0 +1,17 @@
+[warm, conversational] Cache भर गया, और नया data आया। किसे निकालोगे?
+
+Cache यानी data की copy, fast memory में, और memory limited है। Cache भर जाए, तो नई key के लिए कोई पुरानी key निकालनी पड़ती है। इसे eviction कहते हैं। और जो key निकली, उसकी अगली read database तक जाएगी, यानी धीमी।
+
+पहला तरीका, LRU, यानी least recently used: जो key सबसे लंबे समय से नहीं पढ़ी गई, वो बाहर। सोच ये है कि जो अभी पढ़ा गया, वो शायद फिर पढ़ा जाएगा।
+
+[thoughtful] मान लो cache में तीन keys की जगह है। Homepage तीन बार पढ़ा गया, फिर product B, फिर product C। अब एक report चली, जो product D और E को सिर्फ़ एक-एक बार पढ़ती है। LRU में D आया, तो सबसे पहले पढ़ा गया homepage बाहर। E आया, तो B बाहर। अब user homepage खोलता है: cache miss, database तक जाना पड़ा। एक बार चलने वाली report ने सबसे popular key निकाल दी।
+
+दूसरा तरीका, LFU, यानी least frequently used: हर key कितनी बार पढ़ी गई, उसकी गिनती रखो, और सबसे कम गिनती वाली बाहर। वही reads: homepage की गिनती तीन, बाकी सबकी एक। D आया, तो B बाहर। E आया, तो C बाहर। Homepage बचा रहा, तो user को cache hit।
+
+अब LFU की कमज़ोरी। कल एक reel viral थी, उसे दस लाख बार पढ़ा गया। आज उसे कोई नहीं देख रहा, पर उसकी गिनती इतनी बड़ी है कि वो cache में बैठी रहती है, और आज की नई reels बार-बार निकलती रहती हैं। इसलिए LFU में गिनती समय के साथ घटाई जाती है, इसे decay कहते हैं। Redis में default setting पर ये counter हर one minute में घटता है।
+
+[curious] तो कब कौन सा? ज़्यादातर apps में कुछ keys बाकियों से कहीं ज़्यादा पढ़ी जाती हैं, और वो keys अभी-अभी भी पढ़ी गई होती हैं, तो LRU एक अच्छा default है। पर जब कुछ keys हमेशा hot हों, और बीच-बीच में बड़े scans या एक बार वाली reads आएँ, तब LFU, क्योंकि वो hot keys को बचाता है।
+
+[warm, conversational] Interview में बोलो: LRU उस key को निकालता है जो सबसे लंबे समय से नहीं पढ़ी गई: simple है और बदलते pattern पर जल्दी adapt करता है, पर एक बार का scan hot keys निकाल सकता है। LFU सबसे कम पढ़ी गई key निकालता है: hot keys बचाता है, पर पुरानी popular keys न अटकें, इसलिए गिनती को decay करना पड़ता है।
+
+[curious] अब बताओ: cache में तीन keys की जगह, LRU। Reads हैं A, B, C, फिर A, फिर D। D आने पर कौन सी key निकलेगी? Comment करो।

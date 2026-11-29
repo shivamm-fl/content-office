@@ -1,0 +1,114 @@
+        <style>
+          #cam .chip { box-sizing:border-box; }
+          .shot { position:absolute; left:40px; width:1000px; border-radius:22px; overflow:hidden; border:4px solid #26324B; background:#fff; }
+          .shot img { display:block; width:100%; }
+          .panel { position:absolute; border-radius:26px; background:#0D1526; border:3px solid #26324B; box-sizing:border-box; }
+          .lbl { position:absolute; font:600 34px "JetBrains Mono",monospace; color:#8592AD; white-space:nowrap; }
+          .tile { position:absolute; width:52px; height:52px; border-radius:12px; background:#1B2538; border:4px solid #5BC0EB; box-sizing:border-box; }
+          .tile.g { border-color:#F2B544; background:#2A2412; }
+          .bigtile { position:absolute; width:200px; height:84px; border-radius:16px; background:#1B2538; border:4px solid #E8EDF6; box-sizing:border-box; font:700 40px "JetBrains Mono",monospace; color:#E8EDF6; display:flex; align-items:center; justify-content:center; }
+          .rk { position:absolute; left:60px; width:72px; height:72px; border-radius:50%; background:#1B2538; border:3px solid #26324B; box-sizing:border-box; font:700 40px "Space Grotesk",sans-serif; color:#E8EDF6; display:flex; align-items:center; justify-content:center; }
+          .row { position:absolute; left:150px; width:870px; height:88px; border-radius:18px; background:#111A2C; border:3px solid #26324B; box-sizing:border-box; }
+          .row .dot { position:absolute; left:20px; top:28px; width:28px; height:28px; border-radius:50%; background:#3A4560; }
+          .row .nm { position:absolute; left:64px; top:18px; font:700 42px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .row .bar { position:absolute; left:410px; top:26px; width:300px; height:36px; border-radius:10px; background:#F2B544; transform-origin:0 50%; }
+          .row .sc { position:absolute; right:22px; top:18px; width:120px; text-align:right; font:700 42px "JetBrains Mono",monospace; color:#E8EDF6; }
+          .leg { position:absolute; font:600 36px "JetBrains Mono",monospace; white-space:nowrap; }
+          .leg i { display:inline-block; width:26px; height:26px; border-radius:50%; margin-right:12px; vertical-align:-2px; }
+          .line { position:absolute; height:10px; border-radius:5px; transform-origin:0 50%; }
+          .ix { position:absolute; width:420px; height:230px; border-radius:26px; background:#0D1526; box-sizing:border-box; }
+          .ix .h { position:absolute; left:0; right:0; top:22px; text-align:center; font:700 44px "Space Grotesk",sans-serif; }
+          .ix .s { position:absolute; left:0; right:0; top:78px; text-align:center; font:500 32px "JetBrains Mono",monospace; color:#8592AD; }
+          .card { position:absolute; width:360px; height:150px; border-radius:24px; background:#111A2C; border:4px solid #26324B; box-sizing:border-box; text-align:center; }
+          .card .h { margin-top:18px; font:600 34px "JetBrains Mono",monospace; color:#8592AD; }
+          .card .v { margin-top:6px; font:700 56px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .frow { position:absolute; left:30px; width:740px; height:96px; border-radius:16px; background:#111A2C; border:3px solid #26324B; box-sizing:border-box; }
+          .frow .k { position:absolute; left:24px; top:22px; font:700 40px "JetBrains Mono",monospace; color:#8592AD; }
+          .frow .v { position:absolute; left:200px; top:22px; font:600 40px "JetBrains Mono",monospace; color:#E8EDF6; white-space:nowrap; }
+          .ans { position:absolute; left:80px; width:920px; border-radius:24px; background:#111A2C; border:3px solid #26324B; padding:20px 34px; box-sizing:border-box; font:700 44px "Space Grotesk",sans-serif; color:#E8EDF6; }
+        </style>
+
+        <div class="beat" id="sA">
+          <div class="x c" id="a_h" style="top:250px; font-size:88px;">old + new embeddings,<br/><span class="red">ek index?</span></div>
+          <div class="shot" id="a_p" style="top:500px; left:90px; width:900px;"><img src="assets/sub_header.png"/></div>
+          <div class="shot" id="a_qs" style="top:520px;"><img src="assets/sub_q.png"/></div>
+          <div class="chip" id="a_n" style="left:290px; top:960px; width:500px; background:#F2B544; color:#0B1220; font-size:52px;">mix kar sakte?</div>
+          <div class="src" id="a_src" style="top:1100px;">Source: AI Engineering Insider</div>
+        </div>
+
+        <div class="beat" id="sB">
+          <div class="x c" id="b_t" style="top:250px; font-size:96px;">jawab: <span class="red">NAHI</span></div>
+          <div class="box" id="b_q" style="left:80px; top:410px; width:420px; height:160px; background:#2A2412; border:4px solid #F2B544; color:#F2B544;">QUERY<div style="font:500 32px 'JetBrains Mono',monospace; color:#8592AD;">model B</div></div>
+          <div class="box" id="b_d" style="left:580px; top:410px; width:420px; height:160px; background:#2A2412; border:4px solid #F2B544; color:#F2B544;">DOCS<div style="font:500 32px 'JetBrains Mono',monospace; color:#8592AD;">model B</div></div>
+          <div class="chip" id="b_eq" style="left:290px; top:600px; width:500px; background:#4CC38A; color:#0B1220; font-size:46px;">same model</div>
+          <div class="panel" id="b_cp" style="left:200px; top:730px; width:680px; height:300px;"></div>
+          <div class="chip" id="b_re" style="left:240px; top:1055px; width:600px; border:4px solid #F2B544; color:#F2B544; font-size:44px;">poora corpus re-embed</div>
+        </div>
+
+        <div class="beat" id="sC">
+          <div class="x c" id="c_t" style="top:250px; font-size:80px;"><span class="gold">tempting</span> idea</div>
+          <div class="chip" id="c_dA" style="left:70px; top:420px; width:450px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:44px;">old model: 384</div>
+          <div class="chip" id="c_dB" style="left:560px; top:420px; width:450px; border:4px solid #F2B544; color:#F2B544; font-size:44px;">new model: 384</div>
+          <div class="x c" id="c_eq" style="top:560px; font-size:60px;">dims <span class="green">same</span></div>
+          <div class="chip" id="c_plan" style="left:140px; top:700px; width:800px; background:#1B2538; border:3px solid #26324B; color:#E8EDF6; font-size:44px;">naye docs → naya model</div>
+          <div class="x c gold" id="c_run" style="top:250px; font-size:72px;">humara run</div>
+          <div class="chip" id="c_qq" style="left:140px; top:370px; width:800px; background:#E8EDF6; color:#0B1220; font-size:44px; font-family:'JetBrains Mono',monospace;">"How do I get a refund?"</div>
+          <div class="rk" id="c_k0" style="top:498px;">1</div>
+          <div class="rk" id="c_k1" style="top:603px;">2</div>
+          <div class="rk" id="c_k2" style="top:708px;">3</div>
+          <div class="rk" id="c_k3" style="top:813px;">4</div>
+          <div class="row" id="c_r0" style="top:490px;"><div class="dot"></div><div class="nm">Refund policy</div><div class="bar"></div><div class="sc" id="c_s0">0.00</div></div>
+          <div class="row" id="c_r1" style="top:595px;"><div class="dot"></div><div class="nm">Password reset</div><div class="bar"></div><div class="sc" id="c_s1">0.00</div></div>
+          <div class="row" id="c_r2" style="top:700px;"><div class="dot"></div><div class="nm">Shipping time</div><div class="bar"></div><div class="sc" id="c_s2">0.00</div></div>
+          <div class="row" id="c_r3" style="top:805px;"><div class="dot"></div><div class="nm">Canteen menu</div><div class="bar"></div><div class="sc" id="c_s3">0.00</div></div>
+          <div class="leg" id="c_lB" style="left:150px; top:935px; color:#F2B544;"><i style="background:#F2B544;"></i>new model</div>
+          <div class="leg" id="c_lA" style="left:560px; top:935px; color:#5BC0EB;"><i style="background:#5BC0EB;"></i>old model</div>
+          <div class="chip" id="c_bad" style="left:290px; top:1010px; width:500px; background:#E8596B; color:#0B1220; font-size:46px;">refund: rank 4</div>
+          <div class="src" id="c_src" style="top:1110px; font-size:30px;">our run: all-MiniLM-L6-v2 → bge-small-en-v1.5</div>
+        </div>
+
+        <div class="beat" id="sD">
+          <div class="x c" id="d_t" style="top:250px; font-size:96px;"><span class="gold">kyun?</span></div>
+          <div class="panel" id="d_a" style="left:70px; top:400px; width:450px; height:420px; border-color:#5BC0EB;"></div>
+          <div class="panel" id="d_b" style="left:560px; top:400px; width:450px; height:420px; border-color:#F2B544;"></div>
+          <div class="chip" id="d_g" style="left:290px; top:860px; width:500px; background:#4CC38A; color:#0B1220; font-size:46px;">dims same</div>
+          <div class="chip" id="d_m" style="left:290px; top:980px; width:500px; background:#E8596B; color:#0B1220; font-size:46px;">matlab alag</div>
+        </div>
+
+        <div class="beat" id="sE">
+          <div class="x c" id="e_t" style="top:250px; font-size:84px;">upgrade <span class="gold">kaise?</span></div>
+          <div class="chip" id="e_k1" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:50px;">STEP 1/3</div>
+          <div class="chip" id="e_k2" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:50px;">STEP 2/3</div>
+          <div class="chip" id="e_k3" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:50px;">STEP 3/3</div>
+          <div class="ix" id="e_old" style="left:80px; top:380px; border:4px solid #5BC0EB;"><div class="h" style="color:#5BC0EB;">OLD INDEX</div><div class="s">model A</div></div>
+          <div class="ix" id="e_new" style="left:580px; top:380px; border:4px solid #F2B544;"><div class="h" style="color:#F2B544;">NEW INDEX</div><div class="s">model B</div></div>
+          <div class="chip" id="e_srch" style="left:110px; top:640px; width:360px; border:4px solid #4CC38A; color:#4CC38A; font-size:42px;">users search</div>
+          <div class="bigtile" id="e_doc" style="left:440px; top:770px;">doc</div>
+          <div class="chip" id="e_orig" style="left:240px; top:900px; width:600px; border:4px solid #F2B544; color:#F2B544; font-size:44px;">original text se</div>
+          <div class="chip" id="e_rc" style="left:340px; top:760px; width:400px; background:#5BC0EB; color:#0B1220; font-size:46px;">recall@10</div>
+          <div class="card" id="e_co" style="left:140px; top:880px; border-color:#5BC0EB;"><div class="h">old</div><div class="v">?</div></div>
+          <div class="card" id="e_cn" style="left:580px; top:880px; border-color:#F2B544;"><div class="h">new</div><div class="v" id="e_cnv">?</div></div>
+        </div>
+
+        <div class="beat" id="sF">
+          <div class="x c" id="f_t" style="top:250px; font-size:76px;">re-embed = <span class="gold">original text</span></div>
+          <div class="panel" id="f_card" style="left:140px; top:400px; width:800px; height:380px;"></div>
+          <div class="chip" id="f_src" style="left:240px; top:830px; width:600px; border:4px solid #E8596B; color:#E8596B; font-size:44px;">source se laao</div>
+          <div class="chip" id="f_st" style="left:240px; top:830px; width:600px; background:#4CC38A; color:#0B1220; font-size:44px;">text + model store</div>
+        </div>
+
+        <div class="beat" id="sG">
+          <div class="chip" id="g_chip" style="left:240px; top:250px; width:600px; background:#F2B544; color:#0B1220; font-size:52px;">INTERVIEW ANSWER</div>
+          <div class="ans" id="g_1" style="top:360px;">mix? <span class="red">NAHI</span></div>
+          <div class="ans" id="g_2" style="top:480px;">alag model = <span class="gold">alag space</span></div>
+          <div class="ans" id="g_3" style="top:600px;">naya <span class="gold">index</span></div>
+          <div class="ans" id="g_4" style="top:720px;">writes: <span class="gold">donon</span> mein</div>
+          <div class="ans" id="g_5" style="top:840px;">poora corpus <span class="gold">re-embed</span></div>
+          <div class="ans" id="g_6" style="top:960px;">eval, phir <span class="green">switch</span></div>
+        </div>
+
+        <div class="beat" id="sH">
+          <div class="x c" id="h_t" style="top:300px; font-size:72px;">migration <span class="gold">chal raha</span></div>
+          <div class="x c" id="h_q" style="top:470px; font-size:66px;">search: <span class="cyan">purana</span> ya <span class="gold">naya</span>?</div>
+          <div class="chip" id="h_c" style="left:290px; top:660px; width:500px; background:#F2B544; color:#0B1220; font-size:60px;">Comment karo</div>
+        </div>

@@ -1,0 +1,15 @@
+Day 30/150: Sliding Window, har window ka sum dobara jode bina
+
+Problem: lagatar k numbers ka sabse bada sum. [2, 1, 5, 1, 3, 2] aur k = 3 par answer 9 (5, 1, 3).
+
+Brute force har starting index se k numbers jodta hai: O(n*k). Hamare run mein 1,00,000 numbers aur k = 1,000 par 9.9 crore additions, Python mein 6.13 seconds.
+
+Bottleneck: do lagatar windows ke beech ke numbers dono mein hain, phir bhi dobara jode jaate hain.
+
+Trick: window ko khiskao. Ek number andar aata hai, ek bahar jaata hai, to new sum = old sum + andar wala - bahar wala. Same input par lagbhag 2 lakh operations aur 0.021 seconds. Time O(n), extra space O(1). Python code video mein hai.
+
+Signal: lagatar elements, yaani subarray ya substring. Window ka size hamesha fixed nahi hota: right kinara badhao, condition toote to left se chhota karo.
+
+Ab tumhara turn: [4, 2, 1, 7, 8, 1, 2] aur k = 2, sabse bada sum kya hoga? Comment mein likho.
+
+#dsa #slidingwindow #interviewprep

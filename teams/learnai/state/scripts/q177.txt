@@ -1,0 +1,15 @@
+[warm, conversational] Apple के interview में पूछा गया: agentic RAG कब use करोगे, और fixed RAG pipeline कब?
+
+[thoughtful] तुम्हारा जवाब होना चाहिए: जब एक search से जवाब मिल जाता है, तो fixed pipeline। जब अगली search पिछली search के नतीजे पर depend करे, तब agentic।
+
+Fixed pipeline यानी हर सवाल पर code में लिखा एक ही रास्ता: एक search, top chunks, और एक LLM call में जवाब। "साल में कितनी छुट्टियाँ मिलती हैं?" Leave policy का chunk मिला, जवाब हो गया।
+
+[curious] तो हर सवाल agent को दे दें? Agent ये simple सवाल भी लेगा, तो पहले सोचेगा कि search करे या नहीं, फिर search, फिर check कि जो मिला वो काफ़ी है। मान लो तीन LLM calls, जहाँ एक काफ़ी थी। लगभग तीन गुना cost, और user का इंतज़ार भी।
+
+[thoughtful] अब ये सवाल: "पिछले quarter में जिस product की sales सबसे ज़्यादा गिरी, उसकी return policy क्या है?" पहले sales report ढूँढो, उसमें से product का नाम निकालो, फिर उस product की policy search करो। दूसरी search में क्या ढूँढना है, ये पहली search बताती है। Fixed pipeline एक search करके रुक जाती है, इसलिए यहाँ fail होगी।
+
+Agentic RAG में search एक tool है, और model उसे loop में बुलाता है। हर step पर model तय करता है: क्या search करे, और जो मिला उससे जवाब बनता है या दोबारा ढूँढना है। बस पहले step में गलत product निकला, तो आगे की हर search उसी गलती पर चलेगी। इसलिए steps की limit रखो, और हर step log करो।
+
+[warm, conversational] Interview में बोलो: fixed RAG सस्ता, तेज़ और predictable है, इसलिए default वही। Agentic RAG तब, जब सवाल multi-step हो और अगली search पिछले नतीजे पर depend करे। कीमत: ज़्यादा LLM calls, ज़्यादा latency, और एक step की गलती आगे तक जाती है।
+
+[curious] अब बताओ: customer पूछता है, "मेरा last order कहाँ है, और क्या मैं उसे cancel कर सकता हूँ?" Fixed या agentic? Comment करो।

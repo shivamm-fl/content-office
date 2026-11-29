@@ -1,0 +1,113 @@
+        <style>
+          #cam .chip { box-sizing:border-box; }
+          .acc { color:#4CC9F0; }
+          .host { position:absolute; left:0; width:1080px; height:260px; }
+          .slot { position:absolute; width:260px; height:200px; border-radius:26px; border:4px dashed #33415E; box-sizing:border-box; }
+          .kc { position:absolute; width:220px; height:156px; border-radius:22px; background:#111A2C; border:4px solid #4CC9F0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; font:700 50px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .kc .s { font:500 26px "JetBrains Mono",monospace; color:#8592AD; margin-top:4px; }
+          .bdg { position:absolute; width:120px; height:56px; border-radius:999px; background:#F2B544; color:#0B1220; font:700 32px "JetBrains Mono",monospace; display:flex; align-items:center; justify-content:center; }
+          .rd { position:absolute; width:104px; height:64px; border-radius:16px; background:#1B2538; border:3px solid #26324B; box-sizing:border-box; font:600 28px "JetBrains Mono",monospace; color:#8592AD; display:flex; align-items:center; justify-content:center; }
+          .node { position:absolute; width:260px; height:170px; border-radius:28px; background:#111A2C; border:4px solid #26324B; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; font:700 48px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .node .sub { font:500 26px "JetBrains Mono",monospace; color:#8592AD; margin-top:2px; }
+          .arr { position:absolute; width:6px; border-radius:3px; background:#E8596B; }
+          .headd { position:absolute; width:0; height:0; border-left:16px solid transparent; border-right:16px solid transparent; border-top:24px solid #E8596B; }
+          .bar { position:absolute; left:140px; width:800px; height:40px; border-radius:20px; background:#1B2538; border:3px solid #26324B; box-sizing:border-box; overflow:hidden; }
+          .barf { position:absolute; left:0; top:0; height:100%; width:100%; background:#E8596B; transform-origin:left center; }
+          .lane { position:absolute; top:390px; width:470px; height:640px; border-radius:28px; background:#111A2C; border:3px solid #26324B; box-sizing:border-box; }
+          .lane .hd { position:absolute; left:0; width:100%; top:24px; text-align:center; font:700 60px "Space Grotesk",sans-serif; }
+          .lane .lb { position:absolute; left:0; width:100%; text-align:center; font:500 30px "JetBrains Mono",monospace; color:#8592AD; }
+          .vb { position:absolute; bottom:0; width:56px; border-radius:12px 12px 0 0; background:#33415E; }
+          .sk { position:absolute; width:64px; height:44px; border-radius:10px; background:#1B2538; border:2px solid #33415E; box-sizing:border-box; }
+          .ans { position:absolute; left:80px; width:920px; border-radius:24px; background:#111A2C; border:3px solid #26324B; padding:20px 34px; box-sizing:border-box; font:700 42px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .ill { position:absolute; right:60px; font:500 30px "JetBrains Mono",monospace; color:#8592AD; }
+          .rowlab { position:absolute; font:500 30px "JetBrains Mono",monospace; color:#8592AD; }
+        </style>
+
+        <div class="beat" id="sA">
+          <div class="x c" id="a_h" style="top:250px; font-size:92px;">Cache <span class="red">full</span>.<br/>Who <span class="acc">leaves</span>?</div>
+          <div class="host" id="a_dg" style="top:700px;"></div>
+        </div>
+
+        <div class="beat" id="sB">
+          <div class="x c" id="b_t" style="top:250px; font-size:76px;">cache = <span class="acc">copy</span></div>
+          <div class="host" id="b_dg" style="top:390px;"></div>
+          <div class="rowlab" id="b_ml" style="left:140px; top:620px;">fast memory: limited</div>
+          <div class="bar" id="b_bar" style="top:670px;"><div class="barf" id="b_barf"></div></div>
+          <div class="chip" id="b_ev" style="left:290px; top:745px; width:500px; background:#F2B544; color:#0B1220; font-size:52px;">EVICTION</div>
+          <div class="host" id="b_db" style="top:880px; height:240px;"></div>
+        </div>
+
+        <div class="beat" id="sC">
+          <div class="x c acc" id="c_t" style="top:250px; font-size:120px;">LRU</div>
+          <div class="x c mut" id="c_s" style="top:390px; font-size:48px; font-family:'JetBrains Mono',monospace;">least recently used</div>
+          <div class="rowlab" id="c_lr" style="left:105px; top:500px;">last read:</div>
+          <div class="host" id="c_dg" style="top:550px;"></div>
+          <div class="chip" id="c_out" style="left:715px; top:790px; width:260px; background:#E8596B; color:#0B1220; font-size:48px;">OUT</div>
+          <div class="x c" id="c_loop" style="top:930px; font-size:54px;">read <span class="acc">now</span> &rarr; read <span class="acc">again</span></div>
+        </div>
+
+        <div class="beat" id="sD">
+          <div class="chip" id="d_tag" style="left:400px; top:250px; width:280px; background:#4CC9F0; color:#0B1220; font-size:52px;">LRU</div>
+          <div class="host" id="d_rd" style="top:370px; height:120px;"></div>
+          <div class="host" id="d_dg" style="top:560px;"></div>
+          <div class="rowlab" id="d_old" style="left:105px; top:505px; color:#E8596B;">&larr; oldest read</div>
+          <div class="rowlab" id="d_new" style="left:715px; width:260px; text-align:right; top:505px; color:#4CC38A;">newest &rarr;</div>
+          <div class="host" id="d_db" style="top:840px; height:300px;"></div>
+        </div>
+
+        <div class="beat" id="sE">
+          <div class="chip" id="e_tag" style="left:400px; top:250px; width:280px; background:#F2B544; color:#0B1220; font-size:52px;">LFU</div>
+          <div class="x c mut" id="e_s" style="top:350px; font-size:44px; font-family:'JetBrains Mono',monospace;">least frequently used</div>
+          <div class="host" id="e_rd" style="top:440px; height:120px;"></div>
+          <div class="host" id="e_dg" style="top:600px; height:300px;"></div>
+          <div class="x c" id="e_rule" style="top:900px; font-size:50px;">lowest <span class="gold">count</span> &rarr; <span class="red">out</span></div>
+          <div class="chip" id="e_hit" style="left:340px; top:1000px; width:400px; background:#4CC38A; color:#0B1220; font-size:56px;">HIT</div>
+        </div>
+
+        <div class="beat" id="sF">
+          <div class="ill" id="f_ill" style="top:250px;">example</div>
+          <div class="x c" id="f_t" style="top:290px; font-size:72px;"><span class="gold">LFU</span>: the <span class="red">catch</span></div>
+          <div class="host" id="f_dg" style="top:430px; height:300px;"></div>
+          <div class="x c gold" id="f_cnt" style="top:700px; font-size:76px; font-family:'JetBrains Mono',monospace;">0</div>
+          <div class="x c green" id="f_dec" style="top:700px; font-size:76px; font-family:'JetBrains Mono',monospace;">1,000,000</div>
+          <div class="rowlab" id="f_cl" style="left:0; width:1080px; text-align:center; top:800px;">reads (yesterday)</div>
+          <div class="chip" id="f_today" style="left:290px; top:860px; width:500px; border:4px solid #8592AD; color:#8592AD; font-size:44px;">today: 0 reads</div>
+          <div class="chip" id="f_decay" style="left:340px; top:860px; width:400px; background:#4CC38A; color:#0B1220; font-size:52px;">DECAY &darr;</div>
+          <div class="x c" id="f_redis" style="top:980px; font-size:46px;">Redis: <span class="acc">every 1 min</span> <span class="mut">(default)</span></div>
+          <div class="src" id="f_src" style="top:1090px;">Source: redis.io</div>
+        </div>
+
+        <div class="beat" id="sG">
+          <div class="x c" id="g_t" style="top:250px; font-size:76px;">which <span class="acc">one</span>?</div>
+          <div class="lane" id="g_l" style="left:50px;">
+            <div class="hd acc">LRU</div>
+            <div class="host" id="g_bars" style="left:45px; top:150px; width:380px; height:250px;"></div>
+            <div class="lb" style="top:420px;">few keys = most reads</div>
+            <div class="chip" id="g_def" style="left:75px; top:500px; width:320px; background:#4CC38A; color:#0B1220; font-size:46px;">DEFAULT</div>
+          </div>
+          <div class="lane" id="g_r" style="left:560px;">
+            <div class="hd gold">LFU</div>
+            <div class="host" id="g_hot" style="left:0; top:150px; width:470px; height:120px;"></div>
+            <div class="lb" style="top:290px;">always hot</div>
+            <div class="host" id="g_scan" style="left:0; top:370px; width:470px; height:80px; overflow:hidden;"></div>
+            <div class="lb" style="top:460px;">one-time scan</div>
+            <div class="chip" id="g_keep" style="left:75px; top:530px; width:320px; background:#F2B544; color:#0B1220; font-size:46px;">hot kept</div>
+          </div>
+        </div>
+
+        <div class="beat" id="sH">
+          <div class="chip" id="h_chip" style="left:240px; top:250px; width:600px; background:#4CC9F0; color:#0B1220; font-size:52px;">INTERVIEW ANSWER</div>
+          <div class="ans" id="h_1" style="top:370px;"><span class="acc">LRU</span>: oldest read leaves</div>
+          <div class="ans" id="h_2" style="top:490px;"><span class="green">simple</span>, adapts fast</div>
+          <div class="ans" id="h_3" style="top:610px;"><span class="red">one scan</span> can flush hot keys</div>
+          <div class="ans" id="h_4" style="top:730px;"><span class="gold">LFU</span>: lowest count leaves</div>
+          <div class="ans" id="h_5" style="top:850px;">keeps <span class="green">hot keys</span></div>
+          <div class="ans" id="h_6" style="top:970px;">count must <span class="gold">decay</span></div>
+        </div>
+
+        <div class="beat" id="sI">
+          <div class="x c" id="i_t" style="top:270px; font-size:76px;"><span class="acc">3 slots</span> &middot; LRU</div>
+          <div class="host" id="i_rd" style="top:450px; height:140px;"></div>
+          <div class="x c" id="i_q" style="top:640px; font-size:80px;"><span class="acc">D</span> comes. Who <span class="red">leaves</span>?</div>
+          <div class="chip" id="i_c" style="left:290px; top:820px; width:500px; background:#4CC9F0; color:#0B1220; font-size:60px;">Comment karo</div>
+        </div>

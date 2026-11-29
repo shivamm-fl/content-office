@@ -1,0 +1,14 @@
+Anthropic ke interview mein poocha gaya: embedding model upgrade karna hai. Purane aur naye embeddings ek hi index mein mix kar sakte ho?
+
+Jawab: nahi. Query aur documents ek hi model se embed hone chahiye. Dimension same ho tab bhi, kyunki har model ne apne tareeke se seekha hai ki vector ki kaun si direction kis matlab ki hai.
+
+Humne khud run karke dekha: chaar documents, sawal "How do I get a refund?". Sab naye model se embed kiye to refund wala document 0.77 score ke saath pehle number par. Sirf usko purane model ka rehne diya to score 0.24, aur wo chauthe number par, canteen menu se bhi neeche.
+
+Upgrade aise karo:
+1. Naye model ke liye naya index. Search tab tak purane index se chale.
+2. Har naya ya badla document dono index mein likho, aur purane documents ko unke original text se naye model mein embed karke bharo.
+3. Real queries par recall@10 compare karo. Naya behtar nikle, tab search aur query dono naye model par switch karo.
+
+Isliye har chunk ke saath uska text aur model ka naam bhi store karo.
+
+Migration chal raha hai. Users ki search kis index se chalegi, purane ya naye? Comment karo.

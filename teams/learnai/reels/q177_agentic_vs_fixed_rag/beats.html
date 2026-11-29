@@ -1,0 +1,125 @@
+        <style>
+          #cam .chip { box-sizing:border-box; }
+          .shot { position:absolute; left:40px; width:1000px; border-radius:22px; overflow:hidden; border:4px solid #26324B; background:#fff; }
+          .shot img { display:block; width:100%; }
+          .nd { position:absolute; height:96px; border-radius:22px; background:#111A2C; border:3px solid #26324B; box-sizing:border-box; display:flex; align-items:center; justify-content:center; font:700 46px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .nd small { font:500 32px "JetBrains Mono",monospace; color:#8592AD; margin-right:16px; }
+          .ar { position:absolute; height:6px; border-radius:3px; background:#8592AD; }
+          .ar::after { content:""; position:absolute; right:-6px; top:-11px; border-left:20px solid #8592AD; border-top:14px solid transparent; border-bottom:14px solid transparent; }
+          .ar.g, .av.g { background:#F2B544; } .ar.g::after { border-left-color:#F2B544; } .av.g::after { border-top-color:#F2B544; }
+          .ar.l::after { right:auto; left:-6px; border-left:0; border-right:20px solid #8592AD; }
+          .av { position:absolute; width:6px; border-radius:3px; background:#8592AD; }
+          .av::after { content:""; position:absolute; bottom:-6px; left:-11px; border-top:20px solid #8592AD; border-left:14px solid transparent; border-right:14px solid transparent; }
+          .card { position:absolute; left:80px; width:920px; height:92px; border-radius:22px; background:#111A2C; border:3px solid #26324B; box-sizing:border-box; padding:0 30px; display:flex; align-items:center; font:700 44px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .card .n { width:62px; height:62px; border-radius:50%; background:#F2B544; color:#0B1220; display:flex; align-items:center; justify-content:center; font-size:38px; margin-right:24px; flex:none; }
+          .card .t { margin-left:auto; font:600 30px "JetBrains Mono",monospace; color:#8592AD; }
+          .bar { position:absolute; left:330px; height:62px; border-radius:14px; transform-origin:0 50%; }
+          .blbl { position:absolute; left:80px; width:230px; font:700 44px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .bval { position:absolute; font:700 44px "JetBrains Mono",monospace; }
+          .ans { position:absolute; left:80px; width:920px; border-radius:24px; background:#111A2C; border:3px solid #26324B; padding:20px 34px; box-sizing:border-box; font:700 42px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .ill { position:absolute; right:60px; font:500 30px "JetBrains Mono",monospace; color:#8592AD; }
+          .bub { position:absolute; left:60px; width:960px; border-radius:28px; background:#1B2538; border:3px solid #3A4A6B; box-sizing:border-box; padding:22px 34px; font:700 46px "Space Grotesk",sans-serif; color:#E8EDF6; line-height:1.18; }
+          .lbl { position:absolute; font:600 32px "JetBrains Mono",monospace; color:#8592AD; }
+        </style>
+
+        <div class="beat" id="sA">
+          <div class="x c" id="a_h" style="top:250px; font-size:84px;">agentic RAG kab?<br/><span class="gold">fixed RAG kab?</span></div>
+          <div class="shot" id="a_p" style="top:500px; left:90px; width:900px;"><img src="assets/sub_header.png"/></div>
+          <div class="shot" id="a_qs" style="top:520px;"><img src="assets/sub_q.png"/></div>
+          <div class="chip" id="a_n" style="left:240px; top:940px; width:600px; background:#F2B544; color:#0B1220; font-size:52px;">kab kaun sa?</div>
+          <div class="src" id="a_src" style="top:1110px;">Source: aiengineeringinsider.substack.com</div>
+        </div>
+
+        <div class="beat" id="sB">
+          <div class="chip" id="b_chip" style="left:240px; top:250px; width:600px; background:#F2B544; color:#0B1220; font-size:52px;">TUMHARA JAWAB</div>
+          <div class="nd" id="b_s" style="left:80px; top:420px; width:280px;">1 search</div>
+          <div class="ar" id="b_a1" style="left:380px; top:465px; width:80px;"></div>
+          <div class="nd" id="b_j" style="left:490px; top:420px; width:240px; border-color:#4CC38A; color:#4CC38A;">jawab</div>
+          <div class="chip" id="b_f" style="left:760px; top:424px; width:240px; background:#4CC38A; color:#0B1220; font-size:44px;">FIXED</div>
+          <div class="nd" id="b_s1" style="left:60px; top:660px; width:270px;">search 1</div>
+          <div class="ar" id="b_a2" style="left:340px; top:705px; width:50px;"></div>
+          <div class="nd" id="b_r" style="left:410px; top:660px; width:250px;">natija</div>
+          <div class="ar" id="b_a3" style="left:670px; top:705px; width:50px;"></div>
+          <div class="nd" id="b_s2" style="left:740px; top:660px; width:280px;">search 2</div>
+          <div class="lbl" id="b_dep" style="left:330px; top:775px; width:690px; text-align:center; color:#F2B544; font-size:36px;">search 2 natije pe depend</div>
+          <div class="chip" id="b_ag" style="left:340px; top:860px; width:400px; background:#F2B544; color:#0B1220; font-size:44px;">AGENTIC</div>
+        </div>
+
+        <div class="beat" id="sC">
+          <div class="x c gold" id="c_t" style="top:250px; font-size:76px;">FIXED PIPELINE</div>
+          <div class="nd" id="c_q" style="left:220px; top:370px; width:640px;">sawal</div>
+          <div class="nd" id="c_q2" style="left:220px; top:370px; width:640px; border-color:#5BC0EB;">chhuttiyan kitni?</div>
+          <div class="av" id="c_v1" style="left:537px; top:470px; height:20px;"></div>
+          <div class="nd" id="c_s" style="left:220px; top:500px; width:640px;"><small>1x</small>search</div>
+          <div class="av" id="c_v2" style="left:537px; top:600px; height:20px;"></div>
+          <div class="nd" id="c_c" style="left:220px; top:630px; width:640px;">top chunks</div>
+          <div class="nd" id="c_c2" style="left:220px; top:630px; width:640px; border-color:#4CC38A; color:#4CC38A;">leave policy chunk</div>
+          <div class="av" id="c_v3" style="left:537px; top:730px; height:20px;"></div>
+          <div class="nd" id="c_l" style="left:220px; top:760px; width:640px;"><small>1x</small>LLM call</div>
+          <div class="av" id="c_v4" style="left:537px; top:860px; height:20px;"></div>
+          <div class="nd" id="c_j" style="left:220px; top:890px; width:640px;">jawab</div>
+          <div class="chip" id="c_code" style="left:190px; top:1020px; width:700px; border:4px solid #8592AD; color:#C9D3E6; font-size:42px;">har sawal: same raasta</div>
+        </div>
+
+        <div class="beat" id="sD">
+          <div class="x c" id="d_t" style="top:250px; font-size:76px;">har sawal <span class="gold">agent</span> ko?</div>
+          <div class="ill" id="d_ill" style="top:350px;">maan lo</div>
+          <div class="chip" id="d_q" style="left:240px; top:390px; width:600px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:44px;">chhuttiyan kitni?</div>
+          <div class="card" id="d_1" style="top:500px;"><div class="n">1</div>socho: search karun?<span class="t">LLM call</span></div>
+          <div class="card" id="d_2" style="top:605px;"><div class="n">2</div>search<span class="t">tool</span></div>
+          <div class="card" id="d_3" style="top:710px;"><div class="n">3</div>check: kaafi hai?<span class="t">LLM call</span></div>
+          <div class="blbl" id="d_fl" style="top:845px;">fixed</div>
+          <div class="bar" id="d_fb" style="top:840px; width:620px; background:#4CC38A;"></div>
+          <div class="bval" id="d_fv" style="left:560px; top:845px; color:#4CC38A;">1 call</div>
+          <div class="blbl" id="d_al" style="top:935px;">agent</div>
+          <div class="bar" id="d_ab" style="top:930px; width:620px; background:#E8596B;"></div>
+          <div class="bval" id="d_av" style="left:720px; top:937px; color:#0B1220;">3 calls</div>
+          <div class="chip" id="d_cost" style="left:80px; top:1060px; width:440px; background:#E8596B; color:#0B1220; font-size:42px;">cost ~3x</div>
+          <div class="chip" id="d_wait" style="left:560px; top:1060px; width:440px; background:#E8596B; color:#0B1220; font-size:42px;">intezaar ~3x</div>
+        </div>
+
+        <div class="beat" id="sE">
+          <div class="bub" id="e_q" style="top:250px;">sabse zyada kis product ki sales giri?<br/>uski <span class="gold">return policy</span>?</div>
+          <div class="nd" id="e_1" style="left:140px; top:460px; width:800px;"><small>search 1</small>sales report</div>
+          <div class="av" id="e_v1" style="left:537px; top:562px; height:36px;"></div>
+          <div class="nd" id="e_2" style="left:140px; top:610px; width:800px; border-color:#F2B544;"><small>natija</small>product = P7</div>
+          <div class="av" id="e_v2" style="left:537px; top:712px; height:52px;"></div>
+          <div class="nd" id="e_3" style="left:140px; top:786px; width:800px;"><small>search 2</small>P7 ki policy</div>
+          <div class="lbl" id="e_dep" style="left:580px; top:720px; color:#F2B544;">natija se bani</div>
+          <div class="chip" id="e_fx" style="left:140px; top:920px; width:800px; border:4px solid #E8596B; color:#E8596B; font-size:42px;">fixed: 1 search, phir stop</div>
+          <div class="chip" id="e_fail" style="left:390px; top:1030px; width:300px; background:#E8596B; color:#0B1220; font-size:52px;">FAIL</div>
+        </div>
+
+        <div class="beat" id="sF">
+          <div class="x c gold" id="f_t" style="top:250px; font-size:76px;">AGENTIC RAG</div>
+          <div class="box" id="f_m" style="left:100px; top:400px; width:360px; height:170px; background:#111A2C; border:4px solid #F2B544; color:#F2B544;">MODEL</div>
+          <div class="box" id="f_s" style="left:620px; top:400px; width:360px; height:170px; background:#111A2C; border:4px solid #5BC0EB; color:#5BC0EB;">SEARCH<div style="font:500 30px 'JetBrains Mono',monospace; color:#8592AD;">tool</div></div>
+          <div class="ar g" id="f_a1" style="left:470px; top:440px; width:130px;"></div>
+          <div class="ar g l" id="f_a2" style="left:480px; top:525px; width:130px;"></div>
+          <div class="lbl" id="f_lp" style="left:478px; top:588px; color:#F2B544;">loop</div>
+          <div class="chip" id="f_d1" style="left:80px; top:660px; width:440px; border:4px solid #E8EDF6; color:#E8EDF6; font-size:40px;">kya search?</div>
+          <div class="chip" id="f_d2" style="left:560px; top:660px; width:440px; border:4px solid #E8EDF6; color:#E8EDF6; font-size:40px;">jawab ya dobara?</div>
+          <div class="nd" id="f_s1" style="left:80px; top:800px; width:280px; font-size:40px;">step 1</div>
+          <div class="ar" id="f_b1" style="left:370px; top:845px; width:40px;"></div>
+          <div class="nd" id="f_s2" style="left:420px; top:800px; width:260px; font-size:40px;">step 2</div>
+          <div class="ar" id="f_b2" style="left:690px; top:845px; width:40px;"></div>
+          <div class="nd" id="f_s3" style="left:740px; top:800px; width:260px; font-size:40px;">step 3</div>
+          <div class="lbl" id="f_gl" style="left:80px; top:910px; color:#E8596B;">galat product</div>
+          <div class="chip" id="f_lim" style="left:80px; top:990px; width:440px; background:#F2B544; color:#0B1220; font-size:42px;">steps ki limit</div>
+          <div class="chip" id="f_log" style="left:560px; top:990px; width:440px; background:#5BC0EB; color:#0B1220; font-size:42px;">har step log</div>
+        </div>
+
+        <div class="beat" id="sG">
+          <div class="chip" id="g_chip" style="left:240px; top:250px; width:600px; background:#F2B544; color:#0B1220; font-size:52px;">INTERVIEW ANSWER</div>
+          <div class="ans" id="g_1" style="top:370px;">fixed: <span class="green">sasta, tez, predictable</span></div>
+          <div class="ans" id="g_2" style="top:500px;">default = <span class="green">fixed</span></div>
+          <div class="ans" id="g_3" style="top:630px;">agentic: <span class="gold">multi-step sawal</span></div>
+          <div class="ans" id="g_4" style="top:760px;">agli search ← <span class="gold">pichhla natija</span></div>
+          <div class="ans" id="g_5" style="top:890px;">keemat: <span class="red">calls, latency, galti</span></div>
+        </div>
+
+        <div class="beat" id="sH">
+          <div class="bub" id="h_q" style="top:300px; text-align:center;">mera last order kahan hai?<br/>kya main <span class="gold">cancel</span> kar sakta hoon?</div>
+          <div class="x c" id="h_f" style="top:560px; font-size:84px;"><span class="green">fixed</span> ya <span class="gold">agentic</span>?</div>
+          <div class="chip" id="h_c" style="left:290px; top:740px; width:500px; background:#F2B544; color:#0B1220; font-size:60px;">Comment karo</div>
+        </div>
