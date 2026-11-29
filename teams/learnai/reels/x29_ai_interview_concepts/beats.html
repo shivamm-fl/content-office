@@ -1,0 +1,286 @@
+        <style>
+          /* concept-card list reel. Content y 230-1315, captions one line at y 1345 */
+          #caps { top:1345px !important; left:80px !important; width:920px !important; height:110px !important; }
+          .capline { width:100% !important; height:100% !important; }
+          .hdr { position:absolute; left:64px; top:228px; font:700 26px "JetBrains Mono",monospace; color:#8592AD; letter-spacing:.12em; }
+          .hdr i { font-style:normal; color:#F2B544; }
+          .cnt { position:absolute; right:64px; top:220px; padding:5px 16px; border-radius:10px; background:#F2B544; color:#0B1220; font:700 26px "JetBrains Mono",monospace; }
+          .seg { position:absolute; top:276px; width:46px; height:7px; border-radius:4px; background:#26324B; }
+          .seg.done { background:rgba(242,181,68,.45); } .seg.on { background:#F2B544; }
+          .cc { position:absolute; left:60px; top:306px; width:960px; height:1180px; border-radius:30px; background:#101828; border:3px solid #26324B; overflow:hidden; }
+          .cc .area { position:absolute; right:40px; top:44px; padding:6px 14px; border:2px solid #3A4866; border-radius:10px; font:700 20px "JetBrains Mono",monospace; color:#8592AD; letter-spacing:.08em; }
+          .cc .tt { position:absolute; left:46px; top:32px; font-family:"Space Grotesk",sans-serif; font-weight:700; color:#F2B544; white-space:nowrap; letter-spacing:-.02em; line-height:1.1; }
+          .cc .sb { position:absolute; left:48px; top:146px; width:870px; font:500 40px "Space Grotesk",sans-serif; color:#C9D3E6; }
+          .cc .lab { position:absolute; left:48px; font:700 22px "JetBrains Mono",monospace; color:#6E7B96; letter-spacing:.16em; }
+          .flow { position:absolute; left:46px; top:262px; width:868px; height:290px; border-radius:22px; background:#0B1220; border:2px solid #22304A; }
+          .nd { position:absolute; top:48px; width:182px; height:190px; border-radius:18px; border:2px solid #3A4866; background:#141E33;
+                display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 10px; box-sizing:border-box; }
+          .nd b { font:700 30px/1.12 "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .nd b.sm { font-size:25px; }
+          .nd span { margin-top:9px; font:500 20px/1.2 "JetBrains Mono",monospace; color:#8592AD; }
+          .nd.hi { background:#F2B544; border-color:#F2B544; } .nd.hi b { color:#0B1220; } .nd.hi span { color:#3B3220; }
+          .ar { position:absolute; top:121px; width:42px; text-align:center; font:700 36px "Space Grotesk",sans-serif; color:rgba(242,181,68,.75); }
+          .rw { position:absolute; left:46px; width:868px; height:110px; border-radius:18px; background:#131C2E; }
+          .rw .n { position:absolute; left:22px; top:31px; width:48px; height:48px; border-radius:50%; border:2px solid #F2B544; box-sizing:border-box;
+                   font:700 24px/44px "JetBrains Mono",monospace; color:#F2B544; text-align:center; }
+          .rw b { position:absolute; left:92px; top:13px; font:700 33px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .rw span { position:absolute; left:92px; top:61px; font:500 27px "Space Grotesk",sans-serif; color:#A9B4C9; white-space:nowrap; }
+          .ft { position:absolute; left:48px; right:48px; top:1130px; font:600 22px "JetBrains Mono",monospace; color:#6E7B96; letter-spacing:.06em; }
+          .ft i { font-style:normal; float:right; color:#F2B544; }
+          .tl { position:absolute; width:296px; height:92px; border-radius:16px; background:#111A2C; border:2px solid #26324B; box-sizing:border-box; opacity:.42; }
+          .tl b { position:absolute; left:18px; top:28px; font:700 24px "JetBrains Mono",monospace; color:#F2B544; }
+          .tl span { position:absolute; left:64px; top:26px; font:700 27px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+        </style>
+        <div class="beat" id="sA">
+          <div class="x c gold" id="a_t" style="top:250px; font-size:116px;">AI ENGINEER</div>
+          <div class="x c" id="a_i" style="top:372px; font-size:116px;">INTERVIEW</div>
+          <div class="x c" id="a_s" style="top:510px; font-size:56px;"><span class="mut">se pehle ye</span> <span class="gold" id="a_n" style="display:inline-block;">18 concepts</span></div>
+          <div class="tl" id="tl0" style="left:80px; top:650px;"><b>01</b><span>Tokenization</span></div><div class="tl" id="tl1" style="left:392px; top:650px;"><b>02</b><span>Temperature</span></div><div class="tl" id="tl2" style="left:704px; top:650px;"><b>03</b><span>KV Cache</span></div><div class="tl" id="tl3" style="left:80px; top:754px;"><b>04</b><span>Hallucination</span></div><div class="tl" id="tl4" style="left:392px; top:754px;"><b>05</b><span>Embeddings</span></div><div class="tl" id="tl5" style="left:704px; top:754px;"><b>06</b><span>Chunking</span></div><div class="tl" id="tl6" style="left:80px; top:858px;"><b>07</b><span>Hybrid Search</span></div><div class="tl" id="tl7" style="left:392px; top:858px;"><b>08</b><span>Reranking</span></div><div class="tl" id="tl8" style="left:704px; top:858px;"><b>09</b><span>Tool Calling</span></div><div class="tl" id="tl9" style="left:80px; top:962px;"><b>10</b><span>ReAct Loop</span></div><div class="tl" id="tl10" style="left:392px; top:962px;"><b>11</b><span>MCP</span></div><div class="tl" id="tl11" style="left:704px; top:962px;"><b>12</b><span>LLM-as-a-Judge</span></div><div class="tl" id="tl12" style="left:80px; top:1066px;"><b>13</b><span>Faithfulness</span></div><div class="tl" id="tl13" style="left:392px; top:1066px;"><b>14</b><span>Prompt Caching</span></div><div class="tl" id="tl14" style="left:704px; top:1066px;"><b>15</b><span>Model Routing</span></div><div class="tl" id="tl15" style="left:80px; top:1170px;"><b>16</b><span>Prompt Injection</span></div><div class="tl" id="tl16" style="left:392px; top:1170px;"><b>17</b><span>Quantization</span></div><div class="tl" id="tl17" style="left:704px; top:1170px;"><b>18</b><span>LoRA</span></div>
+        </div>
+        <div class="beat" id="sB">
+          <div class="hdr"><i>&#9679;</i> LLM</div><div class="cnt">01 / 18</div>
+          <div class="seg on" style="left:64px;"></div><div class="seg" style="left:117px;"></div><div class="seg" style="left:170px;"></div><div class="seg" style="left:223px;"></div><div class="seg" style="left:276px;"></div><div class="seg" style="left:329px;"></div><div class="seg" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cB">
+            <div class="tt" style="font-size:92px;">Tokenization</div>
+            <div class="sb">The model reads tokens, not words.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fB" style="left:12px;"><b class="sm">"Chai peeni hai"</b><span>your text</span></div><div class="ar fB" style="left:194px;">&rarr;</div><div class="nd hi fB" style="left:236px;"><b class="">Tokenizer</b><span>cuts it up</span></div><div class="ar fB" style="left:418px;">&rarr;</div><div class="nd fB" style="left:460px;"><b class="">Tokens</b><span>word pieces</span></div><div class="ar fB" style="left:642px;">&rarr;</div><div class="nd fB" style="left:684px;"><b class="">Token IDs</b><span>numbers</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rB" style="top:622px;"><div class="n">1</div><b>Token</b><span>A word piece: ~4 English characters on average.</span></div><div class="rw rB" style="top:746px;"><div class="n">2</div><b>Context window</b><span>Max tokens a model handles in one call.</span></div><div class="rw rB" style="top:870px;"><div class="n">3</div><b>Billing</b><span>APIs charge per input and output token.</span></div><div class="rw rB" style="top:994px;"><div class="n">4</div><b>Languages</b><span>The ratio changes by language. Count, don't guess.</span></div>
+            <div class="ft">SOURCE: openai.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sC">
+          <div class="hdr"><i>&#9679;</i> LLM</div><div class="cnt">02 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg on" style="left:117px;"></div><div class="seg" style="left:170px;"></div><div class="seg" style="left:223px;"></div><div class="seg" style="left:276px;"></div><div class="seg" style="left:329px;"></div><div class="seg" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cC">
+            <div class="tt" style="font-size:80px;">Temperature &amp; Top-p</div>
+            <div class="sb">How random the next-token pick is.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fC" style="left:12px;"><b class="">Prompt</b><span>"Ek cup..."</span></div><div class="ar fC" style="left:194px;">&rarr;</div><div class="nd fC" style="left:236px;"><b class="">LLM</b><span>scores every token</span></div><div class="ar fC" style="left:418px;">&rarr;</div><div class="nd hi fC" style="left:460px;"><b class="">Probabilities</b><span>chai · coffee · lassi</span></div><div class="ar fC" style="left:642px;">&rarr;</div><div class="nd fC" style="left:684px;"><b class="">Sample</b><span>pick one</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rC" style="top:622px;"><div class="n">1</div><b>Next token</b><span>The model scores every possible next token.</span></div><div class="rw rC" style="top:746px;"><div class="n">2</div><b>Low temperature</b><span>Sharper odds: likely tokens win more often.</span></div><div class="rw rC" style="top:870px;"><div class="n">3</div><b>Near zero</b><span>Same as greedy: always the top token.</span></div><div class="rw rC" style="top:994px;"><div class="n">4</div><b>Top-p</b><span>Sample only from the top group adding up to p.</span></div>
+            <div class="ft">SOURCE: huggingface.co<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sD">
+          <div class="hdr"><i>&#9679;</i> LLM</div><div class="cnt">03 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg on" style="left:170px;"></div><div class="seg" style="left:223px;"></div><div class="seg" style="left:276px;"></div><div class="seg" style="left:329px;"></div><div class="seg" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cD">
+            <div class="tt" style="font-size:92px;">KV Cache</div>
+            <div class="sb">Reuse the attention work of earlier tokens.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fD" style="left:12px;"><b class="">Past tokens</b><span>already read</span></div><div class="ar fD" style="left:194px;">&rarr;</div><div class="nd hi fD" style="left:236px;"><b class="">K, V cache</b><span>saved per layer</span></div><div class="ar fD" style="left:418px;">&rarr;</div><div class="nd fD" style="left:460px;"><b class="">New token</b><span>computes its K, V only</span></div><div class="ar fD" style="left:642px;">&rarr;</div><div class="nd fD" style="left:684px;"><b class="">Next token</b><span>faster</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rD" style="top:622px;"><div class="n">1</div><b>What</b><span>Keys and values of processed tokens, saved.</span></div><div class="rw rD" style="top:746px;"><div class="n">2</div><b>Why</b><span>Each step computes K, V for the new token only.</span></div><div class="rw rD" style="top:870px;"><div class="n">3</div><b>Cost</b><span>Memory grows with every token in context.</span></div><div class="rw rD" style="top:994px;"><div class="n">4</div><b>Serving</b><span>vLLM's PagedAttention stores it in blocks.</span></div>
+            <div class="ft">SOURCE: huggingface.co · docs.vllm.ai<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sE">
+          <div class="hdr"><i>&#9679;</i> LLM</div><div class="cnt">04 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg on" style="left:223px;"></div><div class="seg" style="left:276px;"></div><div class="seg" style="left:329px;"></div><div class="seg" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cE">
+            <div class="tt" style="font-size:92px;">Hallucination</div>
+            <div class="sb">A confident answer with wrong facts.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fE" style="left:12px;"><b class="">Question</b></div><div class="ar fE" style="left:194px;">&rarr;</div><div class="nd fE" style="left:236px;"><b class="">LLM</b><span>writes likely text</span></div><div class="ar fE" style="left:418px;">&rarr;</div><div class="nd fE" style="left:460px;"><b class="">Fluent answer</b><span>may be false</span></div><div class="ar fE" style="left:642px;">&rarr;</div><div class="nd hi fE" style="left:684px;"><b class="">Ground it</b><span>sources + quotes</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rE" style="top:622px;"><div class="n">1</div><b>Allow "I don't know"</b><span>Give the model permission to be unsure.</span></div><div class="rw rE" style="top:746px;"><div class="n">2</div><b>Quote first</b><span>Pull exact quotes, then answer from them.</span></div><div class="rw rE" style="top:870px;"><div class="n">3</div><b>Cite</b><span>Every claim points to a source line.</span></div><div class="rw rE" style="top:994px;"><div class="n">4</div><b>Best-of-N</b><span>Ask again. Answers that change are suspect.</span></div>
+            <div class="ft">SOURCE: docs.claude.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sF">
+          <div class="hdr"><i>&#9679;</i> RAG</div><div class="cnt">05 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg on" style="left:276px;"></div><div class="seg" style="left:329px;"></div><div class="seg" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cF">
+            <div class="tt" style="font-size:92px;">Embeddings</div>
+            <div class="sb">Text turned into a list of numbers.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fF" style="left:12px;"><b class="">"train ticket"</b><span>text</span></div><div class="ar fF" style="left:194px;">&rarr;</div><div class="nd hi fF" style="left:236px;"><b class="sm">Embedding model</b></div><div class="ar fF" style="left:418px;">&rarr;</div><div class="nd fF" style="left:460px;"><b class="sm">[0.12, -0.40 ...]</b><span>vector</span></div><div class="ar fF" style="left:642px;">&rarr;</div><div class="nd fF" style="left:684px;"><b class="sm">Near "rail booking"</b><span>same meaning</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rF" style="top:622px;"><div class="n">1</div><b>Vector</b><span>A list of floating-point numbers per text.</span></div><div class="rw rF" style="top:746px;"><div class="n">2</div><b>Distance</b><span>Close vectors mean related meaning.</span></div><div class="rw rF" style="top:870px;"><div class="n">3</div><b>Similarity</b><span>Cosine similarity is the usual measure.</span></div><div class="rw rF" style="top:994px;"><div class="n">4</div><b>Uses</b><span>Search, clustering, recommendations, classification.</span></div>
+            <div class="ft">SOURCE: openai.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sG">
+          <div class="hdr"><i>&#9679;</i> RAG</div><div class="cnt">06 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg on" style="left:329px;"></div><div class="seg" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cG">
+            <div class="tt" style="font-size:92px;">Chunking</div>
+            <div class="sb">Split documents before you embed them.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fG" style="left:12px;"><b class="">Long PDF</b></div><div class="ar fG" style="left:194px;">&rarr;</div><div class="nd fG" style="left:236px;"><b class="">Split</b><span>into chunks</span></div><div class="ar fG" style="left:418px;">&rarr;</div><div class="nd hi fG" style="left:460px;"><b class="">Add context</b><span>where it came from</span></div><div class="ar fG" style="left:642px;">&rarr;</div><div class="nd fG" style="left:684px;"><b class="">Embed + index</b></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rG" style="top:622px;"><div class="n">1</div><b>Size</b><span>Usually a few hundred tokens per chunk.</span></div><div class="rw rG" style="top:746px;"><div class="n">2</div><b>Overlap</b><span>A little overlap so ideas aren't cut.</span></div><div class="rw rG" style="top:870px;"><div class="n">3</div><b>Context</b><span>Prepend where the chunk came from.</span></div><div class="rw rG" style="top:994px;"><div class="n">4</div><b>Test</b><span>Size, boundaries, overlap: measure them.</span></div>
+            <div class="ft">SOURCE: anthropic.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sH">
+          <div class="hdr"><i>&#9679;</i> RAG</div><div class="cnt">07 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg on" style="left:382px;"></div><div class="seg" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cH">
+            <div class="tt" style="font-size:92px;">Hybrid Search</div>
+            <div class="sb">Keyword search + vector search, merged.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fH" style="left:12px;"><b class="">Query</b></div><div class="ar fH" style="left:194px;">&rarr;</div><div class="nd fH" style="left:236px;"><b class="">BM25 + vectors</b><span>words + meaning</span></div><div class="ar fH" style="left:418px;">&rarr;</div><div class="nd hi fH" style="left:460px;"><b class="">RRF</b><span>merge the ranks</span></div><div class="ar fH" style="left:642px;">&rarr;</div><div class="nd fH" style="left:684px;"><b class="">Top results</b></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rH" style="top:622px;"><div class="n">1</div><b>BM25</b><span>Finds exact words, codes and names.</span></div><div class="rw rH" style="top:746px;"><div class="n">2</div><b>Vectors</b><span>Finds meaning, even in other words.</span></div><div class="rw rH" style="top:870px;"><div class="n">3</div><b>RRF</b><span>score = sum of 1 / (k + rank), k = 60</span></div><div class="rw rH" style="top:994px;"><div class="n">4</div><b>Why</b><span>Each one catches what the other misses.</span></div>
+            <div class="ft">SOURCE: elastic.co · anthropic.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sI">
+          <div class="hdr"><i>&#9679;</i> RAG</div><div class="cnt">08 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg on" style="left:435px;"></div><div class="seg" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cI">
+            <div class="tt" style="font-size:92px;">Reranking</div>
+            <div class="sb">A sharper second pass over the top results.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fI" style="left:12px;"><b class="">Query</b></div><div class="ar fI" style="left:194px;">&rarr;</div><div class="nd fI" style="left:236px;"><b class="">Retrieve wide</b><span>e.g. top 150</span></div><div class="ar fI" style="left:418px;">&rarr;</div><div class="nd hi fI" style="left:460px;"><b class="">Reranker</b><span>scores each pair</span></div><div class="ar fI" style="left:642px;">&rarr;</div><div class="nd fI" style="left:684px;"><b class="">Keep the best</b><span>e.g. top 20 to LLM</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rI" style="top:622px;"><div class="n">1</div><b>Retrieve wide</b><span>Fast search pulls many candidates.</span></div><div class="rw rI" style="top:746px;"><div class="n">2</div><b>Rerank</b><span>A model reads query + chunk together.</span></div><div class="rw rI" style="top:870px;"><div class="n">3</div><b>Keep few</b><span>Only the best go into the prompt.</span></div><div class="rw rI" style="top:994px;"><div class="n">4</div><b>Payoff</b><span>Fewer wrong chunks, better answers.</span></div>
+            <div class="ft">SOURCE: anthropic.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sJ">
+          <div class="hdr"><i>&#9679;</i> AGENTS</div><div class="cnt">09 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg on" style="left:488px;"></div><div class="seg" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cJ">
+            <div class="tt" style="font-size:92px;">Tool Calling</div>
+            <div class="sb">The model asks. Your code runs it.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fJ" style="left:12px;"><b class="sm">Tools + question</b></div><div class="ar fJ" style="left:194px;">&rarr;</div><div class="nd hi fJ" style="left:236px;"><b class="">LLM</b><span>returns tool_use</span></div><div class="ar fJ" style="left:418px;">&rarr;</div><div class="nd fJ" style="left:460px;"><b class="">Your code</b><span>runs the function</span></div><div class="ar fJ" style="left:642px;">&rarr;</div><div class="nd fJ" style="left:684px;"><b class="">tool_result</b><span>model answers</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rJ" style="top:622px;"><div class="n">1</div><b>Define</b><span>Name, description, input JSON schema.</span></div><div class="rw rJ" style="top:746px;"><div class="n">2</div><b>Model decides</b><span>Returns tool_use with the arguments.</span></div><div class="rw rJ" style="top:870px;"><div class="n">3</div><b>You execute</b><span>Your app runs it, sends tool_result.</span></div><div class="rw rJ" style="top:994px;"><div class="n">4</div><b>Answer</b><span>The model replies using the result.</span></div>
+            <div class="ft">SOURCE: docs.claude.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sK">
+          <div class="hdr"><i>&#9679;</i> AGENTS</div><div class="cnt">10 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg on" style="left:541px;"></div><div class="seg" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cK">
+            <div class="tt" style="font-size:92px;">ReAct Loop</div>
+            <div class="sb">Think, act, observe. Repeat until done.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fK" style="left:12px;"><b class="">Goal</b></div><div class="ar fK" style="left:194px;">&rarr;</div><div class="nd fK" style="left:236px;"><b class="">Think</b><span>plan the next step</span></div><div class="ar fK" style="left:418px;">&rarr;</div><div class="nd hi fK" style="left:460px;"><b class="">Act</b><span>call a tool</span></div><div class="ar fK" style="left:642px;">&rarr;</div><div class="nd fK" style="left:684px;"><b class="">Observe</b><span>read the result, loop</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rK" style="top:622px;"><div class="n">1</div><b>ReAct</b><span>Reasoning and actions, interleaved.</span></div><div class="rw rK" style="top:746px;"><div class="n">2</div><b>Workflow</b><span>Your code fixes the steps in advance.</span></div><div class="rw rK" style="top:870px;"><div class="n">3</div><b>Agent</b><span>The LLM picks its own steps and tools.</span></div><div class="rw rK" style="top:994px;"><div class="n">4</div><b>Start simple</b><span>Add an agent loop only when needed.</span></div>
+            <div class="ft">SOURCE: arxiv.org · anthropic.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sL">
+          <div class="hdr"><i>&#9679;</i> AGENTS</div><div class="cnt">11 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg on" style="left:594px;"></div><div class="seg" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cL">
+            <div class="tt" style="font-size:92px;">MCP</div>
+            <div class="sb">One standard plug between AI apps and tools.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fL" style="left:12px;"><b class="">Host</b><span>the AI app</span></div><div class="ar fL" style="left:194px;">&rarr;</div><div class="nd fL" style="left:236px;"><b class="">MCP client</b><span>one per server</span></div><div class="ar fL" style="left:418px;">&rarr;</div><div class="nd hi fL" style="left:460px;"><b class="">MCP server</b><span>your service</span></div><div class="ar fL" style="left:642px;">&rarr;</div><div class="nd fL" style="left:684px;"><b class="sm">Tools, resources, prompts</b></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rL" style="top:622px;"><div class="n">1</div><b>Host</b><span>The AI app, e.g. Claude Code or VS Code.</span></div><div class="rw rL" style="top:746px;"><div class="n">2</div><b>Client</b><span>One per server, holds the connection.</span></div><div class="rw rL" style="top:870px;"><div class="n">3</div><b>Server</b><span>Exposes tools, resources and prompts.</span></div><div class="rw rL" style="top:994px;"><div class="n">4</div><b>Transport</b><span>stdio (local) or Streamable HTTP (remote).</span></div>
+            <div class="ft">SOURCE: modelcontextprotocol.io<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sM">
+          <div class="hdr"><i>&#9679;</i> EVALS</div><div class="cnt">12 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg on" style="left:647px;"></div><div class="seg" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cM">
+            <div class="tt" style="font-size:92px;">LLM-as-a-Judge</div>
+            <div class="sb">A model grades your model's answers.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fM" style="left:12px;"><b class="">Test set</b><span>real questions</span></div><div class="ar fM" style="left:194px;">&rarr;</div><div class="nd fM" style="left:236px;"><b class="">Your app</b><span>answers</span></div><div class="ar fM" style="left:418px;">&rarr;</div><div class="nd hi fM" style="left:460px;"><b class="">Judge LLM</b><span>+ rubric</span></div><div class="ar fM" style="left:642px;">&rarr;</div><div class="nd fM" style="left:684px;"><b class="">Score</b><span>per answer</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rM" style="top:622px;"><div class="n">1</div><b>Test set</b><span>Real questions and what a good answer has.</span></div><div class="rw rM" style="top:746px;"><div class="n">2</div><b>Rubric</b><span>Clear criteria, e.g. a 1 to 5 scale.</span></div><div class="rw rM" style="top:870px;"><div class="n">3</div><b>Other model</b><span>Grade with a model other than the writer.</span></div><div class="rw rM" style="top:994px;"><div class="n">4</div><b>Volume</b><span>Many auto-graded cases beat a few by hand.</span></div>
+            <div class="ft">SOURCE: docs.claude.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sN">
+          <div class="hdr"><i>&#9679;</i> EVALS</div><div class="cnt">13 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg done" style="left:647px;"></div><div class="seg on" style="left:700px;"></div><div class="seg" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cN">
+            <div class="tt" style="font-size:92px;">Faithfulness</div>
+            <div class="sb">Is every claim backed by the retrieved text?</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fN" style="left:12px;"><b class="">Answer</b></div><div class="ar fN" style="left:194px;">&rarr;</div><div class="nd fN" style="left:236px;"><b class="">Split</b><span>into claims</span></div><div class="ar fN" style="left:418px;">&rarr;</div><div class="nd fN" style="left:460px;"><b class="">Check each</b><span>against the context</span></div><div class="ar fN" style="left:642px;">&rarr;</div><div class="nd hi fN" style="left:684px;"><b class="">Score</b><span>supported / total</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rN" style="top:622px;"><div class="n">1</div><b>Faithfulness</b><span>Supported claims / total claims, 0 to 1.</span></div><div class="rw rN" style="top:746px;"><div class="n">2</div><b>Context precision</b><span>Relevant chunks ranked above junk?</span></div><div class="rw rN" style="top:870px;"><div class="n">3</div><b>Context recall</b><span>Did retrieval fetch what was needed?</span></div><div class="rw rN" style="top:994px;"><div class="n">4</div><b>Answer relevancy</b><span>Does the answer address the question?</span></div>
+            <div class="ft">SOURCE: docs.ragas.io<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sO">
+          <div class="hdr"><i>&#9679;</i> SYSTEM DESIGN</div><div class="cnt">14 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg done" style="left:647px;"></div><div class="seg done" style="left:700px;"></div><div class="seg on" style="left:753px;"></div><div class="seg" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cO">
+            <div class="tt" style="font-size:92px;">Prompt Caching</div>
+            <div class="sb">Pay less for a prompt start you repeat.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fO" style="left:12px;"><b class="">Tools</b><span>same every call</span></div><div class="ar fO" style="left:194px;">&rarr;</div><div class="nd fO" style="left:236px;"><b class="">System prompt</b><span>same every call</span></div><div class="ar fO" style="left:418px;">&rarr;</div><div class="nd fO" style="left:460px;"><b class="">Messages</b><span>change each call</span></div><div class="ar fO" style="left:642px;">&rarr;</div><div class="nd hi fO" style="left:684px;"><b class="">Cache hit</b><span>cheaper, faster</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rO" style="top:622px;"><div class="n">1</div><b>What</b><span>Caches the prefix: tools, system, messages.</span></div><div class="rw rO" style="top:746px;"><div class="n">2</div><b>Read</b><span>Cache hits bill at 0.1x input or less.</span></div><div class="rw rO" style="top:870px;"><div class="n">3</div><b>Write</b><span>1.25x (5 min) or 2x (1 hour) to store.</span></div><div class="rw rO" style="top:994px;"><div class="n">4</div><b>Order</b><span>Fixed parts first, changing parts last.</span></div>
+            <div class="ft">SOURCE: docs.claude.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sP">
+          <div class="hdr"><i>&#9679;</i> SYSTEM DESIGN</div><div class="cnt">15 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg done" style="left:647px;"></div><div class="seg done" style="left:700px;"></div><div class="seg done" style="left:753px;"></div><div class="seg on" style="left:806px;"></div><div class="seg" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cP">
+            <div class="tt" style="font-size:92px;">Model Routing</div>
+            <div class="sb">Send each query to the right-sized model.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fP" style="left:12px;"><b class="">Query</b></div><div class="ar fP" style="left:194px;">&rarr;</div><div class="nd hi fP" style="left:236px;"><b class="">Router</b><span>classifies it</span></div><div class="ar fP" style="left:418px;">&rarr;</div><div class="nd fP" style="left:460px;"><b class="sm">Easy: small model</b><span>cheap, fast</span></div><div class="ar fP" style="left:642px;">&rarr;</div><div class="nd fP" style="left:684px;"><b class="sm">Hard: big model</b><span>more capable</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rP" style="top:622px;"><div class="n">1</div><b>Router</b><span>Classifies the input first.</span></div><div class="rw rP" style="top:746px;"><div class="n">2</div><b>Easy</b><span>Common questions go to a small model.</span></div><div class="rw rP" style="top:870px;"><div class="n">3</div><b>Hard</b><span>Unusual questions go to a capable model.</span></div><div class="rw rP" style="top:994px;"><div class="n">4</div><b>Measure</b><span>Track quality and cost for each route.</span></div>
+            <div class="ft">SOURCE: anthropic.com<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sQ">
+          <div class="hdr"><i>&#9679;</i> SECURITY</div><div class="cnt">16 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg done" style="left:647px;"></div><div class="seg done" style="left:700px;"></div><div class="seg done" style="left:753px;"></div><div class="seg done" style="left:806px;"></div><div class="seg on" style="left:859px;"></div><div class="seg" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cQ">
+            <div class="tt" style="font-size:92px;">Prompt Injection</div>
+            <div class="sb">Hidden instructions that hijack the model.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fQ" style="left:12px;"><b class="sm">Web page / file</b><span>hidden text</span></div><div class="ar fQ" style="left:194px;">&rarr;</div><div class="nd fQ" style="left:236px;"><b class="">LLM agent</b><span>reads it</span></div><div class="ar fQ" style="left:418px;">&rarr;</div><div class="nd fQ" style="left:460px;"><b class="">Bad action</b><span>leak, send, delete</span></div><div class="ar fQ" style="left:642px;">&rarr;</div><div class="nd hi fQ" style="left:684px;"><b class="">Guard</b><span>least privilege + approval</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rQ" style="top:622px;"><div class="n">1</div><b>OWASP</b><span>LLM01 in the 2025 Top 10 for LLM apps.</span></div><div class="rw rQ" style="top:746px;"><div class="n">2</div><b>Direct</b><span>The user types the attack.</span></div><div class="rw rQ" style="top:870px;"><div class="n">3</div><b>Indirect</b><span>Instructions hidden in pages or files.</span></div><div class="rw rQ" style="top:994px;"><div class="n">4</div><b>Defend</b><span>Least privilege, filters, human approval.</span></div>
+            <div class="ft">SOURCE: genai.owasp.org<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sR">
+          <div class="hdr"><i>&#9679;</i> DEPLOYMENT</div><div class="cnt">17 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg done" style="left:647px;"></div><div class="seg done" style="left:700px;"></div><div class="seg done" style="left:753px;"></div><div class="seg done" style="left:806px;"></div><div class="seg done" style="left:859px;"></div><div class="seg on" style="left:912px;"></div><div class="seg" style="left:965px;"></div>
+          <div class="cc" id="cR">
+            <div class="tt" style="font-size:92px;">Quantization</div>
+            <div class="sb">Store the weights in fewer bits.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fR" style="left:12px;"><b class="">bf16 weights</b><span>2 bytes each</span></div><div class="ar fR" style="left:194px;">&rarr;</div><div class="nd fR" style="left:236px;"><b class="">8-bit</b><span>half the memory</span></div><div class="ar fR" style="left:418px;">&rarr;</div><div class="nd hi fR" style="left:460px;"><b class="">4-bit</b><span>about a quarter</span></div><div class="ar fR" style="left:642px;">&rarr;</div><div class="nd fR" style="left:684px;"><b class="">Smaller GPU</b><span>some accuracy cost</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rR" style="top:622px;"><div class="n">1</div><b>What</b><span>Fewer bits per weight: 16, then 8, then 4.</span></div><div class="rw rR" style="top:746px;"><div class="n">2</div><b>8B model</b><span>~16 GB bf16, ~8 GB 8-bit, ~4-5 GB 4-bit.</span></div><div class="rw rR" style="top:870px;"><div class="n">3</div><b>Trade-off</b><span>Fewer bits cost some accuracy.</span></div><div class="rw rR" style="top:994px;"><div class="n">4</div><b>QLoRA</b><span>Fine-tunes 65B on one 48 GB GPU, 4-bit.</span></div>
+            <div class="ft">SOURCE: huggingface.co · arxiv.org<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sS">
+          <div class="hdr"><i>&#9679;</i> DEPLOYMENT</div><div class="cnt">18 / 18</div>
+          <div class="seg done" style="left:64px;"></div><div class="seg done" style="left:117px;"></div><div class="seg done" style="left:170px;"></div><div class="seg done" style="left:223px;"></div><div class="seg done" style="left:276px;"></div><div class="seg done" style="left:329px;"></div><div class="seg done" style="left:382px;"></div><div class="seg done" style="left:435px;"></div><div class="seg done" style="left:488px;"></div><div class="seg done" style="left:541px;"></div><div class="seg done" style="left:594px;"></div><div class="seg done" style="left:647px;"></div><div class="seg done" style="left:700px;"></div><div class="seg done" style="left:753px;"></div><div class="seg done" style="left:806px;"></div><div class="seg done" style="left:859px;"></div><div class="seg done" style="left:912px;"></div><div class="seg on" style="left:965px;"></div>
+          <div class="cc" id="cS">
+            <div class="tt" style="font-size:73px;">Fine-Tuning with LoRA</div>
+            <div class="sb">Train small adapters. Keep the model frozen.</div>
+            <div class="lab" style="top:226px;">FLOW</div>
+            <div class="flow"><div class="nd fS" style="left:12px;"><b class="">Base weights</b><span>frozen</span></div><div class="ar fS" style="left:194px;">&rarr;</div><div class="nd hi fS" style="left:236px;"><b class="">+ A x B</b><span>rank r adapters</span></div><div class="ar fS" style="left:418px;">&rarr;</div><div class="nd fS" style="left:460px;"><b class="">Train</b><span>only A and B</span></div><div class="ar fS" style="left:642px;">&rarr;</div><div class="nd fS" style="left:684px;"><b class="">Merge</b><span>no extra latency</span></div></div>
+            <div class="lab" style="top:586px;">HOW IT WORKS</div>
+            <div class="rw rS" style="top:622px;"><div class="n">1</div><b>Frozen</b><span>The original weights never change.</span></div><div class="rw rS" style="top:746px;"><div class="n">2</div><b>Adapters</b><span>Train two small matrices, A and B.</span></div><div class="rw rS" style="top:870px;"><div class="n">3</div><b>Rank r</b><span>Lower r means fewer trainable parameters.</span></div><div class="rw rS" style="top:994px;"><div class="n">4</div><b>Merge</b><span>Merge after training: no added latency.</span></div>
+            <div class="ft">SOURCE: huggingface.co · arxiv.org<i>FULL PDF: COMMENT &ldquo;AI&rdquo;</i></div>
+          </div>
+        </div>
+        <div class="beat" id="sT">
+          <div class="x c" id="t_t" style="top:262px; font-size:104px;">PURI <span class="gold">PDF</span></div>
+          <div class="x c mut" id="t_s" style="top:390px; font-size:44px;">18 concepts + interview Q&amp;A</div>
+          <div class="x c mut" id="t_c" style="top:505px; font-size:44px; letter-spacing:.2em;">COMMENT</div>
+          <div class="x c gold" id="t_ai" style="top:555px; font-size:230px;">&ldquo;AI&rdquo;</div>
+          <img id="t_pdf2" src="assets/pdf_page.png" style="position:absolute; left:250px; top:905px; width:280px; border-radius:10px; border:3px solid #26324B; transform:rotate(5deg); box-shadow:0 20px 50px rgba(0,0,0,.5);" />
+          <img id="t_pdf" src="assets/pdf_cover.png" style="position:absolute; left:96px; top:880px; width:280px; border-radius:10px; border:3px solid #26324B; transform:rotate(-4deg); box-shadow:0 20px 50px rgba(0,0,0,.55);" />
+          <div class="card" id="t_dm" style="left:560px; top:935px; width:440px; height:290px; border-color:#F2B544;">
+            <div class="x mut" style="left:34px; top:30px; font:600 28px 'JetBrains Mono',monospace;">SEEDHA TUMHARE</div>
+            <div class="x" style="left:34px; top:78px; font-size:96px;">DM <span class="gold">mein</span></div>
+            <div class="x mut" style="left:34px; top:204px; font-size:32px;">PDF &middot; 21 pages</div>
+          </div>
+        </div>
