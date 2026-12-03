@@ -2666,6 +2666,90 @@
       "visual_idea": "A 500-page report stack at frame zero; left side chunks into many cards with look-alike matches lighting the wrong ones; right side a tree of headings and subheadings with a page range on each, and an arrow that walks down the tree to one section holding the answer; final card crosses out the vector database.",
       "hook_formula": "Owner script: question the viewer holds",
       "hook_source": "owner's own script, 2026-11-18, kept word for word"
+    },
+    {
+      "id": "q179",
+      "track": "interview",
+      "day": null,
+      "unit": "E2",
+      "title": "Fine-tune on One GPU: Full or LoRA?",
+      "format": "question",
+      "status": "planned",
+      "one_idea": "Full fine-tuning updates every weight of the model, so the GPU must hold the weights, the gradients and the optimizer state, which is far more memory than the weights alone. LoRA freezes the pretrained weights and trains two small low-rank matrices per adapted layer, so only a tiny fraction of parameters trains and the adapter is small and can be merged back with no extra inference latency. QLoRA adds a 4-bit frozen base on top, which is what lets a big model fit on one GPU. Say the technique by name in the interview, and say when fine-tuning is the wrong tool (new facts: RAG).",
+      "trap": "Saying 'I will fine-tune the model' without naming a technique, or assuming full fine-tuning is the only way (and forgetting its memory cost).",
+      "hook_type": "interviewer_asked",
+      "spoken_hook": "एक GPU पर LLM fine-tune करना है: full या LoRA?",
+      "everyday_anchor": "Repainting a whole house versus sticking a few sticky notes on the pages that matter: the house (frozen weights) stays as it is, the notes (adapter) are small and removable.",
+      "example": "EXAMPLE, assumed 4096 x 4096 attention matrix, rank 8: full update trains 16,777,216 numbers, LoRA trains A (8 x 4096) plus B (4096 x 8) = 65,536, about 0.39 %. Arithmetic is ours; run it in state/runs before the script.",
+      "sources": [
+        "https://arxiv.org/abs/2106.09685",
+        "https://arxiv.org/abs/2305.14314",
+        "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora",
+        "https://www.analyticsvidhya.com/blog/2025/08/llm-engineer-interview-questions/"
+      ],
+      "notes": "Question is reported by interview-prep guides (Analytics Vidhya Q7 'How would you efficiently fine-tune an LLM on limited resources?', Q14 'Why might you prefer LoRA fine-tuning over full fine-tuning?'); a prep guide is not a company report, so no company label. Distinct from q05 (RAG or fine-tuning for new facts). Numbers 10,000x fewer trainable parameters and 3x less GPU memory are the LoRA authors' own claim for GPT-3 175B versus Adam full fine-tuning; QLoRA authors claim a 65B model fits on one 48 GB GPU and keeps 16-bit fine-tuning performance.",
+      "length_target_s": 80,
+      "cover_headline": "Fine-Tuning on One GPU: LoRA",
+      "thumb_text": "LoRA OR FULL",
+      "keywords": [
+        "lora",
+        "qlora",
+        "fine tuning llm",
+        "parameter efficient fine tuning",
+        "ai engineer interview"
+      ],
+      "production_date_ist": "2026-12-03",
+      "facts_to_verify": [
+        "LoRA freezes the pretrained weights and trains small low-rank matrices; versus GPT-3 175B with Adam, the authors report 10,000x fewer trainable parameters and 3x less GPU memory (arxiv.org/abs/2106.09685, fetched 2026-12-03, authors' claim)",
+        "QLoRA backpropagates through a frozen 4-bit quantized model into LoRA adapters; the authors say a 65B model can be fine-tuned on a single 48 GB GPU and 16-bit fine-tuning performance is preserved (arxiv.org/abs/2305.14314, fetched 2026-12-03, authors' claim)",
+        "LoRA is typically applied to attention blocks; after training the adapter weights can be merged so there is no added inference latency (HF PEFT docs, fetched 2026-12-03)",
+        "The 4096 x 4096, r=8 numbers are our own arithmetic on an assumed matrix size, labelled EXAMPLE; run the maths before the script",
+        "Interview wording reported by Analytics Vidhya Q7 and Q14 (fetched 2026-12-03)"
+      ],
+      "visual_idea": "One big grid of weights filled solid (full fine-tuning: every cell lights, a memory bar overflows a single GPU card); then the same grid locked with a padlock and two thin strips (A and B) beside it, only the strips lit, memory bar fits; a final tag 'merge: same speed'.",
+      "hook_formula": "One complete interviewer question, short (q158 to q160 shape)",
+      "hook_source": "interviewer_asked least used of last six (all six were company_specific); one complete question, the way an interviewer says it",
+      "script_file": "state/scripts/q179.txt"
+    },
+    {
+      "id": "q180",
+      "track": "interview",
+      "day": null,
+      "unit": "F3",
+      "title": "Claims Agent: Who Decides, AI or Human?",
+      "format": "question",
+      "status": "planned",
+      "one_idea": "For an agent that reads insurance claims and outputs an approval decision using RAG, the design question is risk and cost, not accuracy alone. Route by risk: clear, low-value claims with evidence found in the policy documents are decided by the agent with the cited policy clause; unclear, high-value or no-evidence claims go to a human reviewer. Control cost with a cheaper model for easy claims, a tight top-k, and a token budget per claim. Log every decision with its citations so it can be audited, and evaluate retrieval separately from the decision.",
+      "trap": "Treating it as a pure accuracy problem and letting the agent approve or reject everything alone, or sending every claim to the biggest model with huge context.",
+      "hook_type": "relatable_stake",
+      "spoken_hook": "AI ने गलत claim approve किया, पैसा गया।",
+      "everyday_anchor": "A bank cashier clears small cheques herself and calls the manager for big or odd ones.",
+      "example": "EXAMPLE, assumed: 1,000 claims a day; the agent clears the clear low-value ones with a cited policy clause, sends unclear or high-value ones to a human queue. The split and amounts are invented for the picture and carry the EXAMPLE pill.",
+      "sources": [
+        "https://www.aced.io/blog/ai-engineer-interview-questions",
+        "https://www.anthropic.com/engineering/building-effective-agents"
+      ],
+      "notes": "Question reported on aced.io (formerly Exponent) under Scale AI: 'Design an insurance-claims agent that ingests claims and outputs an approval decision using RAG' while controlling LLM/token cost; the model answer there stresses human routing, cheaper model routing and per-claim token budgets. Anthropic: agents can pause for human feedback at checkpoints; agentic systems trade latency and cost for performance, with compounding errors. Hook is a stake, so no company label on screen (candidate reports, not a verified Scale AI statement). No medical, financial or legal advice: this teaches system design only. Distinct from q24 (permissions), q26 (model size), q123 (multi-agent), q177 (agentic RAG vs fixed).",
+      "length_target_s": 80,
+      "cover_headline": "Claims Agent: AI or Human Decides?",
+      "thumb_text": "AI OR HUMAN",
+      "keywords": [
+        "ai agent design",
+        "human in the loop",
+        "insurance claims agent",
+        "rag agent cost control",
+        "ai engineer interview"
+      ],
+      "production_date_ist": "2026-12-03",
+      "facts_to_verify": [
+        "Question and the model-answer themes (human routing, cheaper model routing, per-claim token budgets) come from aced.io's candidate-reported list under Scale AI, fetched 2026-12-03; it is a prep site, not Scale AI itself",
+        "Anthropic: agents can pause for human feedback at checkpoints or blockers; agentic systems trade latency and cost for task performance; autonomy means higher cost and compounding errors (building-effective-agents, fetched 2026-12-03)",
+        "All claim counts and amounts in the example are invented and labelled EXAMPLE"
+      ],
+      "visual_idea": "A conveyor of claim cards into an agent box; a risk sorter splits them: green low-value cards with a policy-clause tag go straight out stamped, amber and red cards drop into a human desk tray; a small meter per card shows a token budget bar, easy cards use a small model icon.",
+      "hook_formula": "Relatable stake as a short statement with the exact question by second 10 (growth_notes 2026-11-16)",
+      "hook_source": "relatable_stake least used of last six (all six were company_specific)",
+      "script_file": "state/scripts/q180.txt"
     }
   ]
 }

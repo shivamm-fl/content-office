@@ -124,3 +124,9 @@ Do differently: line 1 is one short complete sentence (10 words or fewer) with t
 Hooks: n41 relatable_stake as a short statement ("AI ne ghante bhar ki video dekhi, aur beech ka scene bhool gaya" style, no jargon, full question by second 10); n42 interviewer_asked as one complete question ("Apna MCP server banao: tools, resources ya prompts expose karoge?"). company_specific stays parked (n=5, median ~64 %, no gain), nothing retired. Bar for both: skip at or under 60 %, watch 13 s or more, saves 2 or more per 100 reach; one reel each is a hint.
 a021 ("AI ने नकली किताब के 312 pages बताए। क्यों?"): same number plus "kyun?" shape as a019 (53 %), keep it; check the Roman hookscore because Devanagari first lines ran 84 to 89 % skip (n=3, hint). Bar: skip at or under 58 %, watch 11 s or more.
 Owner decision: none needed.
+
+## 2026-12-03 (growth analyst, standup for two interview reels, no series)
+Numbers: q165 to q177 (n=12 synced; q178 not synced) median skip 68.2 %, watch 11.7 s, saves about 2.7 per 100 reach. Best skip q165 (stake, 62.9 %) and q172 (63.2 %); worst q174 72.4 % (long constraint line). q160 and q158/q159 (short plain line, n=3) were 55.7 to 62.5 %. "<Company> ke interview mein poocha gaya: ..." prefix (q170 to q177, n=8) median about 68 %: no better than before. Saves hold (q176 3.77, q166 3.06). x-reels are a different audience, not compared.
+Do: line 1 one short sentence, 10 words or fewer, the question or stake itself, no company prefix or constraint list; company name only after second 5.
+Experiment: one of today's reels (stake or asked) opens with a 10-word plain line. Bar: skip at or under 62 %, watch 13 s or more; n=1 is a hint.
+Owner decision: none needed.

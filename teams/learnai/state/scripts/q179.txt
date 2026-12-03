@@ -1,0 +1,17 @@
+[warm, conversational] एक GPU पर LLM fine-tune करना है: full या LoRA?
+
+[thoughtful] तुम्हारा जवाब होना चाहिए: LoRA, और model बहुत बड़ा हो तो QLoRA। Fine-tune यानी बने-बनाए model को अपने data पर और train करना।
+
+[curious] Model के weights यानी वो numbers जिनमें उसका सीखा हुआ है। Full fine-tuning में सारे weights बदलते हैं, तो GPU को तीन चीज़ें रखनी पड़ती हैं: weights, gradients यानी हर weight को किधर बदलना है, और optimizer state यानी optimizer की याददाश्त। मतलब model के size से कई गुना memory, जो एक GPU में नहीं आती।
+
+[thoughtful] LoRA में पहला step: weights freeze करो, यानी बदलो मत। दूसरा step: हर layer में दो छोटे matrices train करो, यही adapter है। मान लो एक matrix four thousand ninety-six बाई four thousand ninety-six का है: sixteen million, seven hundred seventy-seven thousand, two hundred sixteen numbers। Rank eight, यानी adapter की चौड़ाई eight, तो दो छोटे matrices के कुल sixty-five thousand five hundred thirty-six numbers, यानी zero point three nine percent। इतना ही train होता है, इसलिए memory कम लगती है।
+
+[curious] तीसरा step: training के बाद adapter को weights में merge कर दो, तो extra latency नहीं।
+
+फिर भी model न आए, तो QLoRA: frozen model four-bit में रखो, यानी quantization, numbers कम bits में store करना। Authors का claim है, sixty-five billion का model एक forty-eight GB GPU पर।
+
+[thoughtful] Boundary: model को नई facts सिखानी हों, तो fine-tune नहीं, RAG।
+
+[warm, conversational] Interview में बोलो: LoRA, क्योंकि weights freeze रहते हैं और सिर्फ़ छोटे adapter matrices train होते हैं। बड़ा model हो तो QLoRA, नई facts के लिए RAG।
+
+तुमने कभी fine-tune किया है, हाँ या नहीं? Comment करो। रोज़ एक नया interview सवाल, पूरे जवाब के साथ, इसलिए follow करो।
