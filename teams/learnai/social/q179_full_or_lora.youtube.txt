@@ -1,0 +1,11 @@
+Fine-tuning an LLM on one GPU: full or LoRA? (AI interview)
+
+Full fine-tuning changes every weight, so the GPU must hold weights, gradients and optimizer state. LoRA freezes the pretrained weights and trains two small matrices per layer; after training the adapter is merged into the weights, so there is no extra inference latency. In an assumed example (4096 x 4096 matrix, rank 8) that is 65,536 trainable numbers against 16,777,216, about 0.39 %. QLoRA keeps the frozen model in 4 bits; its authors report fine-tuning a 65B model on a single 48 GB GPU. For new facts, use RAG, not fine-tuning.
+
+Sources:
+https://arxiv.org/abs/2106.09685
+https://arxiv.org/abs/2305.14314
+https://huggingface.co/docs/peft/main/en/conceptual_guides/lora
+https://www.analyticsvidhya.com/blog/2025/08/llm-engineer-interview-questions/
+
+AI-assisted visuals and narration.

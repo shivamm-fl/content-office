@@ -1,0 +1,14 @@
+Interviewer ne poocha: ek GPU par LLM fine-tune karna hai, full ya LoRA?
+
+Jawab: LoRA, aur model bahut bada ho to QLoRA. Full fine-tuning mein saare weights badalte hain, to GPU ko weights, gradients aur optimizer state teeno rakhne padte hain, aur memory ek GPU mein nahi aati.
+
+LoRA mein:
+1. Weights freeze karo, yaani badlo mat.
+2. Har layer mein do chhote matrices train karo, yahi adapter hai.
+3. Training ke baad adapter ko weights mein merge kar do, extra latency nahi.
+
+Example (maan lo): 4096 x 4096 ka matrix, rank 8. Full 16,777,216 numbers, LoRA ke do chhote matrices ke kul 65,536, yaani 0.39 %.
+
+Model phir bhi na aaye to QLoRA: frozen model 4-bit mein. Authors ka claim hai, 65B model ek 48 GB GPU par. Model ko nayi facts sikhani hon, to fine-tune nahi, RAG.
+
+Tumne kabhi fine-tune kiya hai? Haan ya nahi, comment karo.

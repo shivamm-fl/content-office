@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Fine-tune on One GPU: Full or LoRA?</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <link rel="stylesheet" href="kit/motion.css" />
+    <link rel="stylesheet" href="kit/fx.css" />
+    <script src="kit/motion.js"></script>
+    <script src="kit/fx.js"></script>
+    <style>
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk.ttf"); font-weight: 300 700; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; }
+      @font-face { font-family: "Noto Sans Devanagari"; src: url("fonts/NotoSansDevanagari.ttf"); font-weight: 100 900; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="107" data-width="1080" data-height="1920">
+      <div id="bg" data-layout-allow-overflow>
+        <div class="orb" id="orb1" data-layout-allow-overflow></div><div class="orb" id="orb2" data-layout-allow-overflow></div><div class="orb" id="orb3" data-layout-allow-overflow></div>
+        <div id="floorwrap" data-layout-allow-overflow><div id="floor" data-layout-allow-overflow></div></div><div id="floorfade"></div>
+        <div id="dust" data-layout-allow-overflow></div><div id="scan"></div><div id="vig"></div>
+      </div>
+      <div id="cam">
+        <style>
+          #cam .chip { box-sizing:border-box; }
+          .q_tile { position:absolute; border-radius:10px; box-sizing:border-box; border:3px solid #5BC0EB; background:#13203A; font:600 32px "JetBrains Mono",monospace; color:#E8EDF6; display:flex; align-items:center; justify-content:center; }
+          .q_gpu { position:absolute; border-radius:30px; border:5px solid #8592AD; background:#0D1526; box-sizing:border-box; }
+          .q_blk { position:absolute; border-radius:14px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; font:700 42px "Space Grotesk",sans-serif; color:#0B1220; white-space:nowrap; }
+          .q_lbl { position:absolute; font:700 40px "JetBrains Mono",monospace; color:#8592AD; white-space:nowrap; }
+          .q_strip { position:absolute; border-radius:6px; background:#F2B544; }
+          .q_bar { position:absolute; height:22px; border-radius:6px; transform-origin:0 50%; }
+          .q_card { position:absolute; border-radius:26px; background:#111A2C; border:4px solid #26324B; box-sizing:border-box; text-align:center; font:700 58px "Space Grotesk",sans-serif; color:#E8EDF6; }
+          .ans { position:absolute; left:80px; width:920px; border-radius:24px; background:#111A2C; border:3px solid #26324B; padding:20px 34px; box-sizing:border-box; font:700 48px "Space Grotesk",sans-serif; color:#E8EDF6; }
+        </style>
+
+        <div class="beat" id="sA">
+          <div class="x c" id="a_h" style="top:250px; font-size:88px;">fine-tune:<br/><span class="gold">full</span> ya <span class="cyan">LoRA?</span></div>
+          <div class="q_lbl" id="a_l" style="left:100px; top:465px;">1 GPU</div>
+          <div class="q_lbl" id="a_w" style="left:760px; top:465px; color:#5BC0EB;">weights</div>
+          <div class="q_gpu" id="a_g" style="left:100px; top:520px; width:880px; height:520px;"></div>
+          <div class="chip" id="a_f" style="left:120px; top:1090px; width:380px; border:4px solid #F2B544; color:#F2B544; font-size:50px;">FULL</div>
+          <div class="chip" id="a_o" style="left:580px; top:1090px; width:380px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:50px;">LoRA</div>
+        </div>
+
+        <div class="beat" id="sB">
+          <div class="q_card" id="b_c1" style="left:80px; top:260px; width:920px; height:360px; border-color:#5BC0EB;"></div>
+          <div class="x" id="b_t" style="left:420px; top:300px; font-size:120px; color:#5BC0EB;">LoRA</div>
+          <div class="q_lbl" id="b_t2" style="left:420px; top:450px; font-size:40px;">weights frozen</div>
+          <div class="q_card" id="b_c2" style="left:80px; top:660px; width:920px; height:360px; border-color:#F2B544;"></div>
+          <div class="x" id="b_q" style="left:420px; top:700px; font-size:120px; color:#F2B544;">QLoRA</div>
+          <div class="q_lbl" id="b_q2" style="left:420px; top:850px; font-size:40px;">bada model</div>
+          <div class="chip" id="b_k" style="left:290px; top:250px; width:500px; background:#F2B544; color:#0B1220; font-size:52px;">FINE-TUNE</div>
+          <div class="q_card" id="b_m1" style="left:190px; top:370px; width:700px; height:210px; border-color:#5BC0EB; padding-top:66px; color:#5BC0EB;">BASE MODEL</div>
+          <div class="chip" id="b_d" style="left:240px; top:640px; width:600px; border:4px solid #F2B544; color:#F2B544; font-size:56px;">YOUR DATA</div>
+          <div class="x c gold" id="b_ar" style="top:760px; font-size:110px;">&#9660;</div>
+          <div class="q_card" id="b_m2" style="left:190px; top:910px; width:700px; height:210px; border-color:#4CC38A; padding-top:66px; color:#4CC38A;">TUNED MODEL</div>
+        </div>
+
+        <div class="beat" id="sC">
+          <div class="q_lbl" id="c_wl" style="left:115px; top:330px;">WEIGHTS</div>
+          <div class="chip" id="c_all" style="left:290px; top:1010px; width:500px; background:#F2B544; color:#0B1220; font-size:46px;">sab change</div>
+          <div class="x c" id="c_t" style="top:250px; font-size:76px;">GPU <span class="gold">memory</span></div>
+          <div class="q_lbl" id="c_gl" style="left:190px; top:1100px;">1 GPU</div>
+          <div class="q_gpu" id="c_g" style="left:190px; top:520px; width:700px; height:560px;"></div>
+          <div class="chip" id="c_kai" style="left:290px; top:345px; width:500px; border:4px solid #F2B544; color:#F2B544; font-size:44px;">kai guna memory</div>
+          <div class="chip" id="c_no" style="left:560px; top:1100px; width:330px; background:#E8596B; color:#0B1220; font-size:44px; padding:8px 24px;">NAHI AATI</div>
+        </div>
+
+        <div class="beat" id="sD">
+          <div class="chip" id="d_k1" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:50px;">STEP 1/3</div>
+          <div class="chip" id="d_k2" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:50px;">STEP 2/3</div>
+          <div class="chip" id="d_ex" style="left:340px; top:250px; width:400px; border:4px solid #8592AD; color:#8592AD; font-size:44px;">EXAMPLE</div>
+          <div class="q_lbl" id="d_wl" style="left:277px; top:345px;">WEIGHTS</div>
+          <div class="q_lbl" id="d_dl" style="left:277px; top:345px; color:#E8EDF6;">4096 &times; 4096</div>
+          <div class="chip" id="d_fr" style="z-index:5; left:340px; top:595px; width:400px; background:#26324B; border:4px solid #5BC0EB; color:#5BC0EB; font-size:50px;">FROZEN</div>
+          <div class="chip" id="d_ad" style="left:815px; top:575px; width:225px; background:#F2B544; color:#0B1220; font-size:36px; padding:10px 12px;">ADAPTER</div>
+          <div class="q_lbl" id="d_bl" style="left:772px; top:345px; font-size:38px; color:#F2B544;">B: 4096&times;8</div>
+          <div class="q_lbl" id="d_al" style="left:752px; top:882px; font-size:38px; color:#F2B544;">A: 8&times;4096</div>
+          <div class="q_lbl" id="d_f" style="left:100px; top:950px; font-size:46px; color:#E8EDF6;">FULL <span id="d_fn" style="color:#5BC0EB;">0</span></div>
+          <div class="q_lbl" id="d_l" style="left:100px; top:1045px; font-size:46px; color:#E8EDF6;">LoRA <span id="d_ln" style="color:#F2B544;">0</span></div>
+          <div class="chip" id="d_pc" style="left:490px; top:1040px; width:250px; background:#4CC38A; color:#0B1220; font-size:42px; padding:6px 20px;">0.39 %</div>
+          <div class="q_lbl" id="d_sc" style="left:770px; top:1055px; font-size:36px;">to scale</div>
+        </div>
+
+        <div class="beat" id="sE">
+          <div class="chip" id="e_k" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:50px;">STEP 3/3</div>
+          <div class="chip" id="e_q" style="left:340px; top:250px; width:400px; background:#F2B544; color:#0B1220; font-size:54px;">QLoRA</div>
+          <div class="q_lbl" id="e_wl" style="left:277px; top:345px;">WEIGHTS</div>
+          <div class="chip" id="e_mg" style="z-index:5; left:340px; top:595px; width:400px; background:#4CC38A; color:#0B1220; font-size:50px;">MERGED</div>
+          <div class="chip" id="e_lat" style="left:140px; top:990px; width:800px; border:4px solid #4CC38A; color:#4CC38A; font-size:54px;">NO EXTRA LATENCY</div>
+          <div class="q_gpu" id="e_g" style="left:190px; top:460px; width:700px; height:500px;"></div>
+          <div class="chip" id="e_qn" style="left:290px; top:1000px; width:500px; border:4px solid #8592AD; color:#8592AD; font-size:46px;">quantization</div>
+          <div class="x c" id="e_cl" style="top:1000px; font-size:68px;"><span class="cyan">65B</span> model &rarr; <span class="gold">48 GB</span></div>
+          <div class="src" id="e_src" style="top:1090px; font-size:36px;">authors' claim: QLoRA paper</div>
+        </div>
+
+        <div class="beat" id="sF">
+          <div class="chip" id="f_k" style="left:290px; top:250px; width:500px; background:#F2B544; color:#0B1220; font-size:52px;">BOUNDARY</div>
+          <div class="q_card" id="f_d" style="left:190px; top:350px; width:700px; height:230px; border-color:#F2B544; font-size:64px; padding-top:50px;">NEW FACTS</div>
+          <div class="chip" id="f_ex" style="left:660px; top:505px; width:200px; border:3px solid #8592AD; background:#0B1220; color:#8592AD; font-size:34px; padding:4px 14px;">EXAMPLE</div>
+          <div class="x c gold" id="f_a1" style="top:590px; font-size:80px; left:70px; width:440px;">&#9660;</div>
+          <div class="x c gold" id="f_a2" style="top:590px; font-size:80px; left:570px; width:440px;">&#9660;</div>
+          <div class="q_card" id="f_a" style="left:70px; top:700px; width:440px; height:420px; border-color:#8592AD; color:#E8EDF6; padding-top:60px; font-size:60px;">FINE-TUNE<div id="f_ax" style="font-size:190px; line-height:1.1; color:#E8596B; opacity:0;">&#10007;</div></div>
+          <div class="q_card" id="f_b" style="left:570px; top:700px; width:440px; height:420px; border-color:#8592AD; color:#E8EDF6; padding-top:60px; font-size:60px;">RAG<div id="f_bx" style="font-size:190px; line-height:1.1; color:#4CC38A; opacity:0;">&#10003;</div></div>
+        </div>
+
+        <div class="beat" id="sG">
+          <div class="chip" id="g_chip" style="left:240px; top:250px; width:600px; background:#F2B544; color:#0B1220; font-size:52px;">INTERVIEW ANSWER</div>
+          <div class="q_card" id="g_1" style="left:80px; top:350px; width:920px; height:240px; border-color:#5BC0EB;"></div>
+          <div class="x" id="g_1t" style="left:350px; top:375px; font-size:76px; color:#5BC0EB;">LoRA</div>
+          <div class="q_lbl" id="g_1a" style="left:350px; top:480px; font-size:40px; color:#E8EDF6;">weights <span style="color:#5BC0EB;">FROZEN</span></div>
+          <div class="q_lbl" id="g_1b" style="left:350px; top:530px; font-size:40px; color:#E8EDF6;">small <span style="color:#F2B544;">adapters</span> train</div>
+          <div class="q_card" id="g_2" style="left:80px; top:620px; width:920px; height:240px; border-color:#F2B544;"></div>
+          <div class="x" id="g_2t" style="left:350px; top:665px; font-size:76px; color:#F2B544;">QLoRA</div>
+          <div class="q_lbl" id="g_2a" style="left:350px; top:775px; font-size:40px; color:#E8EDF6;">bada model</div>
+          <div class="q_card" id="g_3" style="left:80px; top:890px; width:920px; height:240px; border-color:#4CC38A;"></div>
+          <div class="x" id="g_3t" style="left:350px; top:935px; font-size:76px; color:#4CC38A;">RAG</div>
+          <div class="q_lbl" id="g_3a" style="left:350px; top:1045px; font-size:40px; color:#E8EDF6;">nayi facts</div>
+        </div>
+
+        <div class="beat" id="sH">
+          <div class="x c" id="h_t" style="top:270px; font-size:92px;">kabhi <span class="gold">fine-tune</span><br/>kiya?</div>
+          <div class="q_card" id="h_card" style="left:100px; top:520px; width:880px; height:480px; border-color:#5BC0EB;"></div>
+          <div class="q_lbl" id="h_cl" style="left:150px; top:545px; color:#5BC0EB;">COMMENT</div>
+          <div class="chip" id="h_y" style="left:150px; top:650px; width:340px; background:#4CC38A; color:#0B1220; font-size:66px; z-index:5;">HAAN</div>
+          <div class="chip" id="h_n" style="left:590px; top:650px; width:340px; background:#E8596B; color:#0B1220; font-size:66px; z-index:5;">NAHI</div>
+          <div class="chip" id="h_c" style="left:150px; top:830px; width:780px; border:3px solid #8592AD; color:#E8EDF6; font-size:50px; font-weight:500; z-index:5;">Comment karo...</div>
+          <div class="chip" id="h_f" style="left:290px; top:1050px; width:500px; border:4px solid #F2B544; color:#F2B544; font-size:64px;">+ FOLLOW</div>
+        </div>
+
+      </div>
+      </div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="tag"><div id="tagdot"></div><span id="tagtxt"></span></div><div id="handle"></div>
+      <div class="brk" id="b1"></div><div class="brk" id="b2"></div><div class="brk" id="b3"></div><div class="brk" id="b4"></div>
+      <div id="caps"></div>
+      <div id="flash"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div id="wipe"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="107" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="107" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="107" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const M = Mo.init({ order: ["A", "B", "C", "D", "E", "F", "G", "H"], tag: "AI ENGINEER INTERVIEW" });
+      const { tl, S } = M;
+      const { at, q, qa, show, hide, wipe, count } = FX(M);
+      const GOLD = "#F2B544", CY = "#5BC0EB", RED = "#E8596B", GRN = "#4CC38A", MUT = "#8592AD", EDGE = "#26324B", VIO = "#9A8CEB";
+      const el = (cls, host, css, txt) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); if (txt !== undefined) d.textContent = txt; host.appendChild(d); return d; };
+      const hid = (e) => { tl.set(e, { opacity: 0 }, 0); return e; };
+      const grid = (host, cols, rows, w, h, gap, x0, y0, vals) => { const T = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) T.push(el("q_tile", host, { left: (x0 + c * (w + gap)) + "px", top: (y0 + r * (h + gap)) + "px", width: w + "px", height: h + "px" }, vals ? vals[(r * cols + c) % vals.length] : "")); return T; };
+      const fmt = (v) => Math.round(v).toLocaleString("en-US");
+
+      // diagram: A
+      // A: frame 0 = the question over one GPU full of weights; FULL (gold) against LoRA (cyan)
+      const sA = q("#sA");
+      tl.fromTo("#a_h", { scale: 1.06 }, { scale: 1, duration: 0.5, ease: "power2.out" }, 0);
+      const AT = grid(sA, 9, 5, 76, 76, 12, 150, 566, null);
+      tl.to(AT, { borderColor: GOLD, backgroundColor: "#2A2412", duration: 0.25, stagger: 0.012 }, at("A", "full") - 0.1);
+      show("#a_f", at("A", "full") - 0.1, { s: 1.06 }); show("#a_o", at("A", "lora") - 0.1, { s: 1.06 });
+
+      // diagram: B
+      // B: the answer as two pictures (LoRA: frozen grid + thin strips; QLoRA: a small block in a GPU), then fine-tune = base model + your data -> tuned model
+      const sB = q("#sB");
+      const BT = grid(sB, 3, 3, 56, 56, 10, 120, 328, null);
+      tl.set(BT, { borderColor: MUT, backgroundColor: "#1B2538" }, 0);
+      const bsB = el("q_strip", sB, { left: "300px", top: "328px", width: "16px", height: "188px" });
+      const bsA = el("q_strip", sB, { left: "120px", top: "532px", width: "188px", height: "16px" });
+      const bg = el("q_gpu", sB, { left: "110px", top: "700px", width: "250px", height: "270px", borderRadius: "20px", borderWidth: "4px" });
+      const bb1 = el("q_blk", sB, { left: "130px", top: "850px", width: "210px", height: "100px", background: CY });
+      const bb2 = el("q_blk", sB, { left: "130px", top: "800px", width: "210px", height: "36px", background: GOLD, fontSize: "26px" });
+      ["#b_c1", "#b_t", "#b_t2", "#b_c2", "#b_q", "#b_q2"].forEach((s, i) => show(s, (i < 3 ? at("B", "tumhara") - 0.1 : at("B", "qlora") - 0.2), { s: 1.04, y: 14 }));
+      BT.forEach((t) => show(t, at("B", "tumhara") - 0.05, { s: 1, y: 0 })); show(bsB, at("B", "tumhara") - 0.05, { s: 1, y: 0 }); show(bsA, at("B", "tumhara") - 0.05, { s: 1, y: 0 });
+      [bg, bb1, bb2].forEach((e) => show(e, at("B", "qlora") - 0.2, { s: 1, y: 14 }));
+      hide(["#b_c1", "#b_c2", "#b_t", "#b_t2", "#b_q", "#b_q2", ...BT, bsB, bsA, bg, bb1, bb2], at("B", "fine-tune") - 0.15);
+      show("#b_k", at("B", "fine-tune") - 0.05, { s: 0.9 });
+      show("#b_m1", at("B", "bane-banaye") - 0.1, { s: 1.04 });
+      show("#b_d", at("B", "data") - 0.1, { s: 1.06 });
+      show("#b_ar", at("B", "train") - 0.1, { s: 1.2 });
+      show("#b_m2", at("B", "train") + 0.1, { s: 1.04 });
+
+      // diagram: C
+      // C: weights are numbers; full fine-tuning changes all; then the GPU holds weights + gradients + optimizer state and overflows
+      const sC = q("#sC");
+      const VALS = ["0.12", "-0.40", "0.88", "0.05", "-0.31", "0.67", "-0.92", "0.23", "0.71", "-0.15", "0.46", "-0.63", "0.09", "0.58", "-0.27", "0.84", "-0.51", "0.36", "0.19", "-0.78", "0.62", "-0.04", "0.95", "-0.33", "0.27", "-0.69", "0.41", "0.14", "-0.86", "0.53"];
+      const CT = grid(sC, 6, 5, 130, 100, 14, 115, 400, VALS);
+      show("#c_wl", at("C", "model") - 0.1, { s: 1.04, y: 10 });
+      CT.forEach((t, k) => show(t, at("C", "model") - 0.1 + k * 0.012, { s: 1.1, y: 0 }));
+      tl.to(CT, { borderColor: GOLD, backgroundColor: "#2A2412", duration: 0.2, stagger: 0.03 }, at("C", "badalte") - 0.1);
+      show("#c_all", at("C", "badalte") - 0.1, { s: 1.06 });
+      hide([...CT, "#c_wl", "#c_all"], at("C", "GPU") - 0.3);
+      show("#c_t", at("C", "GPU") - 0.2, { s: 1.06 });
+      show("#c_g", at("C", "GPU") - 0.1, { s: 1.03 }); show("#c_gl", at("C", "GPU"), { s: 1, y: 0 });
+      const blk = (t, txt, col, top, h, tt) => { const b = el("q_blk", sC, { left: "230px", width: "620px", top: top + "px", height: h + "px", background: col }, txt); show(b, tt, { s: 1, y: 40 }); return b; };
+      blk(0, "WEIGHTS", CY, 890, 170, at("C", "weights", 2) - 0.1);
+      blk(0, "GRADIENTS", GOLD, 720, 170, at("C", "gradients") - 0.1);
+      const opt = blk(0, "OPTIMIZER STATE", VIO, 460, 260, at("C", "optimizer") - 0.1);
+      show("#c_kai", at("C", "matlab") - 0.1, { s: 1.06 });
+      tl.to("#c_g", { borderColor: RED, duration: 0.25 }, at("C", "nahi") - 0.1);
+      tl.to(opt, { backgroundColor: RED, duration: 0.25 }, at("C", "nahi") - 0.1);
+      show("#c_no", at("C", "nahi") - 0.1, { s: 1.08 });
+
+      // diagram: D
+      // D: freeze the big weights, add two thin matrices A and B; the example numbers (4096 x 4096, rank 8) and a to-scale bar
+      const sD = q("#sD");
+      const DT = grid(sD, 5, 5, 84, 84, 10, 277, 400, null);
+      const stB = el("q_strip", sD, { left: "767px", top: "400px", width: "36px", height: "460px" });
+      const stA = el("q_strip", sD, { left: "277px", top: "880px", width: "460px", height: "36px" });
+      hid(stB); hid(stA);
+      ["#d_k2", "#d_ex", "#d_dl", "#d_fr", "#d_ad", "#d_bl", "#d_al", "#d_f", "#d_l", "#d_pc", "#d_sc"].forEach((s) => hid(s));
+      show("#d_k1", at("D", "lora") - 0.05, { s: 0.9 });
+      show("#d_wl", at("D", "lora") - 0.05, { s: 1.04, y: 10 });
+      DT.forEach((t, k) => show(t, at("D", "lora") - 0.05 + k * 0.01, { s: 1.1, y: 0 }));
+      tl.to(DT, { borderColor: MUT, backgroundColor: "#1B2538", duration: 0.25 }, at("D", "freeze") - 0.05);
+      show("#d_fr", at("D", "freeze") - 0.05, { s: 1.06 });
+      hide("#d_k1", at("D", "doosra") - 0.2); show("#d_k2", at("D", "doosra") - 0.1, { s: 0.9 });
+      show(stB, at("D", "do") - 0.05, { s: 1, y: 0 }); show(stA, at("D", "chhote") + 0.1, { s: 1, y: 0 });
+      show("#d_ad", at("D", "adapter") - 0.1, { s: 1.06 });
+      hide(["#d_fr", "#d_k2", "#d_ad", "#d_wl"], at("D", "maan") - 0.15);
+      show("#d_ex", at("D", "maan") - 0.05, { s: 0.9 });
+      show("#d_dl", at("D", "four") - 0.1, { s: 1.04, y: 10 });
+      show("#d_f", at("D", "sixteen") - 0.15, { s: 1, y: 10 });
+      const bF = el("q_bar", sD, { left: "100px", top: "1006px", width: "880px", height: "34px", background: CY }); hid(bF);
+      tl.fromTo(bF, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.out" }, at("D", "sixteen") - 0.05);
+      count("#d_fn", 0, 16777216, at("D", "sixteen") - 0.05, 3.4, fmt);
+      show("#d_bl", at("D", "rank") - 0.1, { s: 1, y: 6 }); show("#d_al", at("D", "rank") + 0.5, { s: 1, y: 6 });
+      show("#d_l", at("D", "sixty-five") - 0.15, { s: 1, y: 10 });
+      const bL = el("q_bar", sD, { left: "100px", top: "1100px", width: "3.44px", height: "58px", background: GOLD }); hid(bL);
+      tl.fromTo(bL, { opacity: 0 }, { opacity: 1, duration: 0.2 }, at("D", "sixty-five") + 1.6);
+      count("#d_ln", 0, 65536, at("D", "sixty-five") - 0.05, 2.2, fmt);
+      show("#d_pc", at("D", "zero") - 0.1, { s: 1.08 });
+      show("#d_sc", at("D", "zero") + 0.3, { s: 1, y: 0 });
+      tl.to([stA, stB], { scale: 1.12, duration: 0.2, yoyo: true, repeat: 1 }, at("D", "itna") - 0.1);
+
+      // diagram: E
+      // E: merge the adapter back (same speed), then QLoRA: the model that did not fit is stored in 4 bits and fits one GPU
+      const sE = q("#sE");
+      const ET = grid(sE, 5, 5, 84, 84, 10, 277, 400, null);
+      tl.set(ET, { borderColor: MUT, backgroundColor: "#1B2538" }, 0);
+      const eB = el("q_strip", sE, { left: "767px", top: "400px", width: "36px", height: "460px" });
+      const eA = el("q_strip", sE, { left: "277px", top: "880px", width: "460px", height: "36px" });
+      ["#e_q", "#e_mg", "#e_lat", "#e_g", "#e_qn", "#e_cl", "#e_src"].forEach((s) => hid(s));
+      show("#e_k", at("E", "teesra") - 0.1, { s: 0.9 });
+      show("#e_wl", at("E", "teesra") - 0.1, { s: 1, y: 10 });
+      ET.forEach((t, k) => show(t, at("E", "teesra") - 0.1 + k * 0.01, { s: 1.1, y: 0 }));
+      show(eB, at("E", "teesra") - 0.05, { s: 1, y: 0 }); show(eA, at("E", "teesra") - 0.05, { s: 1, y: 0 });
+      tl.to(eB, { x: -240, opacity: 0, duration: 0.5, ease: "power2.inOut" }, at("E", "merge") - 0.1);
+      tl.to(eA, { y: -240, opacity: 0, duration: 0.5, ease: "power2.inOut" }, at("E", "merge") - 0.1);
+      tl.to(ET, { borderColor: GOLD, backgroundColor: "#2A2412", duration: 0.2, stagger: 0.02 }, at("E", "merge") + 0.3);
+      show("#e_mg", at("E", "merge") + 0.3, { s: 1.06 });
+      show("#e_lat", at("E", "latency") - 0.1, { s: 1.06 });
+      hide([...ET, eB, eA, "#e_wl", "#e_mg", "#e_lat", "#e_k"], at("E", "phir") + 0.35);
+      show("#e_g", at("E", "model") - 0.1, { s: 1.03 });
+      const mod = el("q_blk", sE, { left: "235px", width: "610px", top: "380px", height: "560px", background: CY });
+      const ml = el("q_lbl", sE, { left: "235px", width: "610px", textAlign: "center", top: "620px", color: "#0B1220", fontSize: "50px" }, "MODEL");
+      const m4 = hid(el("q_lbl", sE, { left: "235px", width: "610px", textAlign: "center", top: "800px", color: "#0B1220", fontSize: "50px" }, "4-BIT"));
+      show(mod, at("E", "model") + 0.1, { s: 1, y: 40 }); show(ml, at("E", "model") + 0.1, { s: 1, y: 40 });
+      tl.to("#e_g", { borderColor: RED, duration: 0.25 }, at("E", "model") + 0.3);
+      show("#e_q", at("E", "qlora") - 0.1, { s: 0.9 });
+      tl.to("#e_g", { borderColor: GRN, duration: 0.25 }, at("E", "four-bit") + 0.5);
+      tl.to(mod, { top: 760, height: 180, duration: 0.7, ease: "power2.inOut" }, at("E", "four-bit") - 0.1);
+      hide(ml, at("E", "four-bit") - 0.1, 0.15); tl.to(m4, { opacity: 1, duration: 0.2 }, at("E", "four-bit") + 0.5);
+      const ad = el("q_blk", sE, { left: "235px", width: "610px", top: "695px", height: "56px", background: GOLD, fontSize: "36px" }, "ADAPTER"); show(ad, at("E", "rakho") - 0.1, { s: 1, y: 20 });
+      show("#e_qn", at("E", "quantization") - 0.1, { s: 1.06 });
+      hide("#e_qn", at("E", "authors") - 0.2);
+      show("#e_cl", at("E", "sixty-five") - 0.15, { s: 1.06 }); show("#e_src", at("E", "claim") - 0.1, { s: 1, y: 0 });
+
+      // diagram: F
+      // F: boundary: new facts do not go into the weights; they go through RAG (both targets are on screen first, the cross and the tick land on the words)
+      show("#f_k", at("F", "boundary") - 0.05, { s: 0.9 });
+      show("#f_d", at("F", "boundary") - 0.05, { s: 1.04 }); show("#f_ex", at("F", "boundary") - 0.05, { s: 1, y: 0 });
+      show("#f_a1", at("F", "boundary") + 0.1, { s: 1, y: 0 }); show("#f_a2", at("F", "boundary") + 0.1, { s: 1, y: 0 });
+      show("#f_a", at("F", "boundary") + 0.1, { s: 1.04 }); show("#f_b", at("F", "boundary") + 0.1, { s: 1.04 });
+      const sF = q("#sF");
+      const FT = grid(sF, 3, 3, 62, 62, 12, 192, 880, null); tl.set(FT, { borderColor: CY }, 0);
+      const fdoc = el("q_tile", sF, { left: "690px", top: "880px", width: "200px", height: "200px", borderColor: GRN, background: "#13203A" });
+      [0, 1, 2, 3].forEach((k) => el("q_strip", fdoc, { left: "28px", top: (30 + k * 40) + "px", width: (k === 3 ? 90 : 140) + "px", height: "14px", background: GRN }));
+      [...FT, fdoc].forEach((e) => show(e, at("F", "boundary") + 0.2, { s: 1, y: 0 }));
+      tl.to(FT, { opacity: 0.25, duration: 0.2 }, at("F", "fine-tune") - 0.1); tl.to(fdoc, { opacity: 0.25, duration: 0.2 }, at("F", "rag") - 0.1);
+      tl.to("#f_a", { borderColor: RED, duration: 0.2 }, at("F", "fine-tune") - 0.1); tl.to("#f_ax", { opacity: 1, duration: 0.2 }, at("F", "fine-tune") - 0.1);
+      tl.to("#f_b", { borderColor: GRN, duration: 0.2 }, at("F", "rag") - 0.1); tl.to("#f_bx", { opacity: 1, duration: 0.2 }, at("F", "rag") - 0.1);
+
+      // diagram: G
+      // G: the answer to say in the interview, as three small pictures (frozen grid + strips, small block in a GPU, a tick for RAG)
+      const sG = q("#sG");
+      const GT = grid(sG, 3, 3, 40, 40, 8, 130, 400, null);
+      tl.set(GT, { borderColor: MUT, backgroundColor: "#1B2538" }, 0);
+      const gsB = el("q_strip", sG, { left: "270px", top: "400px", width: "14px", height: "136px" });
+      const gsA = el("q_strip", sG, { left: "130px", top: "546px", width: "136px", height: "14px" });
+      const gg = el("q_gpu", sG, { left: "120px", top: "670px", width: "190px", height: "170px", borderRadius: "16px", borderWidth: "4px" });
+      const gb1 = el("q_blk", sG, { left: "138px", top: "770px", width: "154px", height: "56px", background: CY });
+      const gb2 = el("q_blk", sG, { left: "138px", top: "735px", width: "154px", height: "22px", background: GOLD });
+      const gk = el("x", sG, { left: "130px", top: "905px", fontSize: "150px", color: GRN, lineHeight: "1" }, "✓");
+      show("#g_chip", at("G", "interview") - 0.05, { s: 0.85 });
+      [["#g_1", "#g_1t", [...GT, gsB, gsA], at("G", "lora") - 0.1], ["#g_2", "#g_2t", [gg, gb1, gb2], at("G", "bada") - 0.1], ["#g_3", "#g_3t", [gk], at("G", "facts") - 0.15]].forEach(([c, t, extra, tt]) => {
+        const t0 = at("G", "interview") + 0.15 + [0, 0.25, 0.5][["#g_1", "#g_2", "#g_3"].indexOf(c)];
+        show(c, t0, { s: 0.96 }); show(t, t0, { s: 1, y: 10 }); extra.forEach((e) => show(e, t0, { s: 1, y: 0 }));
+      });
+      show("#g_1a", at("G", "weights") - 0.1, { s: 1, y: 8 }); show("#g_1b", at("G", "adapter") - 0.2, { s: 1, y: 8 });
+      show("#g_2a", at("G", "bada") + 0.1, { s: 1, y: 8 }); show("#g_3a", at("G", "facts") + 0.1, { s: 1, y: 8 });
+
+      // diagram: H
+      // H: the closing question, then comment and follow
+      show("#h_t", at("H", "tumne") - 0.05, { s: 1.06 }); show("#h_card", at("H", "tumne") - 0.05, { s: 1.02 }); show("#h_cl", at("H", "tumne") + 0.1, { s: 1, y: 0 });
+      show("#h_y", at("H", "kiya") - 0.1, { s: 1.06 }); show("#h_n", at("H", "nahi") - 0.1, { s: 1.06 });
+      show("#h_c", at("H", "comment") - 0.1, { s: 0.95 });
+      show("#h_f", at("H", "follow") - 0.4, { s: 1, y: 10 });
+      tl.fromTo("#h_f", { scale: 1 }, { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at("H", "follow"));
+      M.finish({ kw: { gpu: "cyan", full: "gold", lora: "cyan", qlora: "gold", weights: "cyan", gradients: "gold", optimizer: "gold", freeze: "cyan",
+                       adapter: "gold", merge: "good", latency: "good", quantization: "cyan", rag: "good", nahi: "hot", comment: "gold" } });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

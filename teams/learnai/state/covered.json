@@ -1689,19 +1689,14 @@
     {
       "id": "q179",
       "day": null,
-      "title": "Fine-tune on One GPU: Full or LoRA?",
+      "title": "Fine-tune on one GPU: full or LoRA?",
       "track": "interview",
-      "status": "planned",
+      "status": "built",
       "production_date_ist": "2026-12-03",
       "owner_approved": false,
       "hook_type": "interviewer_asked",
-      "topic": "Full fine-tuning updates every weight of the model, so the GPU must hold the weights, the gradients and the optimizer state, which is far more memory than the weights alone. LoRA freezes the pretrained weights and trains two small low-rank matrices per adapted layer, so only a tiny fraction of parameters trains and the adapter is small and can be merged back with no extra inference latency. QLoRA adds a 4-bit frozen base on top, which is what lets a big model fit on one GPU. Say the technique by name in the interview, and say when fine-tuning is the wrong tool (new facts: RAG).",
-      "sources": [
-        "https://arxiv.org/abs/2106.09685",
-        "https://arxiv.org/abs/2305.14314",
-        "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora",
-        "https://www.analyticsvidhya.com/blog/2025/08/llm-engineer-interview-questions/"
-      ]
+      "question_no": "075",
+      "topic": "LoRA freezes weights and trains two small matrices; QLoRA for big models; RAG for new facts"
     },
     {
       "id": "q180",

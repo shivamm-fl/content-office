@@ -1,0 +1,152 @@
+{
+  "tts": "edge",
+  "v4_voice": "Shivam Trainer",
+  "audio": "v2",
+  "tone": "calm",
+  "scenes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "min": {
+    "A": 2,
+    "B": 2,
+    "C": 2,
+    "D": 2,
+    "E": 2,
+    "F": 2,
+    "G": 2,
+    "H": 2
+  },
+  "tail": {},
+  "cues": [
+    [
+      "impact",
+      null,
+      null,
+      0.05
+    ],
+    [
+      "tick",
+      "B",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "C",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "D",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "E",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "F",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "G",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "H",
+      0,
+      0
+    ],
+    [
+      "click",
+      null,
+      null,
+      18.7
+    ],
+    [
+      "err",
+      null,
+      null,
+      31.4
+    ],
+    [
+      "lock",
+      null,
+      null,
+      34.4
+    ],
+    [
+      "pop",
+      null,
+      null,
+      38
+    ],
+    [
+      "tick",
+      null,
+      null,
+      45.5
+    ],
+    [
+      "ok",
+      null,
+      null,
+      59.4
+    ],
+    [
+      "ok",
+      null,
+      null,
+      68.3
+    ],
+    [
+      "pop",
+      null,
+      null,
+      70.7
+    ],
+    [
+      "ok",
+      null,
+      null,
+      86.2
+    ]
+  ],
+  "copy": {
+    "hi": {
+      "A": "[warm, conversational] एक GPU पर LLM fine-tune करना है: full या LoRA?",
+      "B": "[thoughtful] तुम्हारा जवाब होना चाहिए: LoRA, और model बहुत बड़ा हो तो QLoRA। Fine-tune यानी बने-बनाए model को अपने data पर और train करना।",
+      "C": "[curious] Model के weights यानी वो numbers जिनमें उसका सीखा हुआ है। Full fine-tuning में सारे weights बदलते हैं, तो GPU को तीन चीज़ें रखनी पड़ती हैं: weights, gradients यानी हर weight को किधर बदलना है, और optimizer state यानी optimizer की याददाश्त। मतलब model के size से कई गुना memory, जो एक GPU में नहीं आती।",
+      "D": "[thoughtful] LoRA में पहला step: weights freeze करो, यानी बदलो मत। दूसरा step: हर layer में दो छोटे matrices train करो, यही adapter है। मान लो एक matrix four thousand ninety-six बाई four thousand ninety-six का है: sixteen million, seven hundred seventy-seven thousand, two hundred sixteen numbers। Rank eight, यानी adapter की चौड़ाई eight, तो दो छोटे matrices के कुल sixty-five thousand five hundred thirty-six numbers, यानी zero point three nine percent। इतना ही train होता है, इसलिए memory कम लगती है।",
+      "E": "[curious] तीसरा step: training के बाद adapter को weights में merge कर दो, तो extra latency नहीं। फिर भी model न आए, तो QLoRA: frozen model four-bit में रखो, यानी quantization, numbers कम bits में store करना। Authors का claim है, sixty-five billion का model एक forty-eight GB GPU पर।",
+      "F": "[thoughtful] Boundary: model को नई facts सिखानी हों, तो fine-tune नहीं, RAG।",
+      "G": "[warm, conversational] Interview में बोलो: LoRA, क्योंकि weights freeze रहते हैं और सिर्फ़ छोटे adapter matrices train होते हैं। बड़ा model हो तो QLoRA, नई facts के लिए RAG।",
+      "H": "तुमने कभी fine-tune किया है, हाँ या नहीं? Comment करो। रोज़ एक नया interview सवाल, पूरे जवाब के साथ, इसलिए follow करो।"
+    }
+  },
+  "hook_type": "interviewer_asked",
+  "sources": [
+    "https://arxiv.org/abs/2106.09685",
+    "https://arxiv.org/abs/2305.14314",
+    "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora",
+    "https://www.analyticsvidhya.com/blog/2025/08/llm-engineer-interview-questions/"
+  ],
+  "voice": "hi-IN-SwaraNeural",
+  "pace": 1.26
+}

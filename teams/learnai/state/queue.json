@@ -2670,25 +2670,24 @@
     {
       "id": "q179",
       "track": "interview",
-      "day": null,
       "unit": "E2",
       "title": "Fine-tune on One GPU: Full or LoRA?",
       "format": "question",
       "status": "planned",
-      "one_idea": "Full fine-tuning updates every weight of the model, so the GPU must hold the weights, the gradients and the optimizer state, which is far more memory than the weights alone. LoRA freezes the pretrained weights and trains two small low-rank matrices per adapted layer, so only a tiny fraction of parameters trains and the adapter is small and can be merged back with no extra inference latency. QLoRA adds a 4-bit frozen base on top, which is what lets a big model fit on one GPU. Say the technique by name in the interview, and say when fine-tuning is the wrong tool (new facts: RAG).",
-      "trap": "Saying 'I will fine-tune the model' without naming a technique, or assuming full fine-tuning is the only way (and forgetting its memory cost).",
+      "one_idea": "Full fine-tuning updates every weight so the GPU must hold weights, gradients and optimizer state; LoRA freezes the pretrained weights and trains two small low-rank matrices per adapted layer (small adapter, mergeable, no extra inference latency); QLoRA adds a 4-bit frozen base so a big model fits one GPU. Name the technique in the interview; fine-tuning is the wrong tool for new facts (RAG).",
+      "trap": "Saying 'I will fine-tune the model' without naming a technique, or assuming full fine-tuning is the only way and forgetting its memory cost.",
       "hook_type": "interviewer_asked",
       "spoken_hook": "एक GPU पर LLM fine-tune करना है: full या LoRA?",
-      "everyday_anchor": "Repainting a whole house versus sticking a few sticky notes on the pages that matter: the house (frozen weights) stays as it is, the notes (adapter) are small and removable.",
-      "example": "EXAMPLE, assumed 4096 x 4096 attention matrix, rank 8: full update trains 16,777,216 numbers, LoRA trains A (8 x 4096) plus B (4096 x 8) = 65,536, about 0.39 %. Arithmetic is ours; run it in state/runs before the script.",
+      "everyday_anchor": "Repainting a whole house versus sticking a few sticky notes on the pages that matter.",
+      "example": "EXAMPLE, assumed 4096 x 4096 matrix, rank 8: full 16,777,216 numbers vs LoRA A (8x4096) + B (4096x8) = 65,536, about 0.39 % (run in state/runs/q179_lora_run.py).",
       "sources": [
         "https://arxiv.org/abs/2106.09685",
         "https://arxiv.org/abs/2305.14314",
         "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora",
         "https://www.analyticsvidhya.com/blog/2025/08/llm-engineer-interview-questions/"
       ],
-      "notes": "Question is reported by interview-prep guides (Analytics Vidhya Q7 'How would you efficiently fine-tune an LLM on limited resources?', Q14 'Why might you prefer LoRA fine-tuning over full fine-tuning?'); a prep guide is not a company report, so no company label. Distinct from q05 (RAG or fine-tuning for new facts). Numbers 10,000x fewer trainable parameters and 3x less GPU memory are the LoRA authors' own claim for GPT-3 175B versus Adam full fine-tuning; QLoRA authors claim a 65B model fits on one 48 GB GPU and keeps 16-bit fine-tuning performance.",
-      "length_target_s": 80,
+      "notes": "Question reported by interview-prep guides (Analytics Vidhya Q7, Q14), no company label. LoRA authors claim 10,000x fewer trainable params and 3x less GPU memory (GPT-3 175B vs Adam); QLoRA authors claim 65B on one 48 GB GPU. Both said as authors' claims.",
+      "length_target_s": 95,
       "cover_headline": "Fine-Tuning on One GPU: LoRA",
       "thumb_text": "LoRA OR FULL",
       "keywords": [
@@ -2698,18 +2697,10 @@
         "parameter efficient fine tuning",
         "ai engineer interview"
       ],
-      "production_date_ist": "2026-12-03",
-      "facts_to_verify": [
-        "LoRA freezes the pretrained weights and trains small low-rank matrices; versus GPT-3 175B with Adam, the authors report 10,000x fewer trainable parameters and 3x less GPU memory (arxiv.org/abs/2106.09685, fetched 2026-12-03, authors' claim)",
-        "QLoRA backpropagates through a frozen 4-bit quantized model into LoRA adapters; the authors say a 65B model can be fine-tuned on a single 48 GB GPU and 16-bit fine-tuning performance is preserved (arxiv.org/abs/2305.14314, fetched 2026-12-03, authors' claim)",
-        "LoRA is typically applied to attention blocks; after training the adapter weights can be merged so there is no added inference latency (HF PEFT docs, fetched 2026-12-03)",
-        "The 4096 x 4096, r=8 numbers are our own arithmetic on an assumed matrix size, labelled EXAMPLE; run the maths before the script",
-        "Interview wording reported by Analytics Vidhya Q7 and Q14 (fetched 2026-12-03)"
-      ],
-      "visual_idea": "One big grid of weights filled solid (full fine-tuning: every cell lights, a memory bar overflows a single GPU card); then the same grid locked with a padlock and two thin strips (A and B) beside it, only the strips lit, memory bar fits; a final tag 'merge: same speed'.",
+      "visual_idea": "One big weight grid fully lit with a memory bar overflowing a single GPU card; then the grid locked with a padlock and two thin strips A and B lit, memory bar fits; tag 'merge: same speed'.",
       "hook_formula": "One complete interviewer question, short (q158 to q160 shape)",
-      "hook_source": "interviewer_asked least used of last six (all six were company_specific); one complete question, the way an interviewer says it",
-      "script_file": "state/scripts/q179.txt"
+      "script_file": "state/scripts/q179.txt",
+      "experiment": "2026-12-03 plain 10-word line 1; bar skip <=62 %, watch >=13 s"
     },
     {
       "id": "q180",
