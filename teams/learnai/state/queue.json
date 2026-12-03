@@ -2705,41 +2705,20 @@
     {
       "id": "q180",
       "track": "interview",
-      "day": null,
       "unit": "F3",
       "title": "Claims Agent: Who Decides, AI or Human?",
       "format": "question",
       "status": "planned",
-      "one_idea": "For an agent that reads insurance claims and outputs an approval decision using RAG, the design question is risk and cost, not accuracy alone. Route by risk: clear, low-value claims with evidence found in the policy documents are decided by the agent with the cited policy clause; unclear, high-value or no-evidence claims go to a human reviewer. Control cost with a cheaper model for easy claims, a tight top-k, and a token budget per claim. Log every decision with its citations so it can be audited, and evaluate retrieval separately from the decision.",
-      "trap": "Treating it as a pure accuracy problem and letting the agent approve or reject everything alone, or sending every claim to the biggest model with huge context.",
+      "one_idea": "Route claims by risk: clear low-value claims with a cited policy clause go to the agent; unclear, high-value or no-evidence claims go to a human. Control cost with a cheaper model for easy claims, tight top-k and a token budget per claim. Log every decision with citations and evaluate retrieval separately.",
       "hook_type": "relatable_stake",
       "spoken_hook": "AI ने गलत claim approve किया, पैसा गया।",
-      "everyday_anchor": "A bank cashier clears small cheques herself and calls the manager for big or odd ones.",
-      "example": "EXAMPLE, assumed: 1,000 claims a day; the agent clears the clear low-value ones with a cited policy clause, sends unclear or high-value ones to a human queue. The split and amounts are invented for the picture and carry the EXAMPLE pill.",
       "sources": [
         "https://www.aced.io/blog/ai-engineer-interview-questions",
         "https://www.anthropic.com/engineering/building-effective-agents"
       ],
-      "notes": "Question reported on aced.io (formerly Exponent) under Scale AI: 'Design an insurance-claims agent that ingests claims and outputs an approval decision using RAG' while controlling LLM/token cost; the model answer there stresses human routing, cheaper model routing and per-claim token budgets. Anthropic: agents can pause for human feedback at checkpoints; agentic systems trade latency and cost for performance, with compounding errors. Hook is a stake, so no company label on screen (candidate reports, not a verified Scale AI statement). No medical, financial or legal advice: this teaches system design only. Distinct from q24 (permissions), q26 (model size), q123 (multi-agent), q177 (agentic RAG vs fixed).",
-      "length_target_s": 80,
+      "length_target_s": 95,
       "cover_headline": "Claims Agent: AI or Human Decides?",
       "thumb_text": "AI OR HUMAN",
-      "keywords": [
-        "ai agent design",
-        "human in the loop",
-        "insurance claims agent",
-        "rag agent cost control",
-        "ai engineer interview"
-      ],
-      "production_date_ist": "2026-12-03",
-      "facts_to_verify": [
-        "Question and the model-answer themes (human routing, cheaper model routing, per-claim token budgets) come from aced.io's candidate-reported list under Scale AI, fetched 2026-12-03; it is a prep site, not Scale AI itself",
-        "Anthropic: agents can pause for human feedback at checkpoints or blockers; agentic systems trade latency and cost for task performance; autonomy means higher cost and compounding errors (building-effective-agents, fetched 2026-12-03)",
-        "All claim counts and amounts in the example are invented and labelled EXAMPLE"
-      ],
-      "visual_idea": "A conveyor of claim cards into an agent box; a risk sorter splits them: green low-value cards with a policy-clause tag go straight out stamped, amber and red cards drop into a human desk tray; a small meter per card shows a token budget bar, easy cards use a small model icon.",
-      "hook_formula": "Relatable stake as a short statement with the exact question by second 10 (growth_notes 2026-11-16)",
-      "hook_source": "relatable_stake least used of last six (all six were company_specific)",
       "script_file": "state/scripts/q180.txt"
     }
   ]

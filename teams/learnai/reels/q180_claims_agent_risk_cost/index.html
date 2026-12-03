@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Claims Agent: Who Decides, AI or Human?</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <link rel="stylesheet" href="kit/motion.css" />
+    <link rel="stylesheet" href="kit/fx.css" />
+    <script src="kit/motion.js"></script>
+    <script src="kit/fx.js"></script>
+    <style>
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk.ttf"); font-weight: 300 700; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; }
+      @font-face { font-family: "Noto Sans Devanagari"; src: url("fonts/NotoSansDevanagari.ttf"); font-weight: 100 900; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="106.5" data-width="1080" data-height="1920">
+      <div id="bg" data-layout-allow-overflow>
+        <div class="orb" id="orb1" data-layout-allow-overflow></div><div class="orb" id="orb2" data-layout-allow-overflow></div><div class="orb" id="orb3" data-layout-allow-overflow></div>
+        <div id="floorwrap" data-layout-allow-overflow><div id="floor" data-layout-allow-overflow></div></div><div id="floorfade"></div>
+        <div id="dust" data-layout-allow-overflow></div><div id="scan"></div><div id="vig"></div>
+      </div>
+      <div id="cam">
+        <div class="beat" id="sA"></div>
+        <div class="beat" id="sB"></div>
+        <div class="beat" id="sC"></div>
+        <div class="beat" id="sD"></div>
+        <div class="beat" id="sE"></div>
+        <div class="beat" id="sF"></div>
+        <div class="beat" id="sG"></div>
+        <div class="beat" id="sH"></div>
+      </div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="tag"><div id="tagdot"></div><span id="tagtxt"></span></div><div id="handle"></div>
+      <div class="brk" id="b1"></div><div class="brk" id="b2"></div><div class="brk" id="b3"></div><div class="brk" id="b4"></div>
+      <div id="caps"></div>
+      <div id="flash"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div id="wipe"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="107" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="107" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="107" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const M = Mo.init({ order: ["A", "B", "C", "D", "E", "F", "G", "H"], tag: "AI ENGINEER INTERVIEW" });
+      const { tl, S } = M;
+      const { at, q, show, hide, wipe, count } = FX(M);
+      const GOLD = "#F2B544", CY = "#5BC0EB", RED = "#E8596B", GRN = "#4CC38A", MUT = "#8592AD", EDGE = "#26324B", INK = "#0B1220", PANEL = "#111A2C";
+      const FONT = '"Space Grotesk","Noto Sans Devanagari",sans-serif', MONO = '"JetBrains Mono",monospace';
+      const px = (o) => { const r = {}; for (const k in o) r[k] = typeof o[k] === "number" ? o[k] + "px" : o[k]; return r; };
+      const mk = (id, host, cls, css, html) => { const d = document.createElement("div"); if (id) d.id = id; d.className = cls; Object.assign(d.style, { position: "absolute" }, px(css)); if (html !== undefined) d.innerHTML = html; host.appendChild(d); return d; };
+      const chip = (id, host, txt, l, t, w, o) => mk(id, host, "chip", Object.assign({ left: l, top: t, width: w, boxSizing: "border-box", fontSize: 44, background: "transparent" }, o), txt);
+      const box = (id, host, l, t, w, h, col, label, sub, o) => mk(id, host, "box", Object.assign({ left: l, top: t, width: w, height: h, boxSizing: "border-box", border: "4px solid " + col, background: PANEL, color: col, fontSize: 52 }, o),
+        label + (sub ? `<div style="font:500 36px ${MONO}; color:${MUT}; margin-top:6px;">${sub}</div>` : ""));
+      const title = (id, host, html, t, fs) => mk(id, host, "x c", { top: t, fontSize: fs }, html);
+      const fmt = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      const E = (sc) => document.getElementById("s" + sc);
+      const hidden = (e, t, d) => hide(e, t, d);
+      const S0 = (sc) => window.REEL.hi.starts[sc];
+      const A = E("A"), B = E("B"), C = E("C"), D = E("D"), E_ = E("E"), F = E("F"), G = E("G"), H = E("H");
+
+      // diagram: A
+      // A: frame 0 = a wrongly approved claim; then the interview question and the claims -> agent -> decision flow
+      title("a_h", A, 'AI ne <span class="red">galat claim</span><br/>approve kiya', 250, 88);
+      tl.fromTo("#a_h", { scale: 1.06 }, { scale: 1, duration: 0.5, ease: "power2.out" }, 0);
+      const ac = mk("a_card", A, "card", { left: 100, top: 470, width: 880, height: 340 });
+      mk("a_cl", ac, "x", { left: 40, top: 26, fontSize: 48, fontFamily: MONO, color: MUT }, "CLAIM");
+      [[110, 400], [170, 320], [230, 360]].forEach(([t, w]) => mk(null, ac, "", { position: "absolute", left: 40, top: t, width: w, height: 30, borderRadius: 15, background: EDGE }));
+      const ast = chip("a_st", ac, "APPROVED", 480, 230, 360, { border: "5px solid " + RED, color: RED, fontSize: 58, background: "#111A2C" });
+      show("#a_card", 0.05, { s: 1.04, y: 0 });
+      tl.to("#a_card", { borderColor: RED, duration: 0.25 }, at("A", "galat"));
+      show("#a_st", at("A", "approve") - 0.1, { s: 1.4, y: 0 });
+      chip("a_pg", A, "paisa gaya", 240, 850, 600, { background: RED, color: INK, fontSize: 68 });
+      show("#a_pg", at("A", "paisa") - 0.1, { s: 1.1 });
+      chip("a_iq", A, "INTERVIEW QUESTION", 150, 250, 780, { background: GOLD, color: INK, fontSize: 52 });
+      hide("#a_h", at("A", "interview") - 0.1); hide("#a_pg", at("A", "interview") - 0.1);
+      show("#a_iq", at("A", "interview"), { s: 0.9 });
+      tl.to("#a_card", { y: -100, duration: 0.5, ease: "power2.inOut" }, at("A", "interview") + 0.05);
+      box("a_f1", A, 40, 750, 290, 240, CY, "CLAIMS", ""); box("a_f2", A, 395, 750, 290, 240, GOLD, "AGENT", "+ RAG"); box("a_f3", A, 750, 750, 290, 240, GRN, "APPROVE", "");
+      mk("a_ar1", A, "x", { left: 330, top: 850, width: 65, textAlign: "center", fontSize: 56, color: MUT }, "→"); mk("a_ar2", A, "x", { left: 685, top: 850, width: 65, textAlign: "center", fontSize: 56, color: MUT }, "→");
+      show("#a_f2", at("A", "agent") - 0.1, { s: 1.06 }); show("#a_f1", at("A", "claims") - 0.1, { s: 1.06 }); show("#a_ar1", at("A", "claims"), { s: 1, y: 0 });
+      show("#a_f3", at("A", "approval") - 0.1, { s: 1.06 }); show("#a_ar2", at("A", "approval"), { s: 1, y: 0 });
+      chip("a_rk", A, "RISK ?", 60, 1030, 450, { background: RED, color: INK, fontSize: 60, padding: "24px 30px" }); chip("a_co", A, "COST ?", 570, 1030, 450, { background: GOLD, color: INK, fontSize: 60, padding: "24px 30px" });
+      show("#a_rk", at("A", "risk") - 0.1, { s: 1.1 }); show("#a_co", at("A", "cost") - 0.1, { s: 1.1 });
+
+      // diagram: B
+      // B: not every claim to the agent; risk routing: the cashier (agent) clears the small cheque, the manager (human) takes the big one
+      chip("b_j", B, "JAWAB", 340, 250, 400, { background: GOLD, color: INK, fontSize: 52 });
+      show("#b_j", S0("B") + 0.05, { s: 0.9 }); hide("#b_j", at("B", "har") - 0.15);
+      title("b_t1", B, 'har claim → <span class="gold">agent</span>', 250, 84); show("#b_t1", at("B", "har") - 0.1, { s: 1.06 });
+      const bs = mk("b_strike", B, "strike", { left: 150, top: 296, width: 780 }); tl.set(bs, { scaleX: 0 }, 0); wipe(bs, at("B", "mat") - 0.1, 0.4);
+      hide(bs, at("B", "route") - 0.1); hide("#b_t1", at("B", "route") - 0.1);
+      title("b_t2", B, 'risk se <span class="gold">route</span>', 250, 88); show("#b_t2", at("B", "route") - 0.1, { s: 1.06 });
+      const tiles = [0, 1, 2, 3, 4].map((k) => { const t = mk("b_k" + k, B, "card", { left: 40 + k * 200, top: 420, width: 180, height: 160, borderRadius: 18, border: "3px solid " + CY }); mk(null, t, "x", { left: 0, top: 52, width: 180, textAlign: "center", fontSize: 46, fontFamily: MONO, color: CY }, "claim"); return t; });
+      tiles.forEach((t, k) => show(t, S0("B") + 0.2 + k * 0.1, { s: 1, y: -20 }));
+      box("b_ag", B, 240, 650, 600, 260, GOLD, "AGENT", "AI", { fontSize: 72 });
+      show("#b_ag", S0("B") + 0.6, { s: 1.04 });
+      mk("b_x", B, "x", { left: 240, top: 650, width: 600, textAlign: "center", fontSize: 210, color: RED, lineHeight: 1 }, "✗");
+      document.getElementById("b_x").setAttribute("data-layout-allow-overlap", ""); show("#b_x", at("B", "mat") - 0.1, { s: 1.5, y: 0 });
+      hide("#b_x", at("B", "route") - 0.1); tiles.forEach((t) => hide(t, at("B", "route") - 0.1));
+      chip("b_ap", B, "APPROVE", 60, 960, 450, { background: GRN, color: INK, fontSize: 60 }); chip("b_rj", B, "REJECT", 570, 960, 450, { background: RED, color: INK, fontSize: 60 });
+      show("#b_ap", at("B", "approve") - 0.1, { s: 1.1 }); show("#b_rj", at("B", "reject") - 0.1, { s: 1.1 });
+      ["#b_ag", "#b_ap", "#b_rj"].forEach((s) => hide(s, at("B", "jaise") - 0.1)); hide("#b_t2", at("B", "jaise") - 0.1);
+      title("b_t3", B, '<span class="gold">cashier</span> vs <span class="cyan">manager</span>', 250, 80); show("#b_t3", at("B", "jaise") - 0.05, { s: 1.06 });
+      const ck1 = mk("b_c1", B, "card", { left: 60, top: 390, width: 420, height: 160, borderRadius: 20, border: "3px solid " + GOLD, background: "#2A2412" }); mk(null, ck1, "x", { left: 0, top: 46, width: 420, textAlign: "center", fontSize: 52, color: GOLD }, "chhota cheque");
+      const ck2 = mk("b_c2", B, "card", { left: 570, top: 380, width: 450, height: 190, borderRadius: 20, border: "3px solid " + CY, background: "#0F2230" }); mk(null, ck2, "x", { left: 0, top: 66, width: 450, textAlign: "center", fontSize: 56, color: CY }, "bada cheque");
+      box("b_cs", B, 40, 690, 470, 290, GOLD, "CASHIER", "= agent", { fontSize: 58 }); box("b_mg", B, 570, 690, 470, 290, CY, "MANAGER", "= human", { fontSize: 58 });
+      show("#b_cs", at("B", "cashier") - 0.1, { s: 1.04 }); show("#b_c1", at("B", "chhote") - 0.1, { s: 1.06 });
+      tl.to("#b_c1", { y: 110, scale: 0.8, duration: 0.5, ease: "power2.inOut" }, at("B", "khud", 1) - 0.1);
+      chip("b_ok", B, "CLEAR ✓", 70, 1030, 400, { background: GRN, color: INK, fontSize: 56 }); show("#b_ok", at("B", "clear") - 0.05, { s: 1.1 });
+      show("#b_mg", at("B", "bade") - 0.15, { s: 1.04 }); show("#b_c2", at("B", "bade") - 0.1, { s: 1.06 });
+      tl.to("#b_c2", { y: 110, scale: 0.8, duration: 0.5, ease: "power2.inOut" }, at("B", "manager") - 0.1);
+      chip("b_cl", B, "BULAO", 600, 1030, 380, { background: CY, color: INK, fontSize: 56 }); show("#b_cl", at("B", "bulati") - 0.1, { s: 1.1 });
+
+      // diagram: C
+      // C: EXAMPLE: 10,000 claims a day on the big model, 20,000 tokens each; 100 tiles (1 tile = 100 claims), 2 turn red = 2 % wrong = 200
+      box("c_bm", C, 60, 250, 520, 100, GOLD, "BADA MODEL", "", { fontSize: 48, flexDirection: "row", borderRadius: 22 });
+      show("#c_bm", S0("C") + 0.05, { s: 1.06 });
+      chip("c_ex", C, "EXAMPLE", 620, 262, 400, { background: "#1B2538", color: GOLD, border: "3px solid " + GOLD, fontSize: 44 });
+      show("#c_ex", at("C", "example") - 0.1, { s: 1.1 });
+      chip("c_n1", C, "0 claims", 60, 390, 470, { border: "4px solid " + CY, color: CY, fontFamily: MONO, fontSize: 44 }); chip("c_n2", C, "0 tokens", 550, 390, 470, { border: "4px solid " + GOLD, color: GOLD, fontFamily: MONO, fontSize: 44 });
+      show("#c_n1", at("C", "ten") - 0.15, { s: 1.06 }); show("#c_n2", at("C", "twenty") - 0.15, { s: 1.06 });
+      { const o1 = { v: 0 }, o2 = { v: 0 };
+        tl.to(o1, { v: 10000, duration: 0.7, ease: "power2.out", onUpdate: () => { q("#c_n1").textContent = fmt(o1.v) + " claims"; } }, at("C", "ten"));
+        tl.to(o2, { v: 20000, duration: 0.7, ease: "power2.out", onUpdate: () => { q("#c_n2").textContent = fmt(o2.v) + " tokens"; } }, at("C", "twenty")); }
+      const RED_T = [23, 71], TL = [];
+      for (let k = 0; k < 100; k++) { const t = mk("c_t" + k, C, "", { position: "absolute", left: 50 + (k % 10) * 66, top: 510 + Math.floor(k / 10) * 66, width: 58, height: 58, borderRadius: 10, background: "#1B2538", border: "3px solid " + CY, boxSizing: "border-box" }); TL.push(t); tl.set(t, { opacity: 0 }, 0); tl.to(t, { opacity: 1, duration: 0.15 }, S0("C") + 0.15 + k * 0.006); }
+      RED_T.forEach((k) => tl.to(TL[k], { backgroundColor: RED, borderColor: RED, duration: 0.25 }, at("C", "percent") - 0.1));
+      mk("c_pc", C, "x", { left: 730, top: 560, width: 300, textAlign: "center", fontSize: 120, color: RED }, "2 %"); show("#c_pc", at("C", "two") - 0.1, { s: 1.2 });
+      mk("c_w", C, "x", { left: 730, top: 740, width: 300, textAlign: "center", fontSize: 110, fontFamily: MONO, color: RED }, "0");
+      mk("c_wl", C, "x", { left: 730, top: 880, width: 300, textAlign: "center", fontSize: 36, color: RED, lineHeight: 1.15, whiteSpace: "nowrap" }, "galat approvals");
+      show("#c_w", at("C", "two", 1) - 0.1, { s: 1.1 }); show("#c_wl", at("C", "approvals") - 0.1, { s: 1.1 });
+      count("#c_w", 0, 200, at("C", "two", 1), 0.8, fmt);
+
+      // diagram: D
+      // D: step 1, route by risk: a risk check splits claims into the AGENT lane (small, clean docs, clause found) and the HUMAN lane
+      chip("d_k", D, "STEP 1/3", 340, 250, 400, { background: GOLD, color: INK, fontSize: 52 }); show("#d_k", at("D", "teen") - 0.1, { s: 0.9 });
+      const dcl = box("d_cl", D, 340, 345, 400, 90, CY, "CLAIM", "", { fontSize: 44, borderRadius: 20 }); show(dcl, at("D", "pahla") - 0.1, { s: 1.04 });
+      const drt = box("d_rt", D, 240, 480, 600, 110, GOLD, "RISK CHECK", "", { fontSize: 52, borderRadius: 22 }); show(drt, at("D", "route") - 0.1, { s: 1.06 });
+      mk("d_a1", D, "x", { left: 190, top: 595, width: 100, textAlign: "center", fontSize: 64, color: MUT }, "↙"); mk("d_a2", D, "x", { left: 790, top: 595, width: 100, textAlign: "center", fontSize: 64, color: MUT }, "↘");
+      show("#d_a1", at("D", "risk") + 0.1, { s: 1, y: 0 }); show("#d_a2", at("D", "risk") + 0.1, { s: 1, y: 0 });
+      const dpa = mk("d_pa", D, "panel", { left: 60, top: 690, width: 450, height: 400, borderRadius: 26, background: "#0D1526", border: "3px solid " + GOLD, boxSizing: "border-box" });
+      const dph = mk("d_ph", D, "panel", { left: 570, top: 690, width: 450, height: 400, borderRadius: 26, background: "#0D1526", border: "3px solid " + CY, boxSizing: "border-box" });
+      mk(null, dpa, "x", { left: 0, top: 16, width: 450, textAlign: "center", fontSize: 50, color: GOLD }, "AGENT"); mk(null, dph, "x", { left: 0, top: 16, width: 450, textAlign: "center", fontSize: 50, color: CY }, "HUMAN");
+      show(dpa, at("D", "chhota") - 0.3, { s: 1.03 }); show(dph, at("D", "bada") - 0.3, { s: 1.03 });
+      const drow = (host, id, txt, top, mark, col) => mk(id, host, "x", { left: 30, top, width: 400, fontSize: 40, fontWeight: 600, color: "#E8EDF6", whiteSpace: "nowrap" }, `<span style="color:${col}">${mark}</span> ${txt}`);
+      show(drow(dpa, "d_r1", "chhota claim", 84, "✓", GRN), at("D", "chhota"), { s: 1, y: 14 }); show(drow(dpa, "d_r2", "saaf docs", 156, "✓", GRN), at("D", "saaf"), { s: 1, y: 14 });
+      show(drow(dpa, "d_r3", "clause mili", 228, "✓", GRN), at("D", "clause"), { s: 1, y: 14 });
+      chip("d_sa", dpa, "APPROVE", 70, 320, 310, { background: GRN, color: INK, fontSize: 40, padding: "6px 20px" }); show("#d_sa", at("D", "tay") - 0.1, { s: 1.2, y: 0 });
+      show(drow(dph, "d_h1", "bada claim", 84, "✗", RED), at("D", "bada"), { s: 1, y: 14 }); show(drow(dph, "d_h2", "docs adhure", 156, "✗", RED), at("D", "adhure"), { s: 1, y: 14 });
+      show(drow(dph, "d_h3", "clause nahi", 228, "✗", RED), at("D", "clause", 1), { s: 1, y: 14 });
+      chip("d_sh", dph, "CHECK", 70, 320, 310, { background: CY, color: INK, fontSize: 40, padding: "6px 20px" }); show("#d_sh", at("D", "human-in-the-loop") - 0.1, { s: 1.2, y: 0 });
+      chip("d_g", D, "bina evidence = guess", 100, 1110, 880, { background: RED, color: INK, fontSize: 48 }); show("#d_g", at("D", "evidence") - 0.15, { s: 1.08 });
+
+      // diagram: E
+      // E: step 2, three cost levers: cheap model for easy claims, top-k 3 of the policy, a 5,000 token budget
+      chip("e_k", E_, "STEP 2/3", 340, 250, 400, { background: GOLD, color: INK, fontSize: 52 }); show("#e_k", S0("E") + 0.05, { s: 0.9 });
+      const p1 = mk("e_p1", E_, "panel", { left: 40, top: 345, width: 1000, height: 260, borderRadius: 26, background: "#0D1526", border: "3px solid " + EDGE, boxSizing: "border-box" });
+      const p2 = mk("e_p2", E_, "panel", { left: 40, top: 635, width: 1000, height: 260, borderRadius: 26, background: "#0D1526", border: "3px solid " + EDGE, boxSizing: "border-box" });
+      const p3 = mk("e_p3", E_, "panel", { left: 40, top: 925, width: 1000, height: 260, borderRadius: 26, background: "#0D1526", border: "3px solid " + EDGE, boxSizing: "border-box" });
+      show(p1, S0("E") + 0.1, { s: 1.03 });
+      chip("e_ea", p1, "EASY claim", 36, 78, 280, { background: GRN, color: INK, fontSize: 40, padding: "12px 10px" });
+      mk("e_arw", p1, "x", { left: 316, top: 80, width: 60, textAlign: "center", fontSize: 56, color: MUT }, "→"); show("#e_arw", at("E", "saste") - 0.2, { s: 1, y: 0 });
+      box("e_sm", p1, 376, 55, 380, 130, CY, "SMALL MODEL", "", { fontSize: 42, borderRadius: 22 });
+      chip("e_ch", p1, "SASTA", 780, 78, 190, { background: GOLD, color: INK, fontSize: 40, padding: "12px 10px" });
+      show("#e_ea", at("E", "aasaan"), { s: 1.06 }); show("#e_sm", at("E", "saste") - 0.1, { s: 1.06 }); show("#e_ch", at("E", "do") - 0.1, { s: 1.1 });
+      show(p2, S0("E") + 0.25, { s: 1.03 });
+      mk(null, p2, "lbl", { left: 30, top: 14, fontSize: 36, fontFamily: MONO, color: MUT, position: "absolute" }, "POLICY");
+      const pt = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => mk("e_pt" + k, p2, "", { position: "absolute", left: 30 + k * 82, top: 80, width: 66, height: 120, borderRadius: 12, background: "#1B2538", border: "3px solid " + EDGE, boxSizing: "border-box" }));
+      pt.forEach((t, k) => show(t, at("E", "policy") - 0.1 + k * 0.05, { s: 1, y: 10 }));
+      [1, 4, 6].forEach((k, j) => tl.to(pt[k], { borderColor: GOLD, backgroundColor: "#2A2412", duration: 0.2 }, at("E", "three") - 0.1 + j * 0.12));
+      chip("e_tk", p2, "top-k = 3", 710, 90, 270, { border: "4px solid " + GOLD, color: GOLD, fontSize: 44, padding: "12px 10px" }); show("#e_tk", at("E", "top-k") - 0.1, { s: 1.1 });
+      show(p3, S0("E") + 0.4, { s: 1.03 });
+      mk(null, p3, "lbl", { left: 30, top: 14, fontSize: 36, fontFamily: MONO, color: MUT, position: "absolute" }, "TOKEN BUDGET");
+      mk("e_bn", p3, "x", { left: 600, top: 8, width: 370, textAlign: "right", fontSize: 54, fontFamily: MONO, color: GOLD }, "0");
+      mk(null, p3, "", { position: "absolute", left: 30, top: 120, width: 940, height: 70, borderRadius: 18, background: "#1B2538" });
+      const bf = mk("e_bf", p3, "", { position: "absolute", left: 30, top: 120, width: 940, height: 70, borderRadius: 18, background: GOLD, transformOrigin: "0 50%" });
+      tl.set(bf, { scaleX: 0 }, 0); show("#e_bn", at("E", "budget") - 0.1, { s: 1, y: 0 });
+      tl.to(bf, { scaleX: 1, duration: 0.8, ease: "power2.out" }, at("E", "five") - 0.1); count("#e_bn", 0, 5000, at("E", "five") - 0.1, 0.8, fmt);
+
+      // diagram: F
+      // F: step 3, log every decision with its cited clause; evaluate retrieval on its own so a wrong answer can be traced
+      chip("f_k", F, "STEP 3/3", 340, 250, 400, { background: GOLD, color: INK, fontSize: 52 }); show("#f_k", S0("F") + 0.05, { s: 0.9 });
+      const fc = mk("f_card", F, "card", { left: 140, top: 350, width: 800, height: 330 }); show(fc, S0("F") + 0.1, { s: 1.03 });
+      const frow = (id, k, v, top, col) => { const r = mk(id, fc, "", { position: "absolute", left: 30, top, width: 740, height: 84, borderRadius: 16, background: "#0D1526", border: "3px solid " + EDGE, boxSizing: "border-box" });
+        mk(null, r, "x", { left: 24, top: 18, fontSize: 40, fontFamily: MONO, color: MUT }, k); mk(null, r, "x", { left: 330, top: 18, fontSize: 40, fontFamily: MONO, color: col, whiteSpace: "nowrap" }, v); return r; };
+      show(frow("f_r1", "DECISION", "approve", 28, "#E8EDF6"), at("F", "faisla") - 0.1, { s: 1, y: 14 });
+      show(frow("f_r2", "CLAUSE", "cited ✓", 128, GRN), at("F", "cited") - 0.1, { s: 1, y: 14 });
+      show(frow("f_r3", "LOG", "saved", 228, GOLD), at("F", "log") - 0.1, { s: 1, y: 14 });
+      box("f_rb", F, 60, 760, 440, 230, CY, "RETRIEVAL", "search"); box("f_mb", F, 580, 760, 440, 230, GOLD, "MODEL", "answer");
+      mk("f_ar", F, "x", { left: 500, top: 850, width: 80, textAlign: "center", fontSize: 56, color: MUT }, "→");
+      show("#f_rb", S0("F") + 0.3, { s: 1.04 }); show("#f_mb", S0("F") + 0.4, { s: 1.04 }); show("#f_ar", S0("F") + 0.4, { s: 1, y: 0 });
+      chip("f_ev", F, "EVAL", 130, 1030, 300, { background: CY, color: INK, fontSize: 48 }); show("#f_ev", at("F", "evaluate") - 0.1, { s: 1.1 });
+      chip("f_q", F, "galti kiski?", 560, 1030, 460, { background: RED, color: INK, fontSize: 48 }); show("#f_q", at("F", "galti") - 0.1, { s: 1.1 });
+      tl.to("#f_rb", { borderColor: RED, color: RED, duration: 0.2 }, at("F", "retrieval", 1) - 0.1); tl.to("#f_rb", { borderColor: CY, color: CY, duration: 0.2 }, at("F", "model", 1) - 0.2);
+      tl.to("#f_mb", { borderColor: RED, color: RED, duration: 0.2 }, at("F", "model", 1) - 0.1);
+
+      // diagram: G
+      // G: the interview answer as one picture: risk check, agent lane (small model, top-k 3, budget), human lane, cited log
+      chip("g_chip", G, "INTERVIEW ANSWER", 240, 250, 600, { background: GOLD, color: INK, fontSize: 52 }); show("#g_chip", S0("G") + 0.05, { s: 0.85 });
+      box("g_rt", G, 240, 360, 600, 110, GOLD, "RISK CHECK", "", { fontSize: 52, borderRadius: 22 }); show("#g_rt", at("G", "risk") - 0.1, { s: 1.06 });
+      const gpa = mk("g_pa", G, "panel", { left: 60, top: 520, width: 450, height: 440, borderRadius: 26, background: "#0D1526", border: "3px solid " + GOLD, boxSizing: "border-box" });
+      const gph = mk("g_ph", G, "panel", { left: 570, top: 520, width: 450, height: 440, borderRadius: 26, background: "#0D1526", border: "3px solid " + CY, boxSizing: "border-box" });
+      mk(null, gpa, "x", { left: 0, top: 16, width: 450, textAlign: "center", fontSize: 50, color: GOLD }, "AGENT"); mk(null, gph, "x", { left: 0, top: 16, width: 450, textAlign: "center", fontSize: 50, color: CY }, "HUMAN");
+      show(gpa, at("G", "saaf") - 0.2, { s: 1.03 }); show(gph, at("G", "baaki") - 0.2, { s: 1.03 });
+      mk(null, gph, "x", { left: 30, top: 150, width: 390, fontSize: 44, fontWeight: 600, color: "#E8EDF6", textAlign: "center", whiteSpace: "nowrap" }, "baaki claims");
+      chip("g_chk", gph, "CHECK", 70, 330, 310, { background: CY, color: INK, fontSize: 44 }); show("#g_chk", at("G", "human") - 0.1, { s: 1.1, y: 0 });
+      chip("g_c1", gpa, "SMALL MODEL", 40, 100, 370, { border: "4px solid " + CY, color: CY, fontSize: 40 }); show("#g_c1", at("G", "sasta") - 0.1, { s: 1.1 });
+      chip("g_c2", gpa, "top-k = 3", 40, 200, 370, { border: "4px solid " + GOLD, color: GOLD, fontSize: 40 }); show("#g_c2", at("G", "top-k") - 0.1, { s: 1.1 });
+      chip("g_c3", gpa, "5,000 tokens", 40, 300, 370, { border: "4px solid " + GOLD, color: GOLD, fontSize: 40 }); show("#g_c3", at("G", "token") - 0.1, { s: 1.1 });
+      box("g_lg", G, 60, 1010, 960, 110, GRN, "CITED LOG ✓", "", { fontSize: 52, borderRadius: 22 }); show("#g_lg", at("G", "cited") - 0.1, { s: 1.06 });
+
+      // diagram: H
+      // H: the closing question: a Rs 50,000 claim with a clause found and clean documents: agent or human?
+      const hc = mk("h_card", H, "card", { left: 90, top: 270, width: 900, height: 500 }); show(hc, S0("H") + 0.05, { s: 1.04 });
+      mk(null, hc, "x", { left: 40, top: 26, fontSize: 48, fontFamily: MONO, color: MUT }, "CLAIM");
+      chip("h_ex", hc, "EXAMPLE", 600, 20, 270, { background: "#1B2538", color: GOLD, border: "3px solid " + GOLD, fontSize: 36, padding: "6px 10px" });
+      mk("h_amt", hc, "x", { left: 0, top: 100, width: 900, textAlign: "center", fontSize: 120, fontFamily: MONO, color: GOLD }, "Rs 50,000"); show("#h_amt", at("H", "pachas") - 0.1, { s: 1.1 });
+      show(mk("h_t1", hc, "x", { left: 80, top: 270, fontSize: 60, fontWeight: 600, color: "#E8EDF6" }, '<span style="color:' + GRN + '">✓</span> clause mili'), at("H", "clause") - 0.1, { s: 1, y: 14 });
+      show(mk("h_t2", hc, "x", { left: 80, top: 370, fontSize: 60, fontWeight: 600, color: "#E8EDF6" }, '<span style="color:' + GRN + '">✓</span> documents saaf'), at("H", "documents") - 0.1, { s: 1, y: 14 });
+      box("h_ag", H, 40, 820, 470, 200, GOLD, "AGENT ?", "", { fontSize: 64 }); box("h_hu", H, 570, 820, 470, 200, CY, "HUMAN ?", "", { fontSize: 64 });
+      show("#h_ag", at("H", "agent") - 0.1, { s: 1.06 }); show("#h_hu", at("H", "human") - 0.1, { s: 1.06 });
+      chip("h_c", H, "Comment karo", 40, 1070, 540, { background: GOLD, color: INK, fontSize: 56 }); show("#h_c", at("H", "comment") - 0.1, { s: 0.85 });
+      chip("h_f", H, "+ FOLLOW", 620, 1070, 420, { border: "4px solid " + GOLD, color: GOLD, fontSize: 52 }); show("#h_f", at("H", "follow") - 0.1, { s: 0.85 });
+      M.finish({ kw: { galat: "hot", claim: "gold", risk: "gold", route: "gold", agent: "gold", human: "cyan", "human-in-the-loop": "cyan", guess: "hot", cost: "gold", evidence: "gold",
+                       budget: "gold", "top-k": "gold", cited: "good", retrieval: "cyan", example: "gold", comment: "gold", cashier: "gold", manager: "cyan", paisa: "hot" } });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

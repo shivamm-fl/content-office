@@ -1701,13 +1701,13 @@
     {
       "id": "q180",
       "day": null,
-      "title": "Claims Agent: Who Decides, AI or Human?",
+      "title": "Claims agent: who decides, AI or human?",
       "track": "interview",
-      "status": "planned",
+      "status": "built",
       "production_date_ist": "2026-12-03",
       "owner_approved": false,
       "hook_type": "relatable_stake",
-      "topic": "For an agent that reads insurance claims and outputs an approval decision using RAG, the design question is risk and cost, not accuracy alone. Route by risk: clear, low-value claims with evidence found in the policy documents are decided by the agent with the cited policy clause; unclear, high-value or no-evidence claims go to a human reviewer. Control cost with a cheaper model for easy claims, a tight top-k, and a token budget per claim. Log every decision with its citations so it can be audited, and evaluate retrieval separately from the decision.",
+      "topic": "Route claims by risk (agent for clear small cited claims, human for the rest); cheap model, top-k 3, token budget; log with citations; evaluate retrieval separately. Invented EXAMPLE numbers.",
       "sources": [
         "https://www.aced.io/blog/ai-engineer-interview-questions",
         "https://www.anthropic.com/engineering/building-effective-agents"

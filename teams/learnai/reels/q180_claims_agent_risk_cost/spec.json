@@ -1,0 +1,96 @@
+{
+  "tts": "edge",
+  "v4_voice": "Shivam Trainer",
+  "audio": "v2",
+  "tone": "calm",
+  "scenes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "min": {
+    "A": 2,
+    "B": 2,
+    "C": 2,
+    "D": 2,
+    "E": 2,
+    "F": 2,
+    "G": 2,
+    "H": 2
+  },
+  "tail": {},
+  "cues": [
+    [
+      "impact",
+      null,
+      null,
+      0.05
+    ],
+    [
+      "tick",
+      "B",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "C",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "D",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "E",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "F",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "G",
+      0,
+      0
+    ],
+    [
+      "tick",
+      "H",
+      0,
+      0
+    ]
+  ],
+  "copy": {
+    "hi": {
+      "A": "[warm, conversational] AI ने गलत claim approve किया, पैसा गया। Interview में पूछा जाता है: Design an agent that reads insurance claims and decides approval using RAG, how do you control risk and cost?",
+      "B": "[thoughtful] तुम्हारा जवाब होना चाहिए: हर claim agent को मत दो, risk से route करो। Agent यानी claim पढ़कर खुद approve या reject करने वाला AI। जैसे cashier छोटे cheque खुद clear करती है, बड़े पर manager को बुलाती है।",
+      "C": "[curious] सब claims बड़े model को दोगे, तो मान लो, ये EXAMPLE है: रोज़ ten thousand claims, हर पर twenty thousand tokens, यानी model के पढ़ने की इकाइयाँ। और two percent गलत हुए, तो रोज़ two hundred गलत approvals।",
+      "D": "[thoughtful] तीन steps। पहला, route by risk। छोटा claim, साफ़ documents, और policy की clause मिली जिसे cite कर सको, तो agent तय करे। बड़ा claim, अधूरे documents, या clause नहीं मिली, तो human-in-the-loop, यानी फ़ैसले से पहले इंसान check करे। क्योंकि बिना evidence का approval guess है।",
+      "E": "दूसरा, cost बाँधो। आसान claims सस्ते model को दो। RAG यानी जवाब से पहले policy के सही हिस्से search करना, उसका top-k, यानी कितने हिस्से लाओ, three रखो। और हर claim का token budget, जैसे five thousand।",
+      "F": "तीसरा, हर फ़ैसला cited clause के साथ log करो, और retrieval को अलग evaluate करो। क्योंकि गलती retrieval की है या model की, ये अलग किए बिना पता नहीं चलता।",
+      "G": "[warm, conversational] Interview में बोलो: claims को risk से route करूँगा, साफ़ और छोटे agent को, बाकी human को। सस्ता model, छोटा top-k, token budget, और cited log।",
+      "H": "[curious] अब बताओ: पचास हज़ार रुपये का claim, clause मिली, documents साफ़। Agent या human? Comment करो। रोज़ एक नया interview सवाल चाहिए तो follow करो।"
+    }
+  },
+  "hook_type": "relatable_stake",
+  "sources": [
+    "https://www.aced.io/blog/ai-engineer-interview-questions",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+  ],
+  "voice": "hi-IN-SwaraNeural",
+  "pace": 1.26
+}
