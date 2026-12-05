@@ -1,0 +1,10 @@
+Egg Drop Puzzle: 2 Eggs, 100 Floors, Fewest Drops (Interview Puzzle)
+
+Find the lowest floor where an egg breaks, with 2 eggs and 100 floors, in the fewest drops in the worst case. Binary search fails: after the first egg breaks at 50 you must walk floors 1 to 49, 50 drops. Steps of 10 give 19 (10 drops, then 91 to 99). Shrinking steps 14, 27, 39, 50 ... keep every path at 14 or fewer, since 14 + 13 + ... + 1 = 105 covers 100 floors while 13 + ... + 1 = 91 does not. In general x(x+1)/2 >= floors. With more eggs use dynamic programming: with d drops and e eggs you can cover F(d, e) = F(d-1, e-1) + F(d-1, e) + 1 floors.
+
+Sources:
+https://www.geeksforgeeks.org/puzzles/puzzle-set-35-2-eggs-and-100-floors/
+https://www.geeksforgeeks.org/dsa/egg-dropping-puzzle-dp-11/
+https://www.geeksforgeeks.org/aptitude/top-100-puzzles-asked-in-interviews/
+
+AI-assisted visuals and narration.

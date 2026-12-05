@@ -1,0 +1,17 @@
+[warm, conversational] साढ़े छह करोड़ लोग, एक ही match, एक ही वक्त पर। JioHotstar ने इतना load झेला कैसे?
+
+[thoughtful] छोटा जवाब: सबको एक ही video चाहिए, तो वो हर शहर के पास रखी copies से जाता है। और servers भीड़ आने से पहले ही बढ़ा दिए जाते हैं।
+
+[curious] पहले size देखो। Live video छोटे टुकड़ों में कटता है, आम तौर पर six seconds के, इन्हें segments कहते हैं। हर viewer का app हर segment अलग से मांगता है। साढ़े छह करोड़ लोग, हर six seconds में एक request, यानी हर second एक करोड़ से ज़्यादा requests। कोई एक server ये नहीं झेल सकता।
+
+[thoughtful] पहला हिस्सा: CDN, यानी देश भर में फैले servers जो content की copy रखते हैं। ये वही cache है, बस तुम्हारे शहर के पास। Mumbai का edge server एक segment main server, यानी origin, से एक बार लाता है, फिर Mumbai के लाखों लोगों को वही copy देता है। Origin तक करोड़ों नहीं, बस गिनती की requests पहुँचती हैं।
+
+[curious] दूसरा हिस्सा: हर segment कई quality में बनता है, three sixty p से ten eighty p तक। Net धीमा हुआ, तो app अगला segment छोटी quality में मांग लेता है। Video रुकता नहीं, बस थोड़ा धुंधला होता है। इसे adaptive bitrate कहते हैं।
+
+[thoughtful] तीसरा हिस्सा: servers पहले से तैयार। Hotstar के engineers ने बताया था कि नया server चालू होकर traffic लेने में करीब डेढ़ minute लेता है, और तब तक भीड़ आ चुकी होती है। इसलिए match से पहले ही servers बढ़ा देते हैं, और scaling इस गिनती से करते हैं कि अभी कितने लोग देख रहे हैं। Load फिर भी हद पार करे, तो recommendations और personalization बंद, ताकि match चलता रहे।
+
+[thoughtful] एक बात senior engineer जानता है। CDN तभी काम आता है जब सबको एक ही चीज़ चाहिए। Video और score सबके लिए same हैं। पर तुम्हारा login या तुम्हारी list हर user की अलग है, वो हर बार नए सिरे से बनती है। इसलिए JioHotstar ने score जैसी same APIs को अलग CDN रास्ते से चलाया, और personal APIs अलग रखीं।
+
+[warm, conversational] Interview में बोलो: video segments में कटता है और CDN से user के पास से जाता है, quality net के हिसाब से बदलती है, और servers भीड़ से पहले बढ़ते हैं।
+
+[curious] अब बताओ: live score को cache करोगे? करोगे, तो कितने seconds के लिए? Comment करो।

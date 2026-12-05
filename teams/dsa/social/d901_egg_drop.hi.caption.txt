@@ -1,0 +1,18 @@
+Interview puzzle: 100 manzil ki building, sirf 2 ande. Kam se kam kitne drops mein pakka pata karoge ki anda kis manzil se tootta hai?
+
+Rules: anda toota to gaya, nahi toota to phir gira sakte ho. Jawab worst case mein bhi pakka hona chahiye.
+
+Idea 1, binary search: 50 se girao. Toot gaya to bacha ek anda, ab 1 se 49 tak ek-ek manzil. Kul 50 drops.
+Idea 2, 10-10 manzil: 100 par toota to 10 drops, phir 91 se 99 tak 9 aur. Kul 19.
+
+Fix: har baar step ek kam karo, taaki pehle ande ka har extra drop doosre ande ke ek kam drop se barabar ho jaye. 14, 27, 39, 50 ... Kahin bhi toote, total 14 se upar nahi jata.
+
+Kyun 14? 14 + 13 + ... + 1 = 105, jo 100 manzilen dhak leta hai. 13 se shuru karte to sirf 91. Formula: x(x+1)/2 >= 100, yaani x = 14.
+
+Zyada ande hon to DP: F(d, e) = F(d-1, e-1) + F(d-1, e) + 1, jahan F = kitni manzilen check ho sakti hain, d = drops, e = ande.
+
+Ab tumhari baari: 3 ande aur 100 manzilen, to kitne drops? Comment karo.
+
+Source: GeeksforGeeks (2 eggs and 100 floors, egg dropping puzzle)
+
+#dsa #interviewpuzzle #dynamicprogramming

@@ -1,0 +1,17 @@
+Amazon ke interview mein poocha gaya: embedding ka dimension badhaoge, to search behtar hogi?
+
+Jawab: ek had tak. Uske baad quality thodi badhti hai, par storage aur search ka kharch poora badhta hai.
+
+Mazedar fact: OpenAI ka text-embedding-3-large 3072 numbers deta hai. OpenAI ke mutabik ise kaatkar sirf 256 numbers rakho, tab bhi ye purane ada-002 (1536 numbers) se aage nikla, MTEB benchmark par. 6 guna chhota, phir bhi behtar.
+
+Kaise? Model aise train hua hai ki mota matlab shuru ke numbers mein aaye aur baarikiyan aakhir mein, jaise address mein pehle shahar, phir mohalla, phir gali. Ise Matryoshka tarika kehte hain, roosi gudiyon ke naam par.
+
+Kharch: 1 crore chunks, har number 4 bytes. 3072 numbers par karib 123 GB, 256 par karib 10 GB. 12 guna kam memory, aur har comparison mein 12 guna kam hisaab.
+
+Par benchmark tumhara data nahi hai. Humne Qwen3-Embedding-0.6B ko 30 support sawalon par chalaya: 1024 numbers par 30 mein se 27 ka sahi document pehle number par aaya, 256 par sirf 23. Isliye kaatne se pehle apne sawalon par naapo.
+
+Interview mein bolo: dimension badhane se quality ek had tak badhti hai, memory aur latency poore badhte hain. Matryoshka model mein vector chhota karo, apne sawalon par naapo, aur sabse chhota size chuno jo kaam kare.
+
+Ab batao: 1 crore chunks aur RAM sirf 32 GB. Kitne numbers wala vector chunoge? Comment karo.
+
+Sources: OpenAI (new embedding models, Jan 2024), Matryoshka Representation Learning paper, Qwen3-Embedding-0.6B model card. Sawal: AI Engineering Insider.

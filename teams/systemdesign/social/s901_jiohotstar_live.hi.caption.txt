@@ -1,0 +1,17 @@
+6.5 crore log, ek hi match, ek hi waqt par. JioHotstar ne itna load kaise jhela?
+
+T20 World Cup 2026 ke India vs England semi-final mein JioHotstar par 6.52 crore log ek saath dekh rahe the (ICC).
+
+Pehle size: live video lagbhag 6 second ke segments mein katta hai, aur har app har segment alag se maangta hai. 6.5 crore log, har 6 second mein ek request, yaani har second 1 crore se zyada requests. Koi ek server ye nahi jhel sakta.
+
+1. CDN: desh bhar mein phaile edge servers jo copy rakhte hain. Mumbai ka edge ek segment origin se ek baar laata hai, phir Mumbai ke laakhon logon ko wahi copy deta hai. Origin tak bas ginti ki requests pahunchti hain.
+2. Adaptive bitrate: har segment kai quality mein banta hai, 360p se 1080p tak. Net dheema hua to app agla segment chhoti quality mein maang leta hai. Video rukta nahi, bas thoda dhundhla hota hai.
+3. Servers pehle se taiyar: Hotstar ke engineers ke mutabik naya server chaalu hokar traffic lene mein karib dedh minute leta hai, tab tak bheed aa chuki hoti hai. Isliye match se pehle hi servers badhate hain, aur scaling is ginti se hoti hai ki abhi kitne log dekh rahe hain. Load phir bhi had paar kare to recommendations aur personalization band.
+
+Senior point: CDN tabhi kaam aata hai jab sabko ek hi cheez chahiye. Video aur score sabke liye same hain, login aur tumhari list har user ki alag. Isliye JioHotstar ne score jaisi same APIs ko alag CDN raaste se chalaya aur personal APIs alag rakhin.
+
+Ab batao: live score ko cache karoge? Karoge to kitne seconds ke liye? Comment karo.
+
+Sources: ICC media release (7 March 2026), Apple HLS authoring spec, Hotstar engineers at AWS re:Invent 2019, ByteByteGo on JioHotstar engineering.
+
+#SystemDesign #CDN #LiveStreaming

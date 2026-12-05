@@ -1,0 +1,15 @@
+[warm, conversational] Amazon के interview में पूछा गया: embedding का dimension बढ़ाओगे, तो search बेहतर होगी?
+
+[thoughtful] तुम्हारा जवाब होना चाहिए: एक हद तक। उसके बाद quality थोड़ी बढ़ती है, पर storage और search का खर्च पूरा बढ़ता है।
+
+[curious] Embedding यानी text का numbers वाला रूप, जिसमें मिलते-जुलते मतलब पास-पास आते हैं। Dimension यानी उसमें कितने numbers हैं। अब एक मज़ेदार fact। OpenAI का बड़ा embedding model three thousand seventy two numbers देता है। OpenAI ने बताया कि इसे काटकर सिर्फ़ two fifty six numbers रखो, तब भी ये उनके पुराने model के fifteen thirty six numbers वाले vector से आगे निकला, search के एक बड़े benchmark पर। छह गुना छोटा, फिर भी बेहतर।
+
+[thoughtful] ये काटना चलता कैसे है? ये model ऐसे train हुआ कि मोटा मतलब शुरू के numbers में आए, बारीकियाँ आख़िर में। जैसे address: पहले शहर, फिर मोहल्ला, फिर गली। Courier को शहर छाँटना है, तो पहला हिस्सा काफ़ी है। इसे Matryoshka तरीका कहते हैं, रूसी गुड़ियों के नाम पर, जो एक के अंदर एक होती हैं।
+
+[curious] अब खर्च देखो। मान लो एक करोड़ chunks हैं, हर number four bytes। Three thousand seventy two numbers पर करीब one twenty three GB। Two fifty six numbers पर करीब ten GB। बारह गुना कम memory, और हर comparison में बारह गुना कम हिसाब।
+
+[thoughtful] पर benchmark तुम्हारा data नहीं है। मैंने run करके देखा: Qwen three embedding, ये भी Matryoshka model है, support के तीस सवालों पर। पूरे one thousand twenty four numbers पर तीस में से सत्ताईस का सही document पहले नंबर पर आया। Two fifty six numbers पर सिर्फ़ तेईस। इसलिए काटने से पहले अपने सवालों पर नापो।
+
+[warm, conversational] Interview में बोलो: dimension बढ़ाने से quality एक हद तक बढ़ती है, पर memory और latency पूरे बढ़ते हैं। Matryoshka वाले model में vector छोटा करो, अपने सवालों पर नापो, और सबसे छोटा size चुनो जो काम करे।
+
+[curious] अब बताओ: एक करोड़ chunks हैं और RAM सिर्फ़ thirty two GB। कितने numbers वाला vector चुनोगे? Comment करो।

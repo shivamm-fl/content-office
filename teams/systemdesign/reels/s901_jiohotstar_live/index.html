@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>JioHotstar: 6.5 crore live</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <link rel="stylesheet" href="kit/motion.css" />
+    <link rel="stylesheet" href="kit/fx.css" />
+    <script src="kit/motion.js"></script>
+    <script src="kit/fx.js"></script>
+    <style>
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk.ttf"); font-weight: 300 700; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 800; }
+      @font-face { font-family: "Noto Sans Devanagari"; src: url("fonts/NotoSansDevanagari.ttf"); font-weight: 100 900; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="123.5" data-width="1080" data-height="1920">
+      <div id="bg" data-layout-allow-overflow>
+        <div class="orb" id="orb1" data-layout-allow-overflow></div><div class="orb" id="orb2" data-layout-allow-overflow></div><div class="orb" id="orb3" data-layout-allow-overflow></div>
+        <div id="floorwrap" data-layout-allow-overflow><div id="floor" data-layout-allow-overflow></div></div><div id="floorfade"></div>
+        <div id="dust" data-layout-allow-overflow></div><div id="scan"></div><div id="vig"></div>
+      </div>
+      <div id="cam">
+        <style>
+          #cam .chip { box-sizing:border-box; }
+          .shot { position:absolute; left:40px; width:1000px; border-radius:22px; overflow:hidden; border:4px solid #26324B; background:#fff; }
+          .shot img { display:block; width:100%; }
+          .panel { position:absolute; border-radius:26px; background:#0D1526; border:3px solid #26324B; box-sizing:border-box; }
+          .lbl { position:absolute; font:600 34px "JetBrains Mono",monospace; color:#8592AD; white-space:nowrap; }
+          .ac { color:#4CC9F0; }
+          .node { position:absolute; border-radius:22px; background:#111A2C; border:4px solid #33415E; box-sizing:border-box; text-align:center; font:700 40px "Space Grotesk",sans-serif; color:#E8EDF6; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+          .node .s { font:600 28px "JetBrains Mono",monospace; color:#8592AD; margin-top:4px; }
+          .seg { position:absolute; height:110px; border-radius:14px; background:#16304A; border:4px solid #4CC9F0; box-sizing:border-box; font:700 34px "JetBrains Mono",monospace; color:#E8EDF6; display:flex; align-items:center; justify-content:center; }
+          .tile { position:absolute; width:40px; height:30px; border-radius:7px; background:#4CC9F0; }
+          .ud { position:absolute; width:22px; height:22px; border-radius:50%; background:#33415E; }
+          .rack { position:absolute; width:110px; height:150px; border-radius:14px; background:#111A2C; border:4px solid #33415E; box-sizing:border-box; }
+          .rack i { position:absolute; left:14px; right:14px; height:12px; border-radius:6px; background:#33415E; }
+          .phone { position:absolute; width:110px; height:190px; border-radius:22px; background:#111A2C; border:4px solid #8592AD; box-sizing:border-box; }
+          .ln { position:absolute; height:6px; border-radius:3px; transform-origin:0 50%; }
+          .big { position:absolute; left:40px; width:1000px; text-align:center; font:700 120px "Space Grotesk",sans-serif; line-height:1; white-space:nowrap; }
+          .rung { position:absolute; left:820px; width:200px; height:70px; border-radius:16px; background:#111A2C; border:3px solid #33415E; box-sizing:border-box; font:700 36px "JetBrains Mono",monospace; color:#E8EDF6; display:flex; align-items:center; justify-content:center; }
+          .tog { position:absolute; width:470px; height:96px; border-radius:20px; background:#111A2C; border:3px solid #33415E; box-sizing:border-box; }
+          .tog .t { position:absolute; left:22px; top:28px; font:700 32px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .tog .sw { position:absolute; right:22px; top:24px; width:84px; height:46px; border-radius:23px; background:#4CC38A; }
+          .tog .kn { position:absolute; right:26px; top:28px; width:38px; height:38px; border-radius:50%; background:#fff; }
+          .colh { position:absolute; top:400px; width:440px; height:520px; border-radius:26px; background:#0D1526; border:4px solid #33415E; box-sizing:border-box; text-align:center; }
+          .colh .h { margin-top:20px; font:700 40px "JetBrains Mono",monospace; }
+          .it { position:absolute; left:40px; width:360px; height:84px; border-radius:18px; background:#111A2C; border:3px solid #33415E; box-sizing:border-box; font:700 40px "Space Grotesk",sans-serif; color:#E8EDF6; display:flex; align-items:center; justify-content:center; }
+          .ans { position:absolute; left:80px; width:920px; border-radius:24px; background:#111A2C; border:3px solid #26324B; padding:20px 34px; box-sizing:border-box; font:700 46px "Space Grotesk",sans-serif; color:#E8EDF6; }
+        </style>
+
+        <div class="beat" id="sA">
+          <div class="x c" id="a_h" style="top:250px; font-size:96px;">6.5 crore log,<br/><span class="ac">ek hi match</span></div>
+          <div class="shot" id="a_p" style="top:540px;"><img src="assets/icc_652.png"/></div>
+          <div class="src" id="a_src" style="top:760px;">Source: ICC, 7 March 2026</div>
+          <div class="chip" id="a_k" style="left:240px; top:880px; width:600px; background:#4CC9F0; color:#0B1220; font-size:54px;">load kaise jhela?</div>
+        </div>
+
+        <div class="beat" id="sB">
+          <div class="x c" id="b_t" style="top:250px; font-size:84px;">chhota <span class="ac">jawab</span></div>
+          <div class="node" id="b_o" style="left:390px; top:380px; width:300px; height:110px;">VIDEO<div class="s">ek hi</div></div>
+          <div class="lbl" id="b_cl" style="left:60px; top:840px; width:960px; text-align:center; color:#4CC9F0; font-size:36px; font-weight:700;">har shahar ke paas copy</div>
+          <div class="lbl" id="b_sl" style="left:60px; top:1110px; width:960px; text-align:center; color:#4CC38A; font-size:36px; font-weight:700;">bheed se pehle zyada servers</div>
+        </div>
+
+        <div class="beat" id="sC">
+          <div class="x c" id="c_t" style="top:250px; font-size:84px;">pehle <span class="ac">size</span></div>
+          <div class="lbl" id="c_sl" style="left:60px; top:530px; width:960px; text-align:center; color:#4CC9F0; font-size:40px; font-weight:700;">segments</div>
+          <div class="lbl" id="c_al" style="left:60px; top:860px; width:960px; text-align:center; font-size:34px;">har app, har segment, alag request</div>
+          <div class="x c" id="c_m1" style="top:420px; font-size:72px;">6.5 crore ÷ <span class="ac">6 s</span></div>
+          <div class="big" id="c_m2" style="top:560px;"><span class="gold" id="c_m2n">1 crore+</span></div>
+          <div class="lbl" id="c_m3" style="left:60px; top:700px; width:960px; text-align:center; font-size:44px; color:#E8EDF6; font-weight:700;">requests har second</div>
+          <div class="node" id="c_srv" style="left:390px; top:810px; width:300px; height:150px; border-color:#E8596B;">1 server</div>
+          <div class="chip" id="c_no" style="left:340px; top:990px; width:400px; background:#E8596B; color:#0B1220; font-size:48px;">nahi jhelega</div>
+        </div>
+
+        <div class="beat" id="sD">
+          <div class="x c" id="d_t" style="top:250px; font-size:84px;">1. <span class="ac">CDN</span></div>
+          <div class="node" id="d_o" style="left:370px; top:380px; width:340px; height:120px; border-color:#F2B544;">ORIGIN<div class="s">main server</div></div>
+          <div class="node" id="d_e1" style="left:60px; top:640px; width:290px; height:120px;">Mumbai<div class="s">edge</div></div>
+          <div class="node" id="d_e2" style="left:395px; top:640px; width:290px; height:120px;">Delhi<div class="s">edge</div></div>
+          <div class="node" id="d_e3" style="left:730px; top:640px; width:290px; height:120px;">Chennai<div class="s">edge</div></div>
+          <div class="chip" id="d_c" style="left:190px; top:1000px; width:700px; border:4px solid #4CC9F0; color:#4CC9F0; font-size:42px;">cache, tumhare shahar ke paas</div>
+          <div class="chip" id="d_1" style="left:740px; top:430px; width:300px; background:#F2B544; color:#0B1220; font-size:38px;">sirf 1 baar</div>
+          <div class="chip" id="d_x" style="left:20px; top:405px; width:340px; border:4px solid #E8596B; color:#E8596B; font-size:34px;">karodon? nahi</div>
+          <div class="chip" id="d_g" style="left:190px; top:1000px; width:700px; background:#4CC38A; color:#0B1220; font-size:42px;">origin tak: ginti ki requests</div>
+          <div class="lbl" id="d_lk" style="left:60px; top:940px; width:290px; text-align:center; color:#4CC9F0; font-size:34px; font-weight:700;">laakhon log</div>
+        </div>
+
+        <div class="beat" id="sE">
+          <div class="x c" id="e_t" style="top:250px; font-size:80px;">2. <span class="ac">kai quality</span></div>
+          <div class="x c" id="e_t2" style="top:250px; font-size:80px;"><span class="ac">adaptive bitrate</span></div>
+          <div class="panel" id="e_scr" style="left:60px; top:400px; width:720px; height:405px; overflow:hidden;">
+            <div id="e_img" style="position:absolute; inset:0; background:radial-gradient(60% 50% at 50% 70%, #2F7D4A 0%, #1C5233 55%, #0F2A1C 100%);">
+              <div style="position:absolute; left:330px; top:150px; width:60px; height:190px; border-radius:8px; background:#C9B07A;"></div>
+              <div style="position:absolute; left:120px; top:80px; width:480px; height:40px; border-radius:20px; background:rgba(255,255,255,.14);"></div>
+            </div>
+            <div class="chip" style="left:24px; top:22px; padding:6px 18px; background:#E8596B; color:#fff; font-size:30px;">LIVE</div>
+            <div class="chip" id="e_q1" style="right:24px; top:22px; padding:6px 18px; background:#0B1220; color:#4CC38A; font-size:30px;">1080p</div>
+            <div class="chip" id="e_q2" style="right:24px; top:22px; padding:6px 18px; background:#0B1220; color:#F2B544; font-size:30px;">360p</div>
+          </div>
+          <div class="rung" id="e_r1" style="top:400px;">1080p</div>
+          <div class="rung" id="e_r2" style="top:512px;">720p</div>
+          <div class="rung" id="e_r3" style="top:624px;">480p</div>
+          <div class="rung" id="e_r4" style="top:736px;">360p</div>
+          <div class="lbl" id="e_nl" style="left:60px; top:840px; font-size:36px; color:#E8EDF6; font-weight:700;">net</div>
+          <div id="e_nb" style="position:absolute; left:170px; top:848px; width:600px; height:34px; border-radius:17px; background:#4CC38A; transform-origin:0 50%;"></div>
+          <div class="chip" id="e_ok" style="left:240px; top:1030px; width:600px; background:#4CC38A; color:#0B1220; font-size:46px;">video rukta nahi</div>
+        </div>
+
+        <div class="beat" id="sF">
+          <div class="x c" id="f_t" style="top:250px; font-size:80px;">3. servers <span class="ac">pehle se</span></div>
+          <div class="panel" id="f_g" style="left:60px; top:380px; width:960px; height:470px;">
+            <svg width="960" height="470" viewBox="0 0 960 470" style="position:absolute; left:0; top:0;">
+              <line x1="70" y1="400" x2="920" y2="400" stroke="#33415E" stroke-width="4"/>
+              <line id="f_ms" x1="420" y1="400" x2="420" y2="40" stroke="#8592AD" stroke-width="3" stroke-dasharray="12 10"/>
+              <path id="f_v" d="M80,370 L380,360 C 410,355 420,120 440,90 L910,80" fill="none" stroke="#4CC9F0" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <path id="f_late" d="M80,355 L560,350 C 600,345 610,110 640,80 L910,75" fill="none" stroke="#E8596B" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <path id="f_gap" d="M440,90 L640,80 C 610,110 600,345 560,350 L420,355 C 425,250 430,130 440,90 Z" fill="#E8596B" opacity="0.25"/>
+              <path id="f_pre" d="M80,355 L230,350 C 270,345 280,90 320,62 L910,58" fill="none" stroke="#4CC38A" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            </svg>
+            <div class="lbl" style="left:350px; top:415px; font-size:30px;">match shuru</div>
+            <div class="lbl" id="f_lv" style="left:90px; top:300px; color:#4CC9F0; font-size:32px; font-weight:700;">dekhne wale</div>
+            <div class="lbl" id="f_ll" style="left:660px; top:180px; color:#E8596B; font-size:32px; font-weight:700;">late servers</div>
+            <div class="lbl" id="f_lp" style="left:680px; top:110px; color:#4CC38A; font-size:32px; font-weight:700;">pehle se servers</div>
+          </div>
+          <div class="chip" id="f_90" style="left:60px; top:880px; width:540px; border:4px solid #E8596B; color:#E8596B; font-size:42px;">naya server: ~1.5 min</div>
+          <div class="chip" id="f_sc" style="left:60px; top:880px; width:960px; background:#1B2538; border:3px solid #33415E; color:#E8EDF6; font-size:40px;">scale = abhi kitne log dekh rahe</div>
+          <div class="tog" id="f_t1" style="left:60px; top:880px;"><div class="t">recommendations</div><div class="sw"></div><div class="kn"></div></div>
+          <div class="tog" id="f_t2" style="left:550px; top:880px;"><div class="t">personalization</div><div class="sw"></div><div class="kn"></div></div>
+          <div class="chip" id="f_ok" style="left:240px; top:1010px; width:600px; background:#4CC38A; color:#0B1220; font-size:46px;">match chalta rahe</div>
+          <div class="src" id="f_src" style="top:1100px; font-size:28px;">Source: Hotstar engineers, AWS re:Invent 2019</div>
+        </div>
+
+        <div class="beat" id="sG">
+          <div class="chip" id="g_chip" style="left:240px; top:250px; width:600px; background:#F2B544; color:#0B1220; font-size:50px;">SENIOR POINT</div>
+          <div class="colh" id="g_l" style="left:60px; border-color:#4CC38A;"><div class="h green">SABKE LIYE SAME</div></div>
+          <div class="colh" id="g_r" style="left:580px; border-color:#F2B544;"><div class="h gold">HAR USER ALAG</div></div>
+          <div class="it" id="g_l1" style="left:100px; top:500px;">video</div>
+          <div class="it" id="g_l2" style="left:100px; top:610px;">live score</div>
+          <div class="it" id="g_r1" style="left:620px; top:500px;">login</div>
+          <div class="it" id="g_r2" style="left:620px; top:610px;">tumhari list</div>
+          <div class="lbl" id="g_rf" style="left:580px; top:720px; width:440px; text-align:center; color:#F2B544; font-size:32px; font-weight:700;">har baar naya banta</div>
+          <div class="node" id="g_cdn" style="left:100px; top:790px; width:360px; height:110px; border-color:#4CC38A;">CDN<div class="s">alag raasta</div></div>
+          <div class="node" id="g_srv" style="left:620px; top:790px; width:360px; height:110px; border-color:#F2B544;">servers<div class="s">fresh</div></div>
+          <div class="src" id="g_src" style="top:960px; font-size:28px;">Source: ByteByteGo, JioHotstar engineering</div>
+        </div>
+
+        <div class="beat" id="sH">
+          <div class="chip" id="h_chip" style="left:240px; top:250px; width:600px; background:#4CC9F0; color:#0B1220; font-size:52px;">INTERVIEW ANSWER</div>
+          <div class="ans" id="h_1" style="top:370px;">video: <span class="ac">6 s ke segments</span></div>
+          <div class="ans" id="h_2" style="top:490px;"><span class="ac">CDN</span>: copy user ke paas</div>
+          <div class="ans" id="h_3" style="top:610px;">quality: <span class="gold">net ke hisab se</span></div>
+          <div class="ans" id="h_4" style="top:730px;">servers: <span class="green">bheed se pehle</span></div>
+        </div>
+
+        <div class="beat" id="sI">
+          <div class="x c" id="i_t" style="top:300px; font-size:92px;">live score:<br/><span class="ac">cache karoge?</span></div>
+          <div class="x c" id="i_q" style="top:560px; font-size:80px;">kitne <span class="gold">seconds?</span></div>
+          <div class="chip" id="i_c" style="left:290px; top:740px; width:500px; background:#F2B544; color:#0B1220; font-size:60px;">Comment karo</div>
+        </div>
+
+      </div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="tag"><div id="tagdot"></div><span id="tagtxt"></span></div><div id="handle"></div>
+      <div class="brk" id="b1"></div><div class="brk" id="b2"></div><div class="brk" id="b3"></div><div class="brk" id="b4"></div>
+      <div id="caps"></div>
+      <div id="flash"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div class="gl"></div><div id="wipe"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="123.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="123.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="123.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const M = Mo.init({ order: ["A", "B", "C", "D", "E", "F", "G", "H", "I"], tag: "SYSTEM DESIGN" });
+      const { tl, S } = M;
+      const { at, q, qa, show, hide, wipe, count } = FX(M);
+      // diagrams built once (seek-safe) and animated on the spoken words. video/CDN = accent cyan, origin = gold, good = green, bad = red
+      const AC = "#4CC9F0", GOLD = "#F2B544", RED = "#E8596B", GRN = "#4CC38A", MUT = "#8592AD", LINE = "#33415E";
+      const el = (cls, host, css, txt) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); if (txt !== undefined) d.textContent = txt; host.appendChild(d); return d; };
+      const hid = (e) => { tl.set(e, { opacity: 0 }, 0); return e; };
+      const pop = (sel, t) => { const e = typeof sel === "string" ? q(sel) : sel; e.style.display = "inline-block"; tl.set(e, { opacity: 0 }, 0); tl.fromTo(e, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.7)" }, t); };
+      const link = (host, x1, y1, x2, y2, col) => { const L = Math.hypot(x2 - x1, y2 - y1), r = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; const d = hid(el("ln", host, { left: x1 + "px", top: (y1 - 3) + "px", width: L + "px", background: col || LINE })); tl.set(d, { rotation: r }, 0); return d; };
+      const draw = (d, t, dur) => { tl.to(d, { opacity: 1, duration: 0.05 }, t); wipe(d, t, dur || 0.35); };
+      const rack = (host, x, y, col) => { const r = hid(el("rack", host, { left: x + "px", top: y + "px", borderColor: col || LINE })); [20, 52, 84, 116].forEach((t) => el("", r, { position: "absolute", left: "14px", right: "14px", top: t + "px", height: "12px", borderRadius: "6px", background: col || LINE })); return r; };
+
+      // A: frame 0 = the number; the ICC line, then the question
+      tl.fromTo("#a_h", { scale: 1.06 }, { scale: 1, duration: 0.5, ease: "power2.out" }, 0);
+      show("#a_p", at("A", "saadhe") + 0.05, { s: 0.94 });
+      tl.fromTo("#a_p", { scale: 1 }, { scale: 1.05, duration: 5, ease: "none" }, at("A", "saadhe") + 0.4);
+      show("#a_src", at("A", "log"), { s: 1, y: 0 });
+      show("#a_k", at("A", "jiohotstar") - 0.1, { s: 1.08 });
+
+      // diagram: B
+      // B: one video -> copies near every city; extra servers before the crowd
+      show("#b_t", at("B", "jawab") - 0.1, { s: 1.04 });
+      show("#b_o", at("B", "video") - 0.1, { s: 1.06 });
+      const sB = q("#sB"), CITIES = ["Mumbai", "Delhi", "Kolkata", "Chennai"];
+      CITIES.forEach((c, i) => {
+        const x = 60 + i * 250, n = hid(el("node", sB, { left: x + "px", top: "640px", width: "220px", height: "110px", fontSize: "36px" }, c));
+        const ln = link(sB, 540, 492, x + 110, 638);
+        draw(ln, at("B", "har") - 0.1 + i * 0.1, 0.3);
+        show(n, at("B", "shahar") - 0.15 + i * 0.12, { s: 1.06 });
+        const tile = hid(el("tile", sB, { left: (x + 90) + "px", top: "770px" }));
+        tl.fromTo(tile, { opacity: 1, x: 540 - 20 - (x + 90), y: 430 - 770 }, { x: 0, y: 0, immediateRender: false, duration: 0.5, ease: "power2.inOut" }, at("B", "copies") - 0.2 + i * 0.1);
+        tl.to(n, { borderColor: AC, duration: 0.2 }, at("B", "copies") + 0.3 + i * 0.1);
+      });
+      show("#b_cl", at("B", "copies"), { s: 1, y: 10 });
+      const RK = [0, 1, 2, 3, 4, 5].map((i) => rack(sB, 135 + i * 140, 930, i < 3 ? LINE : GRN));
+      RK.slice(0, 3).forEach((r, i) => show(r, at("B", "servers") - 0.1 + i * 0.08, { s: 1.1 }));
+      RK.slice(3).forEach((r, i) => show(r, at("B", "badha") - 0.15 + i * 0.1, { s: 1.3 }));
+      show("#b_sl", at("B", "pehle") - 0.1, { s: 1, y: 10 });
+
+      // diagram: C
+      // C: live video cut into 6 s segments; every app asks for every segment -> 6.5 crore / 6 s = 1 crore+ requests a second
+      show("#c_t", at("C", "size") - 0.1, { s: 1.04 });
+      const sC = q("#sC");
+      const strip = hid(el("seg", sC, { left: "60px", top: "410px", width: "960px" }, "live video"));
+      show(strip, at("C", "live") - 0.1, { s: 1.03 });
+      hide(strip, at("C", "tukdon") - 0.05, 0.1);
+      const SG = [0, 1, 2, 3, 4, 5].map((i) => hid(el("seg", sC, { left: (60 + i * 163) + "px", top: "410px", width: "150px" }, "6 s")));
+      SG.forEach((s, i) => show(s, at("C", "tukdon") - 0.05 + i * 0.07, { s: 1.15, y: 0 }));
+      SG.forEach((s, i) => tl.to(s, { backgroundColor: "#1F4E73", duration: 0.12, yoyo: true, repeat: 1 }, at("C", "six") - 0.1 + i * 0.05));
+      show("#c_sl", at("C", "segments") - 0.1, { s: 1, y: 10 });
+      const PH = [200, 485, 770].map((x, i) => { const p = hid(el("phone", sC, { left: x + "px", top: "640px" })); show(p, at("C", "viewer") - 0.1 + i * 0.12, { s: 1.1 }); return p; });
+      PH.forEach((p, i) => [0, 1].forEach((k) => {
+        const s = SG[i * 2 + k], sx = 60 + (i * 2 + k) * 163 + 55, px = [200, 485, 770][i] + 35;
+        const t = hid(el("tile", sC, { left: px + "px", top: (700 + k * 40) + "px" }));
+        tl.fromTo(t, { opacity: 1, x: sx - px, y: 470 - (700 + k * 40) }, { x: 0, y: 0, immediateRender: false, duration: 0.45, ease: "power2.inOut" }, at("C", "maangta") - 0.3 + i * 0.12 + k * 0.25);
+      }));
+      show("#c_al", at("C", "alag") - 0.1, { s: 1, y: 10 });
+      hide(["#c_t", "#c_sl", "#c_al", ...SG, ...PH, ...qa("#sC .tile")], at("C", "saadhe") - 0.25);
+      show("#c_m1", at("C", "saadhe") - 0.1, { s: 1.04 });
+      show("#c_m2", at("C", "yaani") - 0.1, { s: 1.2, y: 0 });
+      show("#c_m3", at("C", "second") - 0.1, { s: 1, y: 10 });
+      show("#c_srv", at("C", "koi") - 0.1, { s: 1.06 });
+      tl.to("#c_srv", { x: 14, duration: 0.06, yoyo: true, repeat: 7, ease: "none" }, at("C", "jhel") - 0.1);
+      show("#c_no", at("C", "jhel") - 0.05, { s: 1.08 });
+
+      // diagram: D
+      // D: CDN: edge servers near every city; Mumbai edge fetches a segment from the origin once, serves lakhs; origin sees only a few requests
+      show("#d_t", at("D", "pahla") - 0.1, { s: 1.04 });
+      const sD = q("#sD"), EX = [205, 540, 875];
+      ["#d_e1", "#d_e2", "#d_e3"].forEach((e, i) => show(e, at("D", "desh") - 0.1 + i * 0.15, { s: 1.06 }));
+      show("#d_o", at("D", "content") - 0.15, { s: 1.06 });
+      EX.forEach((x, i) => draw(link(sD, 540, 502, x, 638), at("D", "content") + i * 0.08, 0.3));
+      const ot = hid(el("tile", sD, { left: "520px", top: "520px", background: GOLD }));
+      show(ot, at("D", "copy") - 0.1, { s: 1.5, y: 0 });
+      show("#d_c", at("D", "cache") - 0.1, { s: 1.04 });
+      const DOTS = [];
+      EX.forEach((x, i) => { for (let k = 0; k < 18; k++) { const d = hid(el("ud", sD, { left: (x - 105 + (k % 6) * 38) + "px", top: (800 + Math.floor(k / 6) * 38) + "px" })); show(d, at("D", "paas") - 0.2 + k * 0.01 + i * 0.05, { s: 1.5, y: 0 }); if (i === 0) DOTS.push(d); } });
+      tl.to("#d_e1", { borderColor: AC, duration: 0.2 }, at("D", "mumbai") - 0.1);
+      tl.to(["#d_e2", "#d_e3"], { opacity: 0.4, duration: 0.3 }, at("D", "mumbai") - 0.1);
+      hide("#d_c", at("D", "mumbai") - 0.1);
+      const mt = hid(el("tile", sD, { left: "185px", top: "770px" }));
+      tl.fromTo(mt, { opacity: 1, x: 520 - 185, y: 520 - 770 }, { x: 0, y: 0, immediateRender: false, duration: 0.6, ease: "power2.inOut" }, at("D", "laata") - 0.4);
+      show("#d_1", at("D", "baar") - 0.15, { s: 1.06 });
+      DOTS.forEach((d, k) => tl.to(d, { backgroundColor: AC, scale: 1.2, duration: 0.15 }, at("D", "laakhon") - 0.1 + k * 0.05));
+      show("#d_lk", at("D", "laakhon"), { s: 1, y: 10 });
+      show("#d_x", at("D", "karodon") - 0.1, { s: 1.06 });
+      show("#d_g", at("D", "ginti") - 0.1, { s: 1.06 });
+
+      // diagram: E
+      // E: each segment in many qualities (360p..1080p); net slows -> the app asks the next segment at 360p; video keeps playing, a bit blurry
+      show("#e_t", at("E", "doosra") - 0.1, { s: 1.04 });
+      show("#e_scr", at("E", "segment") - 0.15, { s: 1.03 });
+      ["#e_r4", "#e_r3", "#e_r2", "#e_r1"].forEach((r, i) => show(r, at("E", "three") - 0.2 + i * 0.3, { s: 1.1 }));
+      tl.set("#e_q2", { opacity: 0 }, 0); tl.set("#e_img", { filter: "blur(0px)" }, 0);
+      tl.to("#e_r1", { borderColor: GRN, duration: 0.2 }, at("E", "net") - 0.2);
+      show("#e_nl", at("E", "net") - 0.15, { s: 1, y: 0 }); show("#e_nb", at("E", "net") - 0.15, { s: 1, y: 0 });
+      tl.to("#e_nb", { scaleX: 0.25, backgroundColor: RED, duration: 0.5, ease: "power2.inOut" }, at("E", "dheema") - 0.05);
+      tl.to("#e_r1", { borderColor: LINE, opacity: 0.45, duration: 0.2 }, at("E", "chhoti") - 0.1);
+      tl.to("#e_r4", { borderColor: GOLD, duration: 0.2 }, at("E", "chhoti") - 0.1);
+      tl.to("#e_q1", { opacity: 0, duration: 0.1 }, at("E", "chhoti") - 0.1); show("#e_q2", at("E", "chhoti") - 0.05, { s: 1.3, y: 0 });
+      show("#e_ok", at("E", "rukta") - 0.1, { s: 1.06 });
+      tl.to("#e_img", { filter: "blur(7px)", duration: 0.5 }, at("E", "dhundhla") - 0.1);
+      hide("#e_t", at("E", "adaptive") - 0.2); show("#e_t2", at("E", "adaptive") - 0.1, { s: 1.06 });
+
+      // diagram: F
+      // F: viewers jump at match start; servers that start after the jump arrive ~90 s late (red gap); pre-scaled servers rise before; scale on viewers; switch off extras
+      show("#f_t", at("F", "teesra") - 0.1, { s: 1.04 });
+      show("#f_g", at("F", "servers") - 0.1, { s: 1.03 });
+      tl.set(["#f_gap", "#f_lv", "#f_ll", "#f_lp"], { opacity: 0 }, 0);
+      tl.to("#f_v", { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" }, at("F", "taiyar") - 0.1);
+      show("#f_lv", at("F", "taiyar") + 0.2, { s: 1, y: 6 });
+      show("#f_src", at("F", "hotstar") - 0.1, { s: 1, y: 0 });
+      tl.to("#f_late", { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut" }, at("F", "naya") - 0.1);
+      show("#f_ll", at("F", "traffic") - 0.1, { s: 1, y: 6 });
+      show("#f_90", at("F", "dedh") - 0.15, { s: 1.06 });
+      tl.to("#f_gap", { opacity: 0.25, duration: 0.3 }, at("F", "bheed") - 0.1);
+      tl.to(["#f_late", "#f_gap", "#f_ll"], { opacity: 0.12, duration: 0.3 }, at("F", "isliye") - 0.1);
+      hide("#f_90", at("F", "isliye") - 0.1);
+      tl.to("#f_pre", { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut" }, at("F", "match") - 0.1);
+      show("#f_lp", at("F", "servers", 1) - 0.1, { s: 1, y: 6 });
+      show("#f_sc", at("F", "scaling") - 0.1, { s: 1.04 });
+      hide("#f_sc", at("F", "load") - 0.2);
+      show("#f_t1", at("F", "load") - 0.1, { s: 1.04 }); show("#f_t2", at("F", "load") + 0.05, { s: 1.04 });
+      [["#f_t1", "recommendations"], ["#f_t2", "personalization"]].forEach(([t, w]) => {
+        tl.to(t + " .sw", { backgroundColor: RED, duration: 0.2 }, at("F", w) - 0.05);
+        tl.to(t + " .kn", { x: -38, duration: 0.2 }, at("F", w) - 0.05);
+        tl.to(t, { borderColor: RED, duration: 0.2 }, at("F", w) - 0.05);
+      });
+      show("#f_ok", at("F", "match", 1) - 0.3, { s: 1.06 });
+
+      // diagram: G
+      // G: CDN works only for what is the same for everyone (video, score); per-user things (login, list) are made fresh; same APIs on their own CDN route
+      show("#g_chip", at("G", "senior") - 0.1, { s: 0.85 });
+      show("#g_l", at("G", "cdn") - 0.1, { s: 1.03 });
+      show("#g_l1", at("G", "video") - 0.1, { s: 1.06 }); show("#g_l2", at("G", "score") - 0.1, { s: 1.06 });
+      show("#g_r", at("G", "tumhara") - 0.15, { s: 1.03 });
+      show("#g_r1", at("G", "login") - 0.1, { s: 1.06 }); show("#g_r2", at("G", "list") - 0.1, { s: 1.06 });
+      show("#g_rf", at("G", "naye") - 0.1, { s: 1, y: 8 });
+      show("#g_src", at("G", "jiohotstar") - 0.1, { s: 1, y: 0 });
+      tl.to("#g_l2", { borderColor: AC, duration: 0.2 }, at("G", "score", 1) - 0.1);
+      show("#g_cdn", at("G", "cdn", 1) - 0.15, { s: 1.06 });
+      show("#g_srv", at("G", "personal") - 0.1, { s: 1.06 });
+
+      // diagram: H
+      // H: interview answer
+      show("#h_chip", at("H", "interview") - 0.05, { s: 0.85 });
+      show("#h_1", at("H", "video") - 0.1, { s: 0.94 });
+      show("#h_2", at("H", "cdn") - 0.1, { s: 0.94 });
+      show("#h_3", at("H", "quality") - 0.1, { s: 0.94 });
+      show("#h_4", at("H", "servers") - 0.1, { s: 0.94 });
+
+      // diagram: I
+      // I: the question
+      show("#i_t", at("I", "live") - 0.1, { s: 1.04 });
+      show("#i_q", at("I", "kitne") - 0.1, { s: 1.04 });
+      show("#i_c", at("I", "comment") - 0.1, { s: 0.85 });
+      M.finish({ kw: { jiohotstar: "gold", segments: "cyan", cdn: "cyan", origin: "gold", edge: "cyan", adaptive: "gold", bitrate: "gold",
+                       recommendations: "hot", personalization: "hot", senior: "gold", cache: "cyan", comment: "gold" } });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

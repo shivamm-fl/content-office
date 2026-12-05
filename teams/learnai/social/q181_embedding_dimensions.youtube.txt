@@ -1,0 +1,11 @@
+Does a bigger embedding dimension give better search? (Amazon AI interview)
+
+Up to a point. After that, quality grows a little while storage and search cost grow in full. OpenAI's text-embedding-3-large returns 3072 numbers; OpenAI reports that, shortened to 256, it still beats the older text-embedding-ada-002 at 1536 on the MTEB benchmark, because it was trained with Matryoshka Representation Learning (coarse meaning in the first numbers, fine detail later). For 10 million chunks at 4 bytes per number, 3072 dimensions take about 123 GB and 256 take about 10 GB: 12x less memory and 12x less work per comparison. In our own run, Qwen3-Embedding-0.6B (also a Matryoshka model) on 30 support questions put the right document first for 27 of 30 at 1024 dimensions and 23 of 30 at 256. Measure on your own questions, then pick the smallest size that works.
+
+Sources:
+https://aiengineeringinsider.substack.com/p/50-rag-interview-questions-reported
+https://openai.com/index/new-embedding-models-and-api-updates/
+https://arxiv.org/abs/2205.13147
+https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+
+AI-assisted visuals and narration.
