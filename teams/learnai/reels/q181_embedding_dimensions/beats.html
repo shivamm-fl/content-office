@@ -1,0 +1,139 @@
+        <style>
+          #cam .chip { box-sizing:border-box; }
+          .shot { position:absolute; left:40px; width:1000px; border-radius:22px; overflow:hidden; border:4px solid #26324B; background:#fff; }
+          .shot img { display:block; width:100%; }
+          .panel { position:absolute; border-radius:26px; background:#0D1526; border:3px solid #26324B; box-sizing:border-box; }
+          .lbl { position:absolute; font:600 34px "JetBrains Mono",monospace; color:#8592AD; white-space:nowrap; }
+          .tile { position:absolute; width:64px; height:64px; border-radius:12px; background:#1B2538; border:4px solid #3A4560; box-sizing:border-box; }
+          .sq { position:absolute; width:50px; height:50px; border-radius:10px; background:#1B2538; border:3px solid #3A4560; box-sizing:border-box; }
+          .vec { position:absolute; left:80px; width:920px; text-align:center; font:700 54px "JetBrains Mono",monospace; color:#E8EDF6; white-space:nowrap; }
+          .dot { position:absolute; width:34px; height:34px; border-radius:50%; box-sizing:border-box; }
+          .hb { position:absolute; left:80px; height:70px; border-radius:14px; transform-origin:0 50%; }
+          .ml { position:absolute; left:80px; font:700 44px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .mn { position:absolute; font:700 54px "JetBrains Mono",monospace; white-space:nowrap; }
+          .ad { position:absolute; top:430px; width:300px; height:230px; border-radius:24px; background:#111A2C; border:4px solid #26324B; box-sizing:border-box; text-align:center; }
+          .ad .h { margin-top:30px; font:600 34px "JetBrains Mono",monospace; color:#8592AD; }
+          .ad .v { margin-top:22px; font:700 50px "Space Grotesk",sans-serif; color:#E8EDF6; white-space:nowrap; }
+          .doll { position:absolute; box-sizing:border-box; border-radius:50% 50% 46% 46% / 58% 58% 42% 42%; }
+          .doll .n { position:absolute; left:0; right:0; text-align:center; font:700 46px "JetBrains Mono",monospace; }
+          .vb { position:absolute; width:300px; border-radius:18px 18px 6px 6px; transform-origin:50% 100%; }
+          .cl { position:absolute; width:300px; text-align:center; font:700 44px "JetBrains Mono",monospace; color:#E8EDF6; white-space:nowrap; }
+          .gp { position:absolute; top:560px; width:440px; height:500px; border-radius:26px; background:#0D1526; border:3px solid #26324B; box-sizing:border-box; }
+          .gp .h { position:absolute; left:0; right:0; top:22px; text-align:center; font:700 44px "JetBrains Mono",monospace; color:#E8EDF6; }
+          .gp .r { position:absolute; left:0; right:0; top:410px; text-align:center; font:700 64px "Space Grotesk",sans-serif; }
+          .ans { position:absolute; left:80px; width:920px; border-radius:24px; background:#111A2C; border:3px solid #26324B; padding:20px 34px; box-sizing:border-box; font:700 46px "Space Grotesk",sans-serif; color:#E8EDF6; }
+        </style>
+
+        <div class="beat" id="sA">
+          <div class="x c" id="a_h" style="top:250px; font-size:92px;">dimension badhao,<br/><span class="gold">search behtar?</span></div>
+          <div class="shot" id="a_p" style="top:520px; left:90px; width:900px;"><img src="assets/sub_header.png"/></div>
+          <div class="shot" id="a_qs" style="top:560px;"><img src="assets/sub_q.png"/></div>
+          <div class="chip" id="a_n" style="left:215px; top:960px; width:650px; background:#F2B544; color:#0B1220; font-size:52px;">1024 → 3072 = behtar?</div>
+          <div class="src" id="a_src" style="top:1100px;">Source: AI Engineering Insider</div>
+        </div>
+
+        <div class="beat" id="sB">
+          <div class="x c" id="b_t" style="top:250px; font-size:96px;">jawab: <span class="gold">ek had tak</span></div>
+          <div class="panel" id="b_ch" style="left:80px; top:400px; width:920px; height:600px;">
+            <svg width="920" height="600" viewBox="0 0 920 600" style="position:absolute; left:0; top:0;">
+              <line x1="90" y1="500" x2="880" y2="500" stroke="#3A4560" stroke-width="4"/>
+              <line x1="90" y1="500" x2="90" y2="50" stroke="#3A4560" stroke-width="4"/>
+              <line id="b_mk" x1="420" y1="500" x2="420" y2="70" stroke="#F2B544" stroke-width="4" stroke-dasharray="14 12"/>
+              <path id="b_qp" d="M100,470 C 200,250 300,165 420,140 S 700,118 870,112" fill="none" stroke="#4CC38A" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <path id="b_cp" d="M100,485 L870,70" fill="none" stroke="#E8596B" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            </svg>
+            <div class="lbl" style="left:120px; top:515px;">256</div>
+            <div class="lbl" style="left:345px; top:515px;">1024</div>
+            <div class="lbl" style="left:770px; top:515px;">3072</div>
+            <div class="lbl" style="left:500px; top:555px; font-size:28px;">dimension</div>
+            <div class="lbl" id="b_hl" style="left:440px; top:330px; color:#F2B544; font-size:36px; font-weight:700;">ek had</div>
+            <div class="lbl" id="b_ql" style="left:450px; top:60px; color:#4CC38A; font-size:40px; font-weight:700;">quality</div>
+            <div class="lbl" id="b_cl" style="left:640px; top:250px; color:#E8596B; font-size:40px; font-weight:700;">kharch</div>
+          </div>
+          <div class="chip" id="b_k1" style="left:80px; top:1035px; width:440px; border:4px solid #4CC38A; color:#4CC38A; font-size:44px;">quality: thodi</div>
+          <div class="chip" id="b_k2" style="left:560px; top:1035px; width:440px; background:#E8596B; color:#0B1220; font-size:44px;">kharch: poora</div>
+        </div>
+
+        <div class="beat" id="sC">
+          <div class="chip" id="c_txt" style="left:140px; top:270px; width:800px; background:#E8EDF6; color:#0B1220; font-size:46px; font-family:'JetBrains Mono',monospace;">"refund kaise milega?"</div>
+          <div class="x c mut" id="c_ar" style="top:362px; font-size:60px;">↓</div>
+          <div class="vec" id="c_vec" style="top:440px;">[0.12, -0.40, 0.88, …]</div>
+          <div class="panel" id="c_sc" style="left:80px; top:560px; width:920px; height:470px;"></div>
+          <div class="x c" id="c_dim" style="top:640px; font-size:76px;">dimension =<br/><span class="gold">kitne numbers</span></div>
+          <div class="chip" id="c_fact" style="left:290px; top:260px; width:500px; background:#F2B544; color:#0B1220; font-size:52px;">MAZEDAR FACT</div>
+          <div class="ml" id="c_m1" style="top:390px;">OpenAI <span class="gold">3-large</span></div>
+          <div class="mn gold" id="c_n1" style="left:760px; top:385px; width:240px; text-align:right;">0</div>
+          <div class="hb" id="c_b1" style="top:470px; width:920px; background:#F2B544;"></div>
+          <div class="hb" id="c_b1k" style="top:470px; width:77px; background:#F2B544;"></div>
+          <div id="c_cut" style="position:absolute; left:157px; top:450px; width:8px; height:110px; border-radius:4px; background:#E8596B;"></div>
+          <div class="chip" id="c_keep" style="left:80px; top:565px; width:300px; background:#F2B544; color:#0B1220; font-size:46px;">sirf 256</div>
+          <div class="ml" id="c_m2" style="top:680px;">purana <span class="cyan">ada-002</span></div>
+          <div class="mn cyan" id="c_n2" style="left:760px; top:675px; width:240px; text-align:right;">0</div>
+          <div class="hb" id="c_b2" style="top:760px; width:460px; background:#5BC0EB;"></div>
+          <div class="chip" id="c_win" style="left:190px; top:880px; width:700px; background:#4CC38A; color:#0B1220; font-size:50px;">256 wala aage nikla</div>
+          <div class="shot" id="c_shot" style="top:330px;"><img src="assets/oai_256.png"/></div>
+          <div class="src" id="c_src" style="top:650px;">Source: openai.com, Jan 2024</div>
+          <div class="x c" id="c_six" style="top:780px; font-size:96px;"><span class="gold">6x</span> chhota,<br/>phir bhi <span class="green">behtar</span></div>
+        </div>
+
+        <div class="beat" id="sD">
+          <div class="x c" id="d_t" style="top:250px; font-size:88px;">kaatna <span class="gold">kaise</span> chalta?</div>
+          <div class="lbl" id="d_l1" style="left:72px; top:560px; color:#F2B544; font-size:44px; font-weight:700;">mota matlab</div>
+          <div class="lbl" id="d_l2" style="left:700px; top:560px; color:#5BC0EB; font-size:44px; font-weight:700;">baarikiyan</div>
+          <div class="lbl" id="d_s1" style="left:72px; top:640px; font-size:36px;">shuru →</div>
+          <div class="lbl" id="d_s2" style="left:820px; top:640px; font-size:36px;">aakhir</div>
+          <div class="x c" id="d_t2" style="top:250px; font-size:88px;">jaise <span class="gold">address</span></div>
+          <div class="ad" id="d_a1" style="left:60px;"><div class="h">SHAHAR</div><div class="v">Lucknow</div></div>
+          <div class="ad" id="d_a2" style="left:390px;"><div class="h">MOHALLA</div><div class="v">Gomti Nagar</div></div>
+          <div class="ad" id="d_a3" style="left:720px;"><div class="h">GALI</div><div class="v">Gali no. 4</div></div>
+          <div class="chip" id="d_cr" style="left:190px; top:720px; width:700px; background:#1B2538; border:3px solid #26324B; color:#E8EDF6; font-size:46px;">courier: kaunsa shahar?</div>
+          <div class="chip" id="d_ok" style="left:240px; top:850px; width:600px; background:#4CC38A; color:#0B1220; font-size:48px;">pahla hissa kaafi</div>
+          <div class="x c gold" id="d_t3" style="top:250px; font-size:110px;">Matryoshka</div>
+          <div class="doll" id="d_o1" style="left:170px; top:420px; width:740px; height:700px; border:6px solid #F2B544; background:#1A1709;"><div class="n gold" style="top:40px;">3072</div></div>
+          <div class="doll" id="d_o2" style="left:290px; top:540px; width:500px; height:520px; border:6px solid #5BC0EB; background:#0E1A26;"><div class="n cyan" style="top:36px;">1024</div></div>
+          <div class="doll" id="d_o3" style="left:400px; top:680px; width:280px; height:320px; border:6px solid #4CC38A; background:#0D1F18;"><div class="n green" style="top:110px;">256</div></div>
+        </div>
+
+        <div class="beat" id="sE">
+          <div class="x c" id="e_t" style="top:250px; font-size:96px;">ab <span class="red">kharch</span></div>
+          <div class="chip" id="e_f1" style="left:60px; top:390px; width:460px; background:#1B2538; border:3px solid #26324B; color:#E8EDF6; font-size:44px;">1 crore chunks</div>
+          <div class="chip" id="e_f2" style="left:560px; top:390px; width:460px; background:#1B2538; border:3px solid #26324B; color:#E8EDF6; font-size:44px;">1 number = 4 bytes</div>
+          <div class="vb" id="e_b1" style="left:160px; top:600px; height:440px; background:#E8596B;"></div>
+          <div class="vb" id="e_b2" style="left:620px; top:1004px; height:36px; background:#4CC38A;"></div>
+          <div class="cl" id="e_v1" style="left:160px; top:530px; color:#E8596B;">0 GB</div>
+          <div class="cl" id="e_v2" style="left:620px; top:935px; color:#4CC38A;">0 GB</div>
+          <div class="cl" id="e_c1" style="left:160px; top:1055px; font-size:38px; color:#8592AD;">3072 dims</div>
+          <div class="cl" id="e_c2" style="left:620px; top:1055px; font-size:38px; color:#8592AD;">256 dims</div>
+          <div class="chip" id="e_x1" style="left:540px; top:600px; width:480px; background:#4CC38A; color:#0B1220; font-size:46px;">12x kam memory</div>
+          <div class="chip" id="e_x2" style="left:540px; top:720px; width:480px; background:#4CC38A; color:#0B1220; font-size:46px;">12x kam hisab</div>
+        </div>
+
+        <div class="beat" id="sF">
+          <div class="x c" id="f_t" style="top:250px; font-size:84px;">benchmark <span class="red">≠</span><br/><span class="gold">tumhara data</span></div>
+          <div class="x c gold" id="f_run" style="top:250px; font-size:88px;">humara run</div>
+          <div class="chip" id="f_m" style="left:190px; top:370px; width:700px; background:#E8EDF6; color:#0B1220; font-size:44px; font-family:'JetBrains Mono',monospace;">Qwen3-Embedding-0.6B</div>
+          <div class="chip" id="f_mr" style="left:290px; top:470px; width:500px; border:4px solid #F2B544; color:#F2B544; font-size:40px;">Matryoshka model</div>
+          <div class="chip" id="f_nap" style="left:240px; top:470px; width:600px; background:#F2B544; color:#0B1220; font-size:44px;">kaatne se pehle naapo</div>
+          <div class="gp" id="f_g1" style="left:80px;"><div class="h">1024 dims</div><div class="r green" id="f_r1">27 / 30</div></div>
+          <div class="gp" id="f_g2" style="left:560px;"><div class="h">256 dims</div><div class="r red" id="f_r2">23 / 30</div></div>
+          <div class="src" id="f_src" style="top:1090px; font-size:28px;">humara run: 30 support sawal · sahi doc pehle number par</div>
+        </div>
+
+        <div class="beat" id="sG">
+          <div class="chip" id="g_chip" style="left:240px; top:250px; width:600px; background:#F2B544; color:#0B1220; font-size:52px;">INTERVIEW ANSWER</div>
+          <div class="ans" id="g_1" style="top:370px;">dims badhao: quality <span class="green">ek had tak</span></div>
+          <div class="ans" id="g_2" style="top:490px;">memory, latency: <span class="red">poore badhte</span></div>
+          <div class="ans" id="g_3" style="top:610px;"><span class="gold">Matryoshka</span>: vector chhota karo</div>
+          <div class="ans" id="g_4" style="top:730px;">apne sawalon par <span class="gold">naapo</span></div>
+          <div class="ans" id="g_5" style="top:850px;">sabse chhota size jo <span class="green">kaam kare</span></div>
+        </div>
+
+        <div class="beat" id="sH">
+          <div class="x c" id="h_t" style="top:290px; font-size:80px;">1 crore chunks,<br/><span class="red" id="h_ram">RAM sirf 32 GB</span></div>
+          <div class="x c" id="h_q" style="top:520px; font-size:72px;">kitne <span class="gold">numbers</span> ka vector?</div>
+          <div class="chip" id="h_o1" style="left:60px; top:680px; width:210px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:50px;">256</div>
+          <div class="chip" id="h_o2" style="left:305px; top:680px; width:210px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:50px;">512</div>
+          <div class="chip" id="h_o3" style="left:550px; top:680px; width:210px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:50px;">768</div>
+          <div class="chip" id="h_o4" style="left:795px; top:680px; width:225px; border:4px solid #5BC0EB; color:#5BC0EB; font-size:50px;">1024</div>
+          <div class="chip" id="h_c" style="left:290px; top:840px; width:500px; background:#F2B544; color:#0B1220; font-size:60px;">Comment karo</div>
+        </div>
