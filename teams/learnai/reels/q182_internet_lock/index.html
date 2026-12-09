@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Eight companies: change the internet's lock</title>
+    <!-- Look: paper and ink, one vermilion accent. Built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="assets/semiprime.js"></script>
+    <style>
+      @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Regular.ttf"); font-weight: 400; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.ttf"); font-weight: 400; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Medium.ttf"); font-weight: 500; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans.ttf"); font-weight: 100 700; }
+      :root { --paper: #f4efe6; --card: #fbf8f2; --raised: #ebe4d7; --ink: #1d1a16; --ink2: #5b5247; --muted: #8a8073; --hair: rgba(29, 26, 22, 0.12); --verm: #c23b22; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1080px; height: 1920px; background: var(--paper); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-weight: 400;
+              background: var(--paper) url("assets/paper.jpg") 0 0 / 1080px 1920px no-repeat; }
+      .stop { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .a { position: absolute; }
+      .serif { font-family: "Instrument Serif", serif; font-weight: 400; line-height: 1.02; color: var(--ink); }
+      .mono { font-family: "IBM Plex Mono", monospace; font-weight: 400; font-variant-numeric: tabular-nums; }
+      .lab { position: absolute; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink2); white-space: nowrap; }
+      .verm { color: var(--verm); }
+      .rule { position: absolute; height: 2px; background: var(--hair); transform-origin: 0 50%; }
+      .card { position: absolute; background: var(--card); border: 2px solid var(--hair); border-radius: 8px;
+              box-shadow: 0 1px 0 rgba(29, 26, 22, 0.05), 0 22px 34px -26px rgba(29, 26, 22, 0.45); }
+      .stamp { position: absolute; color: var(--verm); border: 6px solid var(--verm); border-radius: 12px; padding: 12px 28px 14px; font: 500 54px/1 "IBM Plex Mono", monospace; white-space: nowrap;
+               -webkit-mask-image: url("assets/stamp_mask.png"); -webkit-mask-size: 100% 100%; mask-image: url("assets/stamp_mask.png"); mask-size: 100% 100%; mix-blend-mode: multiply; }
+      svg { position: absolute; overflow: visible; }
+      .dg { position: absolute; left: 0; top: 0; font: 400 28px/1 "IBM Plex Mono", monospace; color: var(--ink); }
+      .dot { position: absolute; height: 0; border-top: 5px dotted var(--ink); transform-origin: 0 50%; }
+      #handle { position: absolute; left: 72px; top: 150px; font: 400 26px/1 "IBM Plex Mono", monospace; color: var(--muted); }
+      #prog { position: absolute; left: 72px; top: 196px; width: 936px; height: 2px; background: var(--hair); }
+      #progfill { width: 100%; height: 2px; background: var(--ink2); transform-origin: 0 50%; }
+      #caps { position: absolute; left: 60px; top: 1238px; width: 960px; height: 200px; }
+      .capline { position: absolute; left: 0; top: 0; width: 960px; text-align: center; font: 500 62px/1.16 "IBM Plex Sans", sans-serif; color: var(--ink); }
+      .capline span { display: inline-block; margin: 0 0.12em; }
+      .lat { position: absolute; left: 72px; top: 300px; width: 936px; height: 800px; perspective: 1700px; }
+      .stage { position: absolute; left: 0; top: 0; width: 936px; height: 800px; transform-style: preserve-3d; }
+      .layer { position: absolute; left: 0; top: 0; width: 936px; height: 800px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="104.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div>
+      <div class="stop" id="p1"></div>
+      <div class="stop" id="p2"></div>
+      <div class="stop" id="p3"></div>
+      <div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div>
+      <div class="stop" id="p6"></div>
+      <div class="stop" id="p7"></div>
+      <div class="stop" id="p8"></div>
+      <div class="stop" id="p9"></div>
+      <div id="handle">@ai.learnvora</div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="104.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="104.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="104.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      // One paused GSAP timeline, seek-safe: no tl.call, no Math.random, no real time. Every beat is placed on a spoken word.
+      const R = window.REEL.hi, CAPS = R.caps, ST = R.starts, TOT = R.total, ORDER = Object.keys(ST).filter((k) => k !== "end");
+      const tl = gsap.timeline({ paused: true });
+      const E = "power4.out", NS = "http://www.w3.org/2000/svg";
+      const INK = "#1d1a16", INK2 = "#5b5247", VERM = "#c23b22", CARD = "#fbf8f2", HAIR = "rgba(29,26,22,0.12)";
+      const clean = (s) => s.replace(/^[“"'(]+/, "").replace(/[,।?:!"“”.;)]+$/g, "").toLowerCase();
+      const W = (sc, w, n) => { const m = CAPS.filter((c) => c.scene === sc && (clean(c.t) === w || (c.sp && clean(c.sp) === w)));
+        if (!m.length) throw new Error(`word "${w}" not in scene ${sc}`); return (m[n || 0] || m[m.length - 1]).s; };
+      const $ = (s) => document.querySelector(s);
+      const mk = (cls, host, css, html) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css || {}); if (html !== undefined) d.innerHTML = html; host.appendChild(d); return d; };
+      const px = (o) => { const r = {}; for (const k in o) r[k] = typeof o[k] === "number" ? o[k] + "px" : o[k]; return r; };
+      const svg = (host, x, y, w, h, inner) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("width", w); s.setAttribute("height", h); s.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        s.style.left = x + "px"; s.style.top = y + "px"; s.innerHTML = inner; host.appendChild(s); return s; };
+      const hidden = (els) => { tl.set(els, { opacity: 0 }, 0); return els; };
+      const show = (els, t, o = {}) => { hidden(els); tl.fromTo(els, { opacity: 0, y: o.y ?? 14 }, { opacity: 1, y: 0, duration: o.d ?? 0.6, ease: E, stagger: o.st ?? 0, immediateRender: false }, t); return els; };
+      const hide = (els, t, d) => tl.to(els, { opacity: 0, duration: d ?? 0.35, ease: E, immediateRender: false }, t);
+      const draw = (els, t, d) => { const ps = [...new Set([...(els.length !== undefined ? els : [els])].map((e) => e.ownerSVGElement).filter(Boolean))];
+        if (ps.length) { tl.set(ps, { opacity: 0 }, 0); tl.set(ps, { opacity: 1 }, t); }
+        tl.set(els, { strokeDashoffset: 1 }, 0); tl.fromTo(els, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d ?? 0.9, ease: E, immediateRender: false }, t); };
+      const grow = (el, t, d) => { tl.set(el, { scaleX: 0 }, 0); tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: d ?? 0.8, ease: E, immediateRender: false }, t); };
+      const stamp = (host, text, x, y, rot, t, size, bg) => { const s = mk("stamp", host, px({ left: x, top: y, fontSize: size || 54 }), text); if (bg) { s.style.background = "rgba(244,239,230,.94)"; s.style.mixBlendMode = "normal"; }
+        gsap.set(s, { rotation: rot }); hidden(s); tl.fromTo(s, { opacity: 0, scale: 1.16 }, { opacity: 0.94, scale: 1, duration: 0.2, ease: E, immediateRender: false }, t); return s; };
+      const lab = (host, text, x, y, cls, css) => mk("lab" + (cls ? " " + cls : ""), host, px(Object.assign({ left: x, top: y }, css || {})), text);
+      const serif = (host, text, x, y, size, css) => mk("a serif", host, px(Object.assign({ left: x, top: y, fontSize: size }, css || {})), text);
+      const S = (k) => document.getElementById("p" + k);
+
+      // ink drawings (stroke 4, round caps); class "dr" strokes can be drawn on
+      const st = (w, c) => `fill="none" stroke="${c || INK}" stroke-width="${w || 4}" stroke-linecap="round" stroke-linejoin="round"`;
+      const DR = `pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:0" class="dr"`;
+      const padlock = (w, h, o = {}) => { const bw = w * 0.8, bx = (w - bw) / 2, by = h * 0.44, bh = h * 0.54, sr = w * 0.26, sx = w / 2;
+        const lift = o.open ? -h * 0.12 : 0;
+        let s = `<path class="shk dr" pathLength="1" style="stroke-dasharray:1" d="M${sx - sr},${by} V${by - h * 0.14 + lift} A${sr},${sr} 0 0 1 ${sx + sr},${by - h * 0.14 + lift} V${by + (o.open ? -h * 0.1 : 0)}" ${st(o.sw, o.c)}/>`;
+        s += `<rect class="dr" pathLength="1" style="stroke-dasharray:1" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${w * 0.07}" fill="${CARD}" stroke="${o.c || INK}" stroke-width="${o.sw || 4}"/>`;
+        if (o.lattice) { for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const x = bx + bw * 0.14 + i * bw * 0.18 + j * bw * 0.05, y = by + bh * 0.18 + j * bh * 0.21; if (x < bx + bw - 10) s += `<circle cx="${x}" cy="${y}" r="${Math.max(2.5, w * 0.014)}" fill="${o.c || INK}"/>`; } }
+        else s += `<circle cx="${sx}" cy="${by + bh * 0.4}" r="${w * 0.05}" fill="${o.c || INK}"/><path d="M${sx},${by + bh * 0.42} V${by + bh * 0.68}" ${st(w * 0.035, o.c)}/>`;
+        return s; };
+      const envelope = (w, h, o = {}) => `<rect class="dr" pathLength="1" style="stroke-dasharray:1" x="2" y="2" width="${w - 4}" height="${h - 4}" rx="8" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <path class="flap dr" pathLength="1" style="stroke-dasharray:1" d="M4,6 L${w / 2},${h * 0.55} L${w - 4},6" ${st(4)}/>`;
+
+      // ---------- chrome ----------
+      tl.fromTo("#progfill", { scaleX: 0 }, { scaleX: 1, duration: TOT, ease: "none" }, 0);
+
+      // ---------- stops: one long sheet; the camera scrolls down it ----------
+      const stops = [...document.querySelectorAll(".stop")];
+      stops.forEach((s, i) => gsap.set(s, { y: i === 0 ? 0 : 1920 }));
+      let cur = 0;
+      const go = (k, t) => { const a = stops[cur], b = stops[k];
+        tl.fromTo(a, { y: 0 }, { y: -1920, duration: 1.1, ease: E, immediateRender: false }, t);
+        tl.fromTo(b, { y: 1920 }, { y: 0, duration: 1.1, ease: E, immediateRender: false }, t); cur = k; };
+
+      // ================= A: frame 0 = the statement; the signatures type in as they are named =================
+      {
+        const h = S(0);
+        lab(h, "Joint statement", 72, 276);
+        const r0 = mk("rule", h, px({ left: 72, top: 330, width: 936 }));
+        serif(h, "Change the internet&rsquo;s lock.", 72, 352, 124, { width: 936 });
+        tl.fromTo(h.querySelector(".serif"), { opacity: 1, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: E }, 0);
+        const sg = lab(h, "Signed", 72, 640);
+        show(sg, W("A", "amazon") - 0.2);
+        const names = ["Amazon", "Apple", "Google", "Microsoft", "OpenAI", "Anthropic", "Cloudflare", "Oracle"];
+        const spoken = ["amazon", "apple", "google", "microsoft", "openai"];
+        names.forEach((n, i) => { const x = i % 2 ? 568 : 72, y = 700 + Math.floor(i / 2) * 104;
+          const line = mk("rule", h, px({ left: x, top: y + 70, width: 440, background: "rgba(29,26,22,.28)" }));
+          const nm = mk("a mono", h, px({ left: x, top: y + 8, fontSize: 46, color: INK }), n);
+          const t = i < 5 ? W("A", spoken[i]) - 0.05 : W("A", "aath") + (i - 5) * 0.16;
+          grow(line, t - 0.1, 0.5);
+          tl.set(nm, { clipPath: "inset(0 100% 0 0)" }, 0);
+          tl.fromTo(nm, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "none", immediateRender: false }, t); });
+        stamp(h, "Reason: AI", 560, 560, -8, W("A", "ai") - 0.05, 60);
+      }
+
+      // ================= B1: phone and website agree on one secret key =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.25);
+        const ph = svg(h, 110, 380, 240, 450, `<rect ${DR} x="2" y="2" width="236" height="446" rx="38" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+          <rect ${DR} x="22" y="40" width="196" height="360" rx="10" fill="none" stroke="rgba(29,26,22,.35)" stroke-width="2"/>
+          <path ${DR} d="M96,424 H144" ${st(4)}/>`);
+        const phl = mk("a mono", h, px({ left: 110, top: 590, width: 240, textAlign: "center", fontSize: 40, color: INK2 }), "UPI");
+        const web = svg(h, 620, 450, 360, 300, `<rect ${DR} x="2" y="2" width="356" height="296" rx="14" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+          <path ${DR} d="M2,48 H358" ${st(3, "rgba(29,26,22,.35)")}/><circle cx="28" cy="25" r="7" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="52" cy="25" r="7" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="76" cy="25" r="7" fill="none" stroke="${INK}" stroke-width="3"/>`);
+        const wbl = mk("a mono", h, px({ left: 620, top: 576, width: 360, textAlign: "center", fontSize: 36, color: INK2 }), "website");
+        const l1 = lab(h, "your phone", 110, 320), l2 = lab(h, "app or website", 620, 390);
+        draw(ph.querySelectorAll(".dr"), W("B", "phone") - 0.2, 1.0); show([phl, l1], W("B", "phone"));
+        draw(web.querySelectorAll(".dr"), W("B", "website") - 0.2, 1.0); show([wbl, l2], W("B", "website"));
+        const dl = mk("dot", h, px({ left: 362, top: 600, width: 246 })); grow(dl, W("B", "baat") - 0.1, 0.9);
+        const key = svg(h, 440, 520, 100, 44, `<circle cx="20" cy="22" r="15" ${st(4)}/><path d="M36,22 H94 M80,22 V36 M92,22 V34" ${st(4)}/>`);
+        show(key, W("B", "secret") - 0.1);
+        const k1 = mk("a mono", h, px({ left: 70, top: 880, width: 320, textAlign: "center", fontSize: 38, color: INK }), "7f3a 9c41 e2b0");
+        const k2 = mk("a mono", h, px({ left: 640, top: 880, width: 320, textAlign: "center", fontSize: 38, color: INK }), "7f3a 9c41 e2b0");
+        const kr = mk("rule", h, px({ left: 390, top: 905, width: 250, background: "rgba(29,26,22,.35)" }));
+        const kl = lab(h, "same secret key", 0, 960, "", { width: 1080, textAlign: "center" });
+        show([k1, k2], W("B", "tay") - 0.15, { st: 0.12 }); grow(kr, W("B", "tay") + 0.1, 0.6); show(kl, W("B", "tay") + 0.2);
+      }
+
+      // ================= B2: easy one way, very hard back =================
+      {
+        const h = S(2); const t2 = W("B", "key", 1) - 0.45; go(2, t2);
+        const ab = serif(h, "a &times; b", 60, 560, 132, { width: 380, textAlign: "center" });
+        const n = serif(h, "n", 690, 560, 132, { width: 330, textAlign: "center" });
+        const ar = svg(h, 430, 560, 260, 150, `<path ${DR} d="M10,40 H246 M226,24 L248,40 L226,56" ${st(4)}/><path ${DR} d="M250,112 H14 M34,96 L12,112 L34,128" ${st(4, INK2)}/>`);
+        const le = lab(h, "easy", 470, 520), lh = lab(h, "very hard", 470, 694);
+        const ls = lab(h, "&middot; 1 second", 556, 522, "", { fontSize: 28 });
+        show(ab, t2 + 0.15); show(n, t2 + 0.3);
+        draw(ar.querySelectorAll(".dr")[0], W("B", "aasaan") - 0.2, 0.8); show(le, W("B", "aasaan") - 0.1);
+        draw(ar.querySelectorAll(".dr")[1], W("B", "ulti") - 0.1, 0.8); show(lh, W("B", "mushkil") - 0.2);
+        const ab2 = serif(h, "3 &times; 5", 60, 560, 132, { width: 380, textAlign: "center" });
+        const n2 = serif(h, "15", 690, 560, 132, { width: 330, textAlign: "center" });
+        hide(ab, W("B", "three") - 0.15, 0.25); show(ab2, W("B", "three") - 0.05);
+        hide(n, W("B", "fifteen") - 0.15, 0.25); show(n2, W("B", "fifteen") - 0.05);
+        show(ls, W("B", "second") - 0.1);
+      }
+
+      // ================= B3 + C1: the 617-digit number becomes the lock; Shor's would split it into p x q =================
+      {
+        const h = S(3); go(3, W("B", "six") - 0.5);
+        const Nd = SEMI.n, Pd = SEMI.p, Qd = SEMI.q, CW = 16.8;
+        const lay = mk("a", h, px({ left: 0, top: 0, width: 1080, height: 1920 }));
+        const nS = [...Nd].map((c) => mk("dg", lay, {}, c));
+        const pqD = Pd + Qd, qS = [...pqD].map((c) => mk("dg", lay, {}, c));
+        // block: 55 columns
+        const cols = 55, bx0 = 540 - (cols * CW) / 2;
+        const BLOCK = nS.map((_, i) => [bx0 + (i % cols) * CW, 350 + Math.floor(i / cols) * 36, 1]);
+        // lock: shackle (half ring + legs) and a body with a keyhole, on one typeset grid
+        const lockCells = (need) => {
+          const cw = CW, ch = 30, cx = 540, Rr = 232, rr = 150, legH = 92, top = 660, bw = 36 * cw, x0 = cx - bw / 2;
+          const sh = [], scy = top - legH;
+          for (let y = top - ch * Math.ceil((top - (scy - Rr)) / ch); y < top; y += ch) for (let x = x0; x < x0 + bw; x += cw) {
+            const mx = x + cw / 2, my = y + ch / 2, dx = mx - cx, dy = my - scy, d = Math.hypot(dx, dy);
+            if (my <= scy ? d >= rr && d <= Rr : Math.abs(dx) >= rr && Math.abs(dx) <= Rr) sh.push([x, y]); }
+          for (let rows = 8; rows < 30; rows++) {
+            const bh = rows * ch, kcy = top + bh * 0.4, body = [];
+            for (let r = 0; r < rows; r++) for (let c = 0; c < 36; c++) { const x = x0 + c * cw, y = top + r * ch, mx = x + cw / 2, my = y + ch / 2;
+              const hole = Math.hypot(mx - cx, my - kcy) < 46 || (Math.abs(mx - cx) < 17 && my > kcy && my < kcy + 118);
+              if (!hole) body.push([x, y, ((Math.abs(mx - cx) / (bw / 2)) ** 6 + (Math.abs(my - (top + bh / 2)) / (bh / 2)) ** 6)]); }
+            if (sh.length + body.length >= need) {
+              body.sort((a, b) => b[2] - a[2]); const cut = sh.length + body.length - need; const keep = body.slice(cut).map((b) => [b[0], b[1]]);
+              const all = sh.map((s) => [s[0], s[1], 1]).concat(keep.map((b) => [b[0], b[1], 0]));
+              all.sort((a, b) => a[1] - b[1] || a[0] - b[0]); return all; } }
+        };
+        const LC = lockCells(617);
+        const LOCK = LC.map((c) => [c[0], c[1], 1]);
+        const OPEN = LC.map((c) => [c[0], c[1] - (c[2] ? 60 : 0), 1]);
+        // p x q: two 309-digit blocks
+        const PQ = qS.map((_, j) => { const k = j < 309 ? j : j - 309, y0 = j < 309 ? 352 : 720; return [bx0 + (k % cols) * CW, y0 + Math.floor(k / cols) * 36, 1]; });
+        const nToPQ = nS.map((_, i) => [PQ[i][0], PQ[i][1], 0]);
+        const qFromLock = qS.map((_, j) => [LOCK[Math.min(j, 616)][0], LOCK[Math.min(j, 616)][1], 0]);
+        const ease5 = (u) => 1 - Math.pow(1 - u, 5), lin = (u) => u;
+        const place = (spans, L) => spans.forEach((s, i) => { s.style.transform = `translate(${L[i][0]}px,${L[i][1]}px)`; s.style.opacity = L[i][2]; });
+        const morph = (spans, A, B, t, dur, o = {}) => { const n = spans.length, spread = o.spread ?? 0.35, ez = o.ease || ease5, pr = { v: 0 };
+          tl.fromTo(pr, { v: 0 }, { v: 1, duration: dur, ease: "none", immediateRender: false, onUpdate() {
+            const v = pr.v; for (let i = 0; i < n; i++) { let u = (v - (i / (n - 1)) * spread) / (1 - spread); u = u < 0 ? 0 : u > 1 ? 1 : u; const e = ez(u), a = A[i], b = B[i], s = spans[i].style;
+              s.transform = `translate(${a[0] + (b[0] - a[0]) * e}px,${a[1] + (b[1] - a[1]) * e}px)`; s.opacity = a[2] + (b[2] - a[2]) * e; } } }, t); };
+        const BLOCK0 = BLOCK.map((b) => [b[0], b[1], 0]);
+        place(nS, BLOCK0); place(qS, qFromLock);
+        const tSix = W("B", "six");
+        morph(nS, BLOCK0, BLOCK, tSix - 0.1, 1.7, { spread: 0.92, ease: lin });
+        const l617 = lab(h, "617 digits", 72, 284); show(l617, W("B", "seventeen") - 0.1);
+        const qq = serif(h, "= ? &times; ?", 0, 830, 112, { width: 1080, textAlign: "center" }); show(qq, W("B", "kin") - 0.1);
+        const lq = lab(h, "which two primes?", 0, 970, "", { width: 1080, textAlign: "center" }); show(lq, W("B", "primes") - 0.1);
+        const tLock = W("B", "computer") - 0.2;
+        hide([qq, lq, l617], tLock - 0.1); morph(nS, BLOCK, LOCK, tLock, 1.7, { spread: 0.3 });
+        const lLock = lab(h, "this number is the lock", 0, 1136, "", { width: 1080, textAlign: "center" }); show(lLock, tLock + 0.6);
+        // C: Shor's algorithm opens it
+        // diagram: C
+        const tShor = W("C", "shor's");
+        hide(lLock, tShor - 0.3); const lShor = lab(h, "Shor's algorithm, on a quantum computer", 0, 1136, "", { width: 1080, textAlign: "center" }); show(lShor, tShor - 0.1);
+        morph(nS, LOCK, OPEN, tShor + 0.15, 0.8, { spread: 0 });
+        const tHal = W("C", "hal") - 0.25;
+        morph(nS, OPEN, nToPQ, tHal, 1.4, { spread: 0.3 }); morph(qS, qFromLock, PQ, tHal, 1.4, { spread: 0.3 });
+        const lp = lab(h, "p, 309 digits", 72, 300), lx = serif(h, "&times;", 0, 566, 84, { width: 1080, textAlign: "center" }), lqq = lab(h, "q, 309 digits", 72, 672);
+        const lnn = lab(h, "p &times; q = the 617-digit number", 0, 976, "", { width: 1080, textAlign: "center" });
+        hide(lShor, tHal - 0.2); show([lp, lx, lqq], tHal + 0.5, { st: 0.1 }); show(lnn, tHal + 1.0);
+        const tBas = W("C", "bas") - 0.1;
+        hide([lp, lx, lqq, lnn], tBas - 0.15); morph(qS, PQ, qFromLock, tBas, 1.2, { spread: 0.3 }); morph(nS, nToPQ, LOCK, tBas, 1.2, { spread: 0.3 });
+        const lNeed = lab(h, "needs a quantum computer this big", 0, 1136, "", { width: 1080, textAlign: "center" }); show(lNeed, tBas + 0.4);
+        stamp(h, "Not built yet", 300, 830, -5, W("C", "computer", 1) - 0.1, 60, true);
+      }
+
+      // ================= C2: harvest now, decrypt later =================
+      {
+        const h = S(4); const t4 = W("C", "dar") + 0.05; go(4, t4);
+        const ru = mk("rule", h, px({ left: 140, top: 340, width: 800, background: "rgba(29,26,22,.45)" }));
+        const t0 = lab(h, "today", 120, 364), t1 = lab(h, "years later", 0, 364, "", { width: 960, textAlign: "right" });
+        const tick1 = mk("a", h, px({ left: 139, top: 326, width: 3, height: 30, background: INK })), tick2 = mk("a", h, px({ left: 938, top: 326, width: 3, height: 30, background: INK }));
+        const mkr = mk("a", h, px({ left: 128, top: 328, width: 26, height: 26, borderRadius: 13, background: INK }));
+        grow(ru, t4 + 0.1, 0.9); show([tick1, tick2, t0, t1, mkr], t4 + 0.2, { st: 0.05 });
+        const grp = mk("a", h, px({ left: 130, top: 470, width: 380, height: 360 }));
+        const env = svg(grp, 10, 20, 360, 240, envelope(360, 240));
+        const seal = svg(grp, 160, 112, 60, 80, padlock(60, 80, { sw: 3.5 }));
+        const el = lab(grp, "encrypted data", 10, 286);
+        draw(env.querySelectorAll(".dr"), t4 + 0.3, 0.9); show([seal, el], t4 + 0.7);
+        const box = mk("a", grp, px({ left: -18, top: -20, width: 416, height: 360, border: "3px dashed " + VERM, borderRadius: 14 }));
+        const bl = lab(grp, "stolen, kept", -18, 352, "verm"); show([box, bl], W("C", "churakar") - 0.1);
+        const tS = W("C", "saalon") - 0.1;
+        tl.to(grp, { x: 430, duration: 1.4, ease: E, immediateRender: false }, tS);
+        tl.to(mkr, { x: 798, duration: 1.4, ease: E, immediateRender: false }, tS);
+        const shk = seal.querySelector(".shk"), flap = env.querySelector(".flap");
+        tl.to(shk, { y: -14, duration: 0.5, ease: E, immediateRender: false }, W("C", "khol") - 0.1);
+        tl.to(flap, { attr: { d: "M4,6 L180,-70 L356,6" }, duration: 0.6, ease: E, immediateRender: false }, W("C", "khol"));
+        const op = lab(grp, "opened", 290, 352, "verm"); show(op, W("C", "khol") + 0.1);
+        const hn = serif(h, "harvest now,", 72, 920, 104), dl = serif(h, "decrypt later", 0, 1024, 104, { width: 1008, textAlign: "right" });
+        show(hn, W("C", "harvest") - 0.1); show(dl, W("C", "decrypt") - 0.1);
+      }
+
+      // ================= D: the new lock is a lattice; nearest point is hard =================
+      // diagram: D
+      {
+        const h = S(5); go(5, ST.D - 0.2);
+        const ln = lab(h, "the new lock", 72, 276), hd = serif(h, "Post-quantum encryption", 72, 330, 112, { width: 936 });
+        const lk = svg(h, 400, 620, 280, 340, padlock(280, 340, { lattice: true, sw: 5 }));
+        show(ln, W("D", "naya") - 0.1); draw(lk.querySelectorAll(".dr"), W("D", "naya"), 1.1); show(lk, W("D", "naya"), { d: 0.3, y: 0 });
+        show(hd, W("D", "post-quantum") - 0.15);
+        // lattice: p = i*b1 + j*b2, kept inside the panel
+        const b1 = [104, 26], b2 = [38, 96], pts = [];
+        for (let i = -12; i < 22; i++) for (let j = -12; j < 22; j++) { const x = 40 + i * b1[0] + j * b2[0], y = 30 + i * b1[1] + j * b2[1]; if (x > 24 && x < 912 && y > 24 && y < 776) pts.push([x, y]); }
+        let c0 = pts[0]; pts.forEach((p) => { if (Math.hypot(p[0] - 430, p[1] - 360) < Math.hypot(c0[0] - 430, c0[1] - 360)) c0 = p; });
+        const target = [c0[0] + 0.42 * b1[0] + 0.33 * b2[0], c0[1] + 0.42 * b1[1] + 0.33 * b2[1]]; let best = pts[0], bd = 1e9; pts.forEach((p) => { const d = Math.hypot(p[0] - target[0], p[1] - target[1]); if (d < bd) { bd = d; best = p; } });
+        const dots = (r, c) => pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}"/>`).join("");
+        const wrap = mk("lat", h), stage = mk("stage", wrap);
+        const L0 = mk("layer", stage), L1 = mk("layer", stage), L2 = mk("layer", stage);
+        svg(L0, 0, 0, 936, 800, `<rect x="0" y="0" width="936" height="800" fill="none" stroke="${HAIR}" stroke-width="2"/>` + dots(7, INK)
+          + `<circle id="dS" cx="${target[0]}" cy="${target[1]}" r="${bd}" fill="none" stroke="${INK2}" stroke-width="4" stroke-dasharray="12 9"/>`
+          + `<path id="dL" d="M${target[0]},${target[1]} L${best[0]},${best[1]}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1" ${st(4)}/>`
+          + `<circle id="dN" cx="${best[0]}" cy="${best[1]}" r="22" fill="none" stroke="${INK}" stroke-width="5"/>`
+          + `<circle id="dT" cx="${target[0]}" cy="${target[1]}" r="14" fill="${VERM}"/>`);
+        svg(L1, 0, 0, 936, 800, dots(6, INK2)); svg(L2, 0, 0, 936, 800, dots(5, "rgba(91,82,71,.7)"));
+        const tLat = W("D", "lattice") - 0.15;
+        hide([ln, hd, lk], tLat - 0.2, 0.3);
+        gsap.set(wrap, { transformOrigin: "468px 470px" }); hidden(wrap);
+        tl.fromTo(wrap, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 1.2, ease: E, immediateRender: false }, tLat);
+        const lL = lab(h, "lattice: a grid of points", 72, 248); show(lL, tLat + 0.3);
+        // many dimensions: tilt and stack layers
+        const tDim = W("D", "dimensions") - 0.3;
+        gsap.set(stage, { transformOrigin: "468px 400px" }); gsap.set([L1, L2], { opacity: 0, z: 0 });
+        const tilt = (t, on) => { tl.to(stage, { rotationX: on ? 54 : 0, rotationZ: on ? -12 : 0, scale: on ? 0.96 : 1, duration: 1.1, ease: E, immediateRender: false }, t);
+          tl.to(L1, { z: on ? 120 : 0, opacity: on ? 0.75 : 0, duration: 1.1, ease: E, immediateRender: false }, t);
+          tl.to(L2, { z: on ? 240 : 0, opacity: on ? 0.5 : 0, duration: 1.1, ease: E, immediateRender: false }, t); };
+        tilt(tDim, true);
+        const lD = lab(h, "many dimensions", 72, 1110); show(lD, tDim + 0.4);
+        // a given point, then the nearest lattice point
+        const tGiv = W("D", "die") - 0.2; tilt(tGiv, false); hide([lD, lL], tGiv);
+        hidden(["#dS", "#dN", "#dT"]);
+        tl.fromTo("#dT", { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: E, immediateRender: false }, tGiv + 0.4);
+        const lG = lab(h, "given point", 72, 248, "verm"); show(lG, tGiv + 0.4);
+        const tNear = W("D", "sabse") - 0.1;
+        tl.fromTo("#dS", { opacity: 0, attr: { r: 0 } }, { opacity: 1, attr: { r: bd }, duration: 1.2, ease: E, immediateRender: false }, tNear);
+        tl.fromTo("#dN", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: E, immediateRender: false }, tNear + 0.9);
+        tl.fromTo("#dL", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: E, immediateRender: false }, tNear + 1.0);
+        hide(lG, tNear); const lN = lab(h, "nearest point?", 72, 248); show(lN, tNear + 0.2);
+        const tHard = W("D", "hisab") - 0.2; tilt(tHard, true); hide(lN, tHard);
+        const lH = lab(h, "many dimensions: hard, even for quantum", 72, 1110); show(lH, tHard + 0.5);
+      }
+
+      // ================= E1: an unreleased Claude model found an attack, but a galactic one =================
+      // diagram: E
+      {
+        const h = S(6); go(6, ST.E - 0.2);
+        const c = mk("card", h, px({ left: 72, top: 290, width: 936, height: 430 }));
+        lab(c, "Research note", 40, 34);
+        const an = serif(c, "Anthropic", 40, 84, 92), um = mk("a mono", c, px({ left: 42, top: 194, fontSize: 40, color: INK }), "an unreleased Claude model");
+        const ru = mk("rule", c, px({ left: 40, top: 268, width: 852 }));
+        const f1 = mk("a mono", c, px({ left: 42, top: 292, fontSize: 40, color: INK }), "found a quantum attack");
+        const f2 = mk("a mono", c, px({ left: 42, top: 346, fontSize: 40, color: INK }), "on the new lock");
+        const ic = svg(c, 740, 40, 150, 180, padlock(150, 180, { lattice: true, sw: 4 }) + `<path d="M78,92 L64,118 L84,136 L70,168" ${st(3, VERM)}/>`);
+        show(c, ST.E + 0.1, { y: 24 }); show(an, W("E", "anthropic") - 0.1); show(um, W("E", "unreleased") - 0.1);
+        show([ru, f1, f2], W("E", "attack") - 0.3, { st: 0.12 }); show(ic, W("E", "naye") - 0.1);
+        // time the attack needs: the bar runs off the page
+        const tl1 = lab(h, "time the attack needs", 72, 790);
+        const ax = mk("rule", h, px({ left: 72, top: 900, width: 1008, background: "rgba(29,26,22,.3)" }));
+        const bar = mk("a", h, px({ left: 72, top: 862, width: 1100, height: 26, background: INK, transformOrigin: "0 50%" }));
+        const tD = W("E", "dheema") - 0.2;
+        show([tl1, ax], tD - 0.1); grow(bar, tD + 0.1, 2.2);
+        const gal = serif(h, "&ldquo;galactic&rdquo;", 72, 930, 150); show(gal, W("E", "galactic") - 0.1);
+        stamp(h, "No threat today", 548, 1000, -6, W("E", "khatra") - 0.05, 46);
+      }
+
+      // ================= E2: separate weak spots today; NSA says accelerate; the eight sign =================
+      {
+        const h = S(7); go(7, W("E", "par", 1) - 0.4);
+        const mkNote = (x, name) => { const c = mk("card", h, px({ left: x, top: 290, width: 444, height: 300 }));
+          serif(c, name, 32, 28, 76); lab(c, "weak spots found", 32, 132, "verm", { fontSize: 32 }); lab(c, "in some crypto", 32, 180, "", { fontSize: 32 }); lab(c, "used today", 32, 222, "", { fontSize: 32 }); return c; };
+        const nO = mkNote(72, "OpenAI"), nA = mkNote(564, "Anthropic");
+        show(nO, W("E", "openai", 1) - 0.1, { y: 20 }); show(nA, W("E", "anthropic", 1) - 0.1, { y: 20 });
+        const q = mk("card", h, px({ left: 72, top: 630, width: 936, height: 340 }));
+        lab(q, "NSA, December 2", 40, 32);
+        serif(q, "&ldquo;immediately accelerate&rdquo;", 40, 80, 88, { width: 860 });
+        lab(q, "the switch to post-quantum", 40, 276, "", { fontSize: 32 });
+        show(q, W("E", "nsa") - 0.15, { y: 20 });
+        const jl = lab(h, "joint statement", 72, 1000, "", { fontSize: 30 });
+        const n1 = mk("a mono", h, px({ left: 72, top: 1046, fontSize: 34, color: INK }), "Amazon &middot; Anthropic &middot; Apple &middot; Cloudflare");
+        const n2 = mk("a mono", h, px({ left: 72, top: 1092, fontSize: 34, color: INK }), "Google &middot; Microsoft &middot; OpenAI &middot; Oracle");
+        show([jl, n1, n2], W("E", "companies") - 0.15, { st: 0.12 });
+      }
+
+      // ================= F: update; "your encryption is broken" = scam =================
+      // diagram: F
+      {
+        const h = S(8); go(8, ST.F - 0.2);
+        const rows = [["phone", "Phone"], ["browser", "Browser"], ["apps", "Apps"]];
+        const icons = {
+          phone: `<rect x="14" y="2" width="36" height="60" rx="7" ${st(3.5)}/><path d="M27,54 H37" ${st(3.5)}/>`,
+          browser: `<rect x="2" y="8" width="60" height="48" rx="6" ${st(3.5)}/><path d="M2,22 H62" ${st(3)}/>`,
+          apps: `<rect x="4" y="4" width="24" height="24" rx="6" ${st(3.5)}/><rect x="36" y="4" width="24" height="24" rx="6" ${st(3.5)}/><rect x="4" y="36" width="24" height="24" rx="6" ${st(3.5)}/><rect x="36" y="36" width="24" height="24" rx="6" ${st(3.5)}/>` };
+        rows.forEach(([k, name], i) => { const y = 300 + i * 120;
+          const ic = svg(h, 80, y + 18, 64, 64, icons[k]); const nm = serif(h, name, 180, y + 12, 76);
+          const up = lab(h, "update", 690, y + 36); const tk = svg(h, 880, y + 26, 60, 50, `<path ${DR} d="M6,26 L22,42 L54,8" ${st(6)}/>`);
+          const rl = mk("rule", h, px({ left: 72, top: y + 112, width: 936 }));
+          const t = W("F", k) - 0.15; show([ic, nm, rl], t, { st: 0.06 }); show(up, t + 0.15); draw(tk.querySelectorAll(".dr"), W("F", "update") - 0.1 + i * 0.12, 0.6); });
+        const nl = lab(h, "the new lock comes with updates", 72, 676, "", { fontSize: 32 });
+        const lks = [0, 1, 2].map((i) => svg(h, 958, 300 + i * 120 + 26, 40, 50, padlock(40, 50, { lattice: true, sw: 3 })));
+        show(lks, W("F", "naya") - 0.1, { st: 0.12 }); show(nl, W("F", "naya") + 0.2);
+        const sms = mk("card", h, px({ left: 72, top: 770, width: 936, height: 330, borderRadius: 28 }));
+        lab(sms, "Message, now", 40, 30, "", { fontSize: 30 });
+        mk("a", sms, px({ left: 40, top: 86, width: 850, font: '400 48px/1.25 "IBM Plex Sans", sans-serif', color: INK }), "Your encryption is broken.<br/>Click here to fix it:");
+        mk("a mono", sms, px({ left: 40, top: 236, fontSize: 36, color: INK2, textDecoration: "underline" }), "secure-fix.example/k");
+        show(sms, W("F", "tumhara") - 0.15, { y: 20 });
+        stamp(h, "Scam", 650, 950, -9, W("F", "scam") - 0.05, 96);
+      }
+
+      // ================= G: can tomorrow's lock save data stolen today? =================
+      // diagram: G
+      {
+        const h = S(9); const t9 = ST.G + 0.35; go(9, t9);
+        const env = svg(h, 90, 430, 380, 250, envelope(380, 250)); const seal = svg(h, 250, 510, 60, 80, padlock(60, 80, { sw: 3.5 }));
+        const ls = lab(h, "stolen today", 90, 704, "verm"), lo = lab(h, "old lock", 90, 748);
+        const lk = svg(h, 660, 380, 270, 330, padlock(270, 330, { lattice: true, sw: 5 })); const ln = lab(h, "tomorrow's lock", 610, 748);
+        const ar = mk("dot", h, px({ left: 500, top: 560, width: 140 }));
+        const qm = serif(h, "?", 0, 790, 300, { width: 1080, textAlign: "center" });
+        const cm = mk("a", h, px({ left: 380, top: 1080, width: 320, height: 76, border: "2px solid rgba(29,26,22,.3)", borderRadius: 12, textAlign: "center", font: '400 36px/72px "IBM Plex Mono", monospace', color: INK }), "Comment");
+        draw(env.querySelectorAll(".dr"), t9 + 0.2, 0.8); show([seal, ls, lo], W("G", "chori") - 0.1, { st: 0.08 });
+        draw(lk.querySelectorAll(".dr"), W("G", "naya") - 0.2, 0.9); show(ln, W("G", "naya"));
+        grow(ar, W("G", "bacha") - 0.2, 0.6); show(qm, W("G", "bacha") - 0.05, { y: 20 }); show(cm, W("G", "comment") - 0.1);
+      }
+
+      // ---------- captions: words appear as spoken, in the lane y 1238-1438 ----------
+      {
+        const capsEl = $("#caps");
+        const groups = [];
+        ORDER.forEach((sc) => { const ws = CAPS.filter((c) => c.scene === sc); let cur = [], len = 0;
+          ws.forEach((w) => { cur.push(w); len += w.t.length + 1; if ((/[.?!।,:]["”]?$/.test(w.t) && w.e - cur[0].s >= 0.5) || cur.length >= 3 || len >= 18) { groups.push(cur); cur = []; len = 0; } });
+          if (cur.length) groups.push(cur); });
+        {
+          groups.forEach((g, gi) => { const el = mk("capline", capsEl);
+            const nx = groups[gi + 1], t0 = Math.max(0, g[0].s - 0.05), t1 = nx ? Math.min(nx[0].s - 0.06, g[g.length - 1].e + 1.0) : g[g.length - 1].e + 0.6;
+            tl.set(el, { opacity: 0 }, 0); tl.set(el, { opacity: 1 }, t0); tl.set(el, { opacity: 0 }, Math.max(t0 + 0.2, t1));
+            g.forEach((w) => { const s = document.createElement("span"); s.textContent = w.t.replace(/^[“"']+/, "").replace(/[,.:;।"”]+$/, ""); el.appendChild(s);
+              tl.set(s, { opacity: 0 }, 0); tl.fromTo(s, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: E, immediateRender: false }, Math.max(0, w.s - 0.05)); }); });
+        }
+      }
+
+      tl.set({}, {}, TOT);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
