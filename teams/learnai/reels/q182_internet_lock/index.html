@@ -279,7 +279,7 @@
         const h = S(5); go(5, ST.D - 0.2);
         const ln = lab(h, "the new lock", 72, 276), hd = serif(h, "Post-quantum encryption", 72, 330, 112, { width: 936 });
         const lk = svg(h, 400, 620, 280, 340, padlock(280, 340, { lattice: true, sw: 5 }));
-        show(ln, W("D", "naya") - 0.1); draw(lk.querySelectorAll(".dr"), W("D", "naya"), 1.1); show(lk, W("D", "naya"), { d: 0.3, y: 0 });
+        show(ln, ST.D + 0.05); draw(lk.querySelectorAll(".dr"), ST.D + 0.1, 1.1); show(lk, ST.D + 0.1, { d: 0.3, y: 0 });
         show(hd, W("D", "post-quantum") - 0.15);
         // lattice: p = i*b1 + j*b2, kept inside the panel
         const b1 = [104, 26], b2 = [38, 96], pts = [];
@@ -333,7 +333,7 @@
         const f1 = mk("a mono", c, px({ left: 42, top: 292, fontSize: 40, color: INK }), "found a quantum attack");
         const f2 = mk("a mono", c, px({ left: 42, top: 346, fontSize: 40, color: INK }), "on the new lock");
         const ic = svg(c, 740, 40, 150, 180, padlock(150, 180, { lattice: true, sw: 4 }) + `<path d="M78,92 L64,118 L84,136 L70,168" ${st(3, VERM)}/>`);
-        show(c, ST.E + 0.1, { y: 24 }); show(an, W("E", "anthropic") - 0.1); show(um, W("E", "unreleased") - 0.1);
+        show(c, ST.E - 0.15, { y: 24 }); show(an, W("E", "anthropic") - 0.1); show(um, W("E", "unreleased") - 0.1);
         show([ru, f1, f2], W("E", "attack") - 0.3, { st: 0.12 }); show(ic, W("E", "naye") - 0.1);
         // time the attack needs: the bar runs off the page
         const tl1 = lab(h, "time the attack needs", 72, 790);
