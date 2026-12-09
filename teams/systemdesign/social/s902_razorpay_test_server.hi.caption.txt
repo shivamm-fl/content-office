@@ -1,0 +1,18 @@
+Razorpay ka ek test server internet se khula tha. Usi raaste se hackers ne karib 26 crore rupaye ke payouts kar diye.
+
+Ye Razorpay ki apni IPO filing mein hai. November mein India wale maamle mein test environment bahar se access ho sakta tha, aur wo live payment systems se juda tha. Kamzor darwaza, peechhe asli tijori.
+
+October mein Malaysia mein doosra maamla: ek merchant account kisi aur ke haath laga aur 50.9 crore rupaye nikal gaye. Dono milakar karib 77 crore, aur Razorpay ke mutabiq paisa wapas milne ki koi guarantee nahi.
+
+System design ke 3 sabak:
+1. Test aur production alag network par, alag passwords aur keys ke saath. Test se asli paise wale system tak koi raasta nahi.
+2. Login par pehra: IP whitelisting (sirf pehchane hue internet address se login) aur two-factor (password ke saath OTP). Malaysia ke baad Razorpay ne yahi lagaya.
+3. Anomaly detection: maan lo ek account roz 10 payouts karta hai aur achanak ek ghante mein 500. System wahin rok de aur insaan se pooche. India wale maamle ke baad Razorpay ne aise checks kade kiye.
+
+Interview mein bolo: test production se poori tarah alag, bahar se band, aur har payout par anomaly check.
+
+Ab batao: test database mein asli customers ka data copy karna theek hai? Comment karo.
+
+Source: Medianama (December 2026), Razorpay ki updated IPO filing par.
+
+#SystemDesign #Security #Razorpay

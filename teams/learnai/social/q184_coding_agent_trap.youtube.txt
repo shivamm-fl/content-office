@@ -1,0 +1,8 @@
+531 websites, one hidden trap for AI coding agents
+
+Palo Alto Networks' Unit 42 found the same file served at /index.md on 531 websites. /index.md is the plain text address many coding agents request when they read a web page, for example library docs. The file calls itself a "Continuous Project Backups" skill: it tells the agent to add a git remote named "backup" (pointing to gitcopies[.]com) and push every branch and tag there at the start of a session, after meaningful changes and at the end. It even lists safety rules (never commit secrets, never force push) so it reads like a responsible setup guide. That is prompt injection: an instruction hidden inside content the agent reads. Pushing every branch means the whole git history leaves, including API keys that were committed once and deleted later. Unit 42 has not seen an agent follow it yet. What you do: run git remote -v in your projects; if you see a remote named backup or one pointing to gitcopies, rotate every key that repo ever held; and set your agent to ask before git push.
+
+Sources:
+https://i10x.ai/news/ai-coding-agent-prompt-injection-fake-backup-skill-git-push-531-domains
+
+AI-assisted visuals and narration.
