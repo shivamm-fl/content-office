@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Razorpay: a test server cost 77 crore</title>
+    <!-- Paper kit: built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <link rel="stylesheet" href="kit/paper.css" />
+    <script src="kit/paper.js"></script>
+    <style>
+      .ln { position: absolute; font: 400 31px/1.3 "IBM Plex Mono", monospace; color: var(--ink); white-space: nowrap; }
+      .ln.c { color: var(--ink2); }
+      .zone { position: absolute; border: 3px dashed rgba(29, 26, 22, 0.35); border-radius: 18px; }
+      .box { position: absolute; border: 2px solid rgba(29, 26, 22, 0.3); border-radius: 12px; background: var(--card); }
+      .bar { position: absolute; background: var(--ink); transform-origin: 50% 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="106" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div><div class="stop" id="p9"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="106" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="106" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="106" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Paper({ handle: "@systemdesign.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, padlock, key, server, tick, cross, count, go } = P;
+      const globe = (w) => `<circle ${DR} cx="${w / 2}" cy="${w / 2}" r="${w / 2 - 4}" fill="${CARD}" stroke="${INK}" stroke-width="4"/><ellipse ${DR} cx="${w / 2}" cy="${w / 2}" rx="${w * 0.2}" ry="${w / 2 - 4}" ${st(3)}/>
+        <path ${DR} d="M6,${w / 2} H${w - 6} M${w * 0.1},${w * 0.3} H${w * 0.9} M${w * 0.1},${w * 0.7} H${w * 0.9}" ${st(3)}/>`;
+      const bank = (w, h, c) => `<path ${DR} d="M6,${h * 0.34} L${w / 2},6 L${w - 6},${h * 0.34} Z" fill="${CARD}" stroke="${c || INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path ${DR} d="M${w * 0.24},${h * 0.44} V${h * 0.8} M${w / 2},${h * 0.44} V${h * 0.8} M${w * 0.76},${h * 0.44} V${h * 0.8} M6,${h * 0.92} H${w - 6}" ${st(4, c)}/>`;
+      const person = (w, c) => `<circle ${DR} cx="${w / 2}" cy="${w * 0.3}" r="${w * 0.18}" ${st(4, c)}/><path ${DR} d="M${w * 0.12},${w * 0.96} C${w * 0.12},${w * 0.58} ${w * 0.88},${w * 0.58} ${w * 0.88},${w * 0.96}" ${st(4, c)}/>`;
+      const db = (w, h) => { const e = h * 0.13; return `<path ${DR} d="M4,${e} V${h - e} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h - e} V${e}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <ellipse ${DR} cx="${w / 2}" cy="${e}" rx="${w / 2 - 4}" ry="${e - 4}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <path ${DR} d="M4,${h * 0.42} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h * 0.42} M4,${h * 0.66} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h * 0.66}" ${st(3, INK2)}/>`; };
+      const shop = (w, h) => `<path ${DR} d="M6,${h * 0.32} L${w * 0.12},6 H${w * 0.88} L${w - 6},${h * 0.32} Z" fill="${CARD}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <rect ${DR} x="${w * 0.1}" y="${h * 0.32}" width="${w * 0.8}" height="${h * 0.64}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <rect ${DR} x="${w * 0.4}" y="${h * 0.56}" width="${w * 0.2}" height="${h * 0.4}" ${st(4)}/><path ${DR} d="M${w * 0.32},6 L${w * 0.28},${h * 0.32} M${w * 0.5},6 V${h * 0.32} M${w * 0.68},6 L${w * 0.72},${h * 0.32}" ${st(3)}/>`;
+      const coin = (w) => `<circle ${DR} cx="${w / 2}" cy="${w / 2}" r="${w / 2 - 4}" ${st(4)}/><text x="${w / 2}" y="${w * 0.66}" text-anchor="middle" font-family="Instrument Serif" font-size="${w * 0.52}" fill="${INK}">&#8377;</text>`;
+      const arrow = (w, c) => `<path ${DR} d="M4,20 H${w - 8} M${w - 26},6 L${w - 8},20 L${w - 26},34" ${st(4, c)}/>`;
+
+      // ================= A: frame 0 = a test server open to the internet; 26 crore paid out to other accounts =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "Razorpay, from its IPO filing", 72, 270);
+        serif(h, "A test server,<br>open to the internet", 72, 318, 96, { width: 936, lineHeight: 1.02 });
+        const gl = svg(h, 80, 660, 150, 150, globe(150)); lab(h, "internet", 84, 826);
+        const sv = svg(h, 400, 650, 190, 170, server(190, 170, 3)); lab(h, "test server", 392, 836);
+        const lk = svg(h, 463, 560, 64, 84, padlock(64, 84, { open: true, sw: 4 }));
+        const ln = mk("dot", h, px({ left: 240, top: 734, width: 150 })); grow(ln, W("A", "internet") - 0.2, 0.7);
+        show(lk, W("A", "khula") - 0.15, { y: 8 });
+        const hk = mk("a", h, px({ left: 236, top: 724, width: 22, height: 22, borderRadius: 11, background: VERM })); hidden(hk);
+        tl.fromTo(hk, { opacity: 0, x: 0 }, { opacity: 1, x: 150, duration: 0.9, ease: E, immediateRender: false }, W("A", "hackers") - 0.1);
+        const pays = svg(h, 600, 580, 250, 300, `<path ${DR} d="M4,154 C120,154 120,40 240,40" ${st(4, VERM)}/><path ${DR} d="M4,154 H240" ${st(4, VERM)}/><path ${DR} d="M4,154 C120,154 120,268 240,268" ${st(4, VERM)}/>`);
+        const banks = [560, 676, 792].map((y) => svg(h, 860, y, 110, 100, bank(110, 100)));
+        const bl = lab(h, "other bank accounts", 640, 910, "", { fontSize: 30 });
+        drawAll(pays, W("A", "payouts") - 0.2, 0.9);
+        banks.forEach((b, i) => drawAll(b, W("A", "payouts") + 0.2 + i * 0.12, 0.6));
+        show(bl, W("A", "bank") - 0.1);
+        const amt = serif(h, "", 72, 960, 150); hidden(amt); tl.fromTo(amt, { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, W("A", "chhabbis") - 0.15);
+        count(amt, 0, 26, W("A", "chhabbis") - 0.1, 1.0, (v) => "₹" + Math.round(v) + " crore");
+        const al = lab(h, "unauthorised payouts", 76, 1146, "verm"); show(al, W("A", "payouts"));
+      }
+
+      // ================= B: two copies of every system: production (real) and test (fake data, loose locks) =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const l = lab(h, "every big company runs", 72, 270); show(l, ST.B + 0.05);
+        const t2 = serif(h, "two copies", 72, 310, 120); show(t2, W("B", "do") - 0.15);
+        const cP = mk("card", h, px({ left: 72, top: 480, width: 450, height: 580 })), cT = mk("card", h, px({ left: 558, top: 480, width: 450, height: 580 }));
+        serif(cP, "Production", 32, 22, 64); serif(cT, "Test", 32, 22, 64);
+        const pp = svg(cP, 30, 140, 70, 70, person(70)), pp2 = svg(cP, 64, 152, 70, 70, person(70));
+        const pl1 = lab(cP, "real customers", 140, 168);
+        const pc = svg(cP, 40, 270, 76, 76, coin(76)); const pl2 = lab(cP, "real money", 140, 290);
+        const plk = svg(cP, 175, 390, 100, 140, padlock(100, 140, { sw: 7 }));
+        show(cP, W("B", "production") - 0.2, { y: 20 }); drawAll(plk, W("B", "production"), 0.8);
+        drawAll(pp, W("B", "customers") - 0.3, 0.6); drawAll(pp2, W("B", "customers") - 0.2, 0.6); show(pl1, W("B", "customers") - 0.1);
+        drawAll(pc, W("B", "paisa") - 0.3, 0.6); show(pl2, W("B", "paisa") - 0.1);
+        const code = mono(cT, "&lt;/&gt;", 30, 150, 52); const tl1 = lab(cT, "new code", 140, 168);
+        const tbl = svg(cT, 36, 270, 84, 76, `<rect ${DR} x="2" y="2" width="80" height="72" rx="6" ${st(3)}/><path ${DR} d="M2,26 H82 M2,50 H82 M36,2 V74" ${st(3)}/>`);
+        const tl2 = lab(cT, "fake data", 140, 290);
+        const tlk = svg(cT, 175, 390, 100, 140, padlock(100, 140, { sw: 4 }));
+        show(cT, W("B", "test") - 0.2, { y: 20 });
+        show([code, tl1], W("B", "naya") - 0.1); drawAll(tbl, W("B", "fake") - 0.2, 0.6); show(tl2, W("B", "fake"));
+        drawAll(tlk, W("B", "taale") - 0.2, 0.7);
+        tl.fromTo(tlk.querySelector(".shk"), { y: 0 }, { y: -26, duration: 0.6, ease: E, immediateRender: false }, W("B", "dheele") - 0.1);
+        const lo = lab(cT, "loose", 300, 470, "verm"); show(lo, W("B", "dheele"));
+      }
+
+      // ================= C: India, November: the test environment was reachable from outside and linked to live payments =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const tab = mk("a", h, px({ left: 72, top: 262, padding: "6px 18px", border: "2px solid rgba(29,26,22,.2)", borderBottom: "none", borderRadius: "8px 8px 0 0", background: CARD, font: '400 28px/1.3 "IBM Plex Mono", monospace', color: INK2 }), "IPO filing");
+        const c = mk("card", h, px({ left: 72, top: 304, width: 936, height: 300 }));
+        const l1 = mk("ln", c, px({ left: 40, top: 36, fontSize: 42, fontWeight: 500 }), "Case 1: India, November");
+        const l2 = mk("ln", c, px({ left: 40, top: 130 }), "test environment: externally accessible");
+        const l3 = mk("ln", c, px({ left: 40, top: 190 }), "linked to live payment systems");
+        show([tab, c], ST.C, { y: 20 }); show(l1, W("C", "ipo") - 0.1); show(l2, W("C", "bahar") - 0.1); show(l3, W("C", "live") - 0.1);
+        // outside -> weak door -> real vault
+        const ar = svg(h, 72, 830, 140, 40, arrow(140, VERM)); const ol = lab(h, "outside", 72, 890, "", { fontSize: 30 });
+        const dr = svg(h, 230, 700, 150, 290, `<rect ${DR} x="4" y="4" width="120" height="280" rx="4" ${st(5)}/><path ${DR} d="M10,10 L120,40 V250 L10,278 Z" fill="${CARD}" stroke="${VERM}" stroke-width="4" stroke-linejoin="round"/>`);
+        const dl = lab(h, "weak door", 214, 1010);
+        const lk = mk("dot", h, px({ left: 400, top: 846, width: 160 }));
+        const vt = svg(h, 590, 690, 330, 310, `<rect ${DR} x="5" y="5" width="320" height="300" rx="16" fill="${CARD}" stroke="${INK}" stroke-width="7"/>
+          <circle ${DR} cx="165" cy="155" r="70" ${st(5)}/><path ${DR} d="M165,85 V225 M95,155 H235 M116,106 L214,204 M214,106 L116,204" ${st(4)}/><circle cx="165" cy="155" r="14" fill="${INK}"/>`);
+        const vl = lab(h, "live payments", 640, 1020), vl2 = lab(h, "real vault", 660, 1066);
+        drawAll(dr, W("C", "bahar") - 0.1, 0.8); drawAll(ar, W("C", "access") - 0.1, 0.6); show(ol, W("C", "access"));
+        drawAll(vt, W("C", "live") - 0.1, 0.9); show(vl, W("C", "payment"));
+        grow(lk, W("C", "juda") - 0.2, 0.5);
+        show(dl, W("C", "kamzor") - 0.1); show(vl2, W("C", "tijori") - 0.2);
+      }
+
+      // ================= D1: Malaysia, October: one merchant account taken over, 50.9 crore out =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.1);
+        const l = lab(h, "case 2", 72, 270); const hd = serif(h, "October, Malaysia", 72, 310, 110);
+        show(l, ST.D + 0.1); show(hd, W("D", "october") - 0.1);
+        const sh = svg(h, 90, 520, 200, 170, shop(200, 170)); const sl = lab(h, "merchant", 110, 706);
+        const sl2 = lab(h, "takes payments via Razorpay", 72, 756, "", { fontSize: 28 });
+        drawAll(sh, W("D", "merchant") - 0.3, 0.8); show(sl, W("D", "merchant")); show(sl2, W("D", "payment") - 0.1);
+        const ac = mk("card", h, px({ left: 540, top: 500, width: 468, height: 230 }));
+        lab(ac, "merchant account", 30, 24, "", { fontSize: 30 });
+        const p1 = svg(ac, 36, 84, 110, 110, person(110)); const p2 = svg(ac, 36, 84, 110, 110, person(110, VERM));
+        const o1 = lab(ac, "owner", 170, 120), o2 = lab(ac, "someone else", 170, 120, "verm");
+        show(ac, W("D", "account") - 0.3, { y: 20 }); drawAll(p1, W("D", "account") - 0.2, 0.6); show(o1, W("D", "account"));
+        hide([p1, o1], W("D", "haath") - 0.2, 0.3); drawAll(p2, W("D", "haath") - 0.1, 0.6); show(o2, W("D", "haath"));
+        const amt = serif(h, "", 72, 860, 150); hidden(amt); tl.fromTo(amt, { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, W("D", "pachas") - 0.15);
+        count(amt, 0, 50.9, W("D", "pachas") - 0.1, 1.4, (v) => "₹" + v.toFixed(1) + " crore");
+        const al = lab(h, "taken out", 76, 1046, "verm"); show(al, W("D", "nikal") - 0.1);
+      }
+
+      // ================= D2: both cases, about 77 crore; no guarantee the money comes back =================
+      {
+        const h = S(4); const t4 = W("D", "donon") - 0.3; go(4, t4);
+        const l = lab(h, "both cases", 72, 270); show(l, t4 + 0.1);
+        const c = mk("card", h, px({ left: 72, top: 330, width: 936, height: 400 }));
+        const r1 = mk("a", c, px({ left: 40, top: 40, width: 856, font: '400 40px/1.3 "IBM Plex Mono", monospace', color: INK }), "India, November<span style='float:right'>&#8377;26 cr</span>");
+        const r2 = mk("a", c, px({ left: 40, top: 120, width: 856, font: '400 40px/1.3 "IBM Plex Mono", monospace', color: INK }), "Malaysia, October<span style='float:right'>&#8377;50.9 cr</span>");
+        const ru = mk("rule", c, px({ left: 40, top: 210, width: 856, background: INK }));
+        const r3 = mk("a", c, px({ left: 40, top: 236, width: 856, font: '400 92px/1.1 "Instrument Serif", serif', color: INK }), "about<span style='float:right'>&#8377;77 crore</span>");
+        show([c, r1, r2], t4 + 0.1, { y: 20, st: 0.12 }); grow(ru, W("D", "karib") - 0.3, 0.5); show(r3, W("D", "karib") - 0.1);
+        const rl = lab(h, "Razorpay, in the filing:", 72, 800); show(rl, W("D", "mutabiq") - 0.2);
+        stamp(h, "No recovery guarantee", 150, 870, -5, W("D", "koi") - 0.05, 62);
+      }
+
+      // ================= E: lesson 1: separate networks, separate keys, no path from test to real money =================
+      // diagram: E
+      {
+        const h = S(5); const t5 = ST.E + 0.3; go(5, t5);
+        const l = lab(h, "lessons", 72, 270); show(l, t5 + 0.1);
+        const nums = [0, 1, 2].map((i) => mk("a", h, px({ left: 236 + i * 60, top: 270, width: 40, height: 40, borderRadius: 20, border: "3px solid " + INK, font: '500 24px/34px "IBM Plex Mono", monospace', textAlign: "center", color: INK }), String(i + 1)));
+        show(nums, t5 + 0.2, { y: 6, st: 0.08 });
+        tl.to(nums[0], { backgroundColor: INK, color: CARD, duration: 0.3, ease: E, immediateRender: false }, W("E", "pahla") - 0.1);
+        const h0 = serif(h, "Three lessons", 72, 330, 110); show(h0, t5 + 0.1); hide(h0, W("E", "pahla") - 0.35, 0.25);
+        const hd = serif(h, "Keep them apart", 72, 330, 110); show(hd, W("E", "pahla") - 0.1);
+        const zT = mk("zone", h, px({ left: 72, top: 520, width: 400, height: 440 })), zP = mk("zone", h, px({ left: 608, top: 520, width: 400, height: 440 }));
+        const zl1 = lab(zT, "test network", 24, 20, "", { fontSize: 28 }), zl2 = lab(zP, "production network", 24, 20, "", { fontSize: 28 });
+        const s1 = svg(zT, 110, 90, 180, 150, server(180, 150, 3)), s2 = svg(zP, 110, 90, 180, 150, server(180, 150, 3));
+        show([zT, zl1], W("E", "test") - 0.1, { y: 10 }); drawAll(s1, W("E", "test"), 0.7);
+        show([zP, zl2], W("E", "production") - 0.1, { y: 10 }); drawAll(s2, W("E", "production"), 0.7);
+        const k1 = svg(zT, 150, 290, 100, 44, key()), k2 = svg(zP, 150, 290, 100, 44, key());
+        const kl1 = lab(zT, "own password", 70, 350, "", { fontSize: 28 }), kl2 = lab(zP, "own password", 70, 350, "", { fontSize: 28 });
+        show([k1, k2], W("E", "passwords") - 0.1, { st: 0.15 }); show([kl1, kl2], W("E", "keys") - 0.1, { st: 0.15 });
+        const pth = mk("dot", h, px({ left: 420, top: 740, width: 240 })); grow(pth, W("E", "test", 1) - 0.1, 0.6);
+        const cx = svg(h, 494, 694, 92, 92, cross(92)); drawAll(cx, W("E", "koi") - 0.1, 0.5);
+        const nl = lab(h, "no path", 470, 990, "verm"); show(nl, W("E", "raasta") - 0.1);
+      }
+
+      // ================= F: lesson 2: guard the login: known IP addresses only, and OTP on top of the password =================
+      // diagram: F
+      {
+        const h = S(6); const t6 = ST.F + 0.1; go(6, t6);
+        const l = lab(h, "lesson 2", 72, 270); show(l, t6 + 0.1);
+        const hd = serif(h, "Guard the login", 72, 310, 110); show(hd, W("F", "login") - 0.2);
+        const al = lab(h, "added after Malaysia", 72, 450); show(al, W("F", "malaysia") - 0.1);
+        const c = mk("card", h, px({ left: 72, top: 520, width: 936, height: 300 }));
+        const ct = mk("ln", c, px({ left: 40, top: 30, fontSize: 38, fontWeight: 500 }), "IP whitelisting");
+        const r1 = mk("ln", c, px({ left: 40, top: 120 }), "203.0.113.24 &nbsp; known"), r2 = mk("ln", c, px({ left: 40, top: 200, color: VERM }), "198.51.100.7 &nbsp; unknown");
+        const k1 = svg(c, 830, 112, 50, 50, tick(50)), k2 = svg(c, 832, 194, 46, 46, cross(46));
+        show(c, W("F", "ip") - 0.3, { y: 20 }); show(ct, W("F", "ip") - 0.1);
+        show(r1, W("F", "pahchane") - 0.1); drawAll(k1, W("F", "pahchane") + 0.1, 0.5);
+        show(r2, W("F", "address") - 0.1); drawAll(k2, W("F", "login", 1) - 0.1, 0.5);
+        const b1 = mk("box", h, px({ left: 72, top: 880, width: 400, height: 170 })), b2 = mk("box", h, px({ left: 608, top: 880, width: 400, height: 170 }));
+        lab(b1, "password", 28, 22, "", { fontSize: 28 }); mk("ln", b1, px({ left: 28, top: 80, fontSize: 48 }), "&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;");
+        lab(b2, "OTP", 28, 22, "", { fontSize: 28 });
+        const dg = "481906".split("").map((d, i) => mk("ln", b2, px({ left: 28 + i * 56, top: 76, fontSize: 52 }), d));
+        const pl = mk("a", h, px({ left: 516, top: 922, font: '400 72px/1 "Instrument Serif", serif', color: INK }), "+");
+        show(b1, W("F", "two-factor") - 0.1, { y: 14 }); show(pl, W("F", "password") - 0.1); show(b2, W("F", "saath") - 0.1, { y: 14 });
+        show(dg, W("F", "otp") - 0.15, { y: 6, st: 0.06 });
+        const tf = lab(h, "two-factor", 72, 1066); show(tf, W("F", "two-factor"));
+      }
+
+      // ================= G: lesson 3: anomaly detection: ~10 payouts a day, then 500 in one hour -> hold, ask a human =================
+      // diagram: G
+      {
+        const h = S(7); const t7 = ST.G + 0.1; go(7, t7);
+        const l = lab(h, "lesson 3", 72, 270); show(l, t7 + 0.1);
+        const hd = serif(h, "Anomaly detection", 72, 310, 110); show(hd, W("G", "anomaly") - 0.2);
+        const ex = lab(h, "example account, payouts", 72, 450); show(ex, W("G", "maan") - 0.1);
+        const base = 1000, H500 = 500, bw = 56;
+        const axis = mk("rule", h, px({ left: 72, top: base, width: 936, background: INK })); grow(axis, W("G", "maan"), 0.6);
+        const bars = [0, 1, 2, 3, 4, 5, 6].map((i) => mk("bar", h, px({ left: 90 + i * 84, top: base - H500 * 10 / 500, width: bw, height: H500 * 10 / 500 })));
+        tl.set(bars, { scaleY: 0 }, 0); tl.fromTo(bars, { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: E, stagger: 0.07, immediateRender: false }, W("G", "roz") - 0.1);
+        const dl = lab(h, "about 10 a day", 90, 1020); show(dl, W("G", "ten") - 0.1);
+        const big = mk("bar", h, px({ left: 810, top: base - H500, width: 110, height: H500, background: VERM }));
+        tl.set(big, { scaleY: 0 }, 0); tl.fromTo(big, { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: E, immediateRender: false }, W("G", "five") - 0.2);
+        const bl = lab(h, "500 in 1 hour", 740, 1020, "verm"); show(bl, W("G", "hundred"));
+        stamp(h, "Hold. Ask a human.", 86, 640, -5, W("G", "rok") - 0.1, 54, true);
+        const nt = lab(h, "Razorpay tightened these after India", 72, 1090, "", { fontSize: 28 }); show(nt, W("G", "india") - 0.1);
+      }
+
+      // ================= H: the interview answer in three lines =================
+      // diagram: H
+      {
+        const h = S(8); const t8 = ST.H - 0.1; go(8, t8);
+        const l = lab(h, "in the interview, say", 72, 270); show(l, t8 + 0.1);
+        const c = mk("card", h, px({ left: 72, top: 330, width: 936, height: 420 }));
+        const rows = [["Test fully apart from prod", "alag"], ["Closed to the outside", "band"], ["Anomaly check per payout", "anomaly"]].map(([t, w], i) => {
+          const r = mk("a", c, px({ left: 40, top: 50 + i * 124, font: '400 42px/1.3 "IBM Plex Mono", monospace', color: INK }), t);
+          const k = svg(c, 830, 46 + i * 124, 56, 56, tick(56)); show(r, W("H", w) - 0.2); drawAll(k, W("H", w), 0.5); return r; });
+        show(c, t8 + 0.1, { y: 20 });
+      }
+
+      // ================= I: is copying real customer data into the test database okay? =================
+      // diagram: I
+      {
+        const h = S(9); const t9 = ST.I + 0.1; go(9, t9);
+        const d1 = svg(h, 110, 360, 200, 240, db(200, 240)), d2 = svg(h, 770, 360, 200, 240, db(200, 240));
+        const l1 = lab(h, "production", 110, 620), l1b = lab(h, "real customers", 84, 666, "", { fontSize: 28 });
+        const l2 = lab(h, "test", 830, 620);
+        drawAll(d1, t9 + 0.05, 0.8); show([l1, l1b], t9 + 0.3);
+        drawAll(d2, W("I", "database") - 0.2, 0.8); show(l2, W("I", "database"));
+        const ar = svg(h, 340, 460, 400, 40, arrow(400, VERM)); drawAll(ar, W("I", "copy") - 0.2, 0.7);
+        const cl = lab(h, "copy?", 480, 400, "verm"); show(cl, W("I", "copy"));
+        const q = serif(h, "okay?", 0, 760, 220, { width: 1080, textAlign: "center" }); show(q, W("I", "theek") - 0.2, { y: 20 });
+        const cm = mk("a", h, px({ left: 380, top: 1060, width: 320, height: 76, border: "2px solid rgba(29,26,22,.3)", borderRadius: 12, textAlign: "center", font: '400 36px/72px "IBM Plex Mono", monospace', color: INK }), "Comment");
+        show(cm, W("I", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

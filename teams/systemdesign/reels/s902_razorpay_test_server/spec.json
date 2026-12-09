@@ -1,0 +1,87 @@
+{
+  "tts": "owner_v4",
+  "v4_voice": "Shivam",
+  "audio": "v2",
+  "tone": "calm",
+  "scenes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I"
+  ],
+  "min": {
+    "A": 2.0,
+    "B": 2.0,
+    "C": 2.0,
+    "D": 2.0,
+    "E": 2.0,
+    "F": 2.0,
+    "G": 2.0,
+    "H": 2.0,
+    "I": 2.0
+  },
+  "tail": {},
+  "cues": [
+    [
+      "unlock",
+      "A",
+      0,
+      2.21
+    ],
+    [
+      "unlock",
+      "B",
+      3,
+      0.98
+    ],
+    [
+      "whoosh",
+      "D",
+      2,
+      -0.35
+    ],
+    [
+      "thud",
+      "D",
+      2,
+      4.72
+    ],
+    [
+      "rise",
+      "G",
+      1,
+      3.88
+    ],
+    [
+      "thud",
+      "G",
+      2,
+      0.38
+    ]
+  ],
+  "copy": {
+    "hi": {
+      "A": "[serious] Razorpay का एक test server internet पर खुला पड़ा था। उसी रास्ते से hackers ने छब्बीस करोड़ रुपये के payouts कर दिए, यानी Razorpay के ज़रिए दूसरे bank accounts में पैसा भेज दिया।",
+      "B": "[curious] हर बड़ी company अपने system के दो रूप रखती है। Production, जहाँ असली customers और असली पैसा है। और test environment, जहाँ engineers नया code fake data पर आज़माते हैं। Test में ताले अक्सर ढीले रहते हैं, ताकि काम तेज़ चले।",
+      "C": "[thoughtful] Razorpay ने अपनी IPO filing में माना कि November में India में यही हुआ। Test environment बाहर से access हो सकता था, और वो live payment systems से जुड़ा था। कमज़ोर दरवाज़ा, और पीछे असली तिजोरी।",
+      "D": "[curious] October में Malaysia में दूसरा मामला हुआ। एक merchant, यानी Razorpay से payment लेने वाले business, का account किसी और के हाथ लगा, और पचास करोड़ नब्बे लाख रुपये निकल गए। दोनों मिलाकर करीब सतहत्तर करोड़, और Razorpay के मुताबिक़ पैसा वापस मिलने की कोई guarantee नहीं।",
+      "E": "[thoughtful] इससे system design के तीन सबक। पहला: test और production अलग network पर, अलग passwords और keys के साथ, और test से असली पैसे वाले system तक कोई रास्ता नहीं।",
+      "F": "[curious] दूसरा: login पर पहरा। Malaysia के बाद Razorpay ने IP whitelisting लगाई, यानी सिर्फ़ पहचाने हुए internet address से login, और two-factor, यानी password के साथ OTP भी।",
+      "G": "[thoughtful] तीसरा: anomaly detection, यानी अजीब pattern पकड़ने वाला system। मान लो एक account रोज़ ten payouts करता है, और अचानक एक घंटे में five hundred। System वहीं रोक दे और इंसान से पूछे। India वाले मामले के बाद Razorpay ने यही checks कड़े किए।",
+      "H": "[warm] Interview में बोलो: test production से पूरी तरह अलग, बाहर से बंद, और हर payout पर anomaly check।",
+      "I": "[curious] अब बताओ: test database में असली customers का data copy करना ठीक है? Comment करो।"
+    }
+  },
+  "hook_type": "company_specific",
+  "company": "Razorpay",
+  "sources": [
+    "https://www.medianama.com/2026/12/223-razorpay-77-cr-hit-breach-india-malaysia/"
+  ],
+  "company_source": "https://www.medianama.com/2026/12/223-razorpay-77-cr-hit-breach-india-malaysia/",
+  "look": "paper and ink (unslop principles by Damir Sokolovsky, CC BY 4.0): paper kit (kit/paper.css, kit/paper.js)"
+}
