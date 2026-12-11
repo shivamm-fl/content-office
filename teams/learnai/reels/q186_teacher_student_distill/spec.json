@@ -1,0 +1,52 @@
+{
+  "tts": "owner_v4",
+  "v4_voice": "Shivam",
+  "audio": "v2",
+  "tone": "calm",
+  "scenes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I"
+  ],
+  "min": {
+    "A": 2.0,
+    "B": 2.0,
+    "C": 2.0,
+    "D": 2.0,
+    "E": 2.0,
+    "F": 2.0,
+    "G": 2.0,
+    "H": 2.0,
+    "I": 2.0
+  },
+  "tail": {},
+  "cues": [],
+  "copy": {
+    "hi": {
+      "A": "[warm, conversational] Atlassian{एटलैसियन} के interview में पूछा गया: model को fast करना है, पर उसकी समझ कम नहीं होनी चाहिए। कैसे करोगे? और teacher-student distillation समझाओ।",
+      "B": "[thoughtful] पहला आसान रास्ता, quantization: model के weights, यानी training में सीखे गए numbers, sixteen bits की जगह four bits में रखो। Model चार गुना हल्का। फिर अपने test सवालों पर दोबारा जाँचो।",
+      "C": "[curious] पर parameters ही कम करने हैं, तो distillation। बड़ा model teacher, छोटा model student। आम training में student को सिर्फ़ answer key मिलती है: ये photo car की है। Teacher ज़्यादा बताता है: car, ninety percent। Garbage truck, बहुत कम। गाजर, लगभग zero।",
+      "D": "[thoughtful] यानी कौन सी गलती समझ में आती है, और कौन सी बेतुकी। Student ये रिश्ते भी सीखता है, इसलिए छोटा होकर भी teacher के पास पहुँच जाता है।",
+      "E": "[curious] पर बड़ा teacher इतना पक्का होता है कि truck और गाजर, दोनों zero जैसे दिखते हैं। इसलिए softmax का temperature बढ़ाते हैं। Softmax यानी वो आख़िरी step, जो scores को probabilities में बदलता है। Temperature बढ़ा, तो probabilities नरम, और छोटे chances भी दिखने लगते हैं। Student इन्हीं से सीखता है, और साथ में सही जवाब से भी।",
+      "F": "[thoughtful] LLM में यही हर अगले word पर होता है। और अगर teacher बस text देता है, जैसे कोई API, तो उससे लाखों जवाब लिखवाओ, और student को उन पर train करो। इसे sequence-level distillation कहते हैं।",
+      "G": "[curious] Qwen{क्वेन} three के छोटे models ऐसे ही बने। Eight billion वाले model को बड़े Qwen{क्वेन} models से distillation मिला, तो math के एक कठिन test पर seventy four point four। Reinforcement learning से, यानी ख़ुद try करके reward से सीखकर, sixty seven point six, और करीब दस गुना ज़्यादा GPU hours।",
+      "H": "[warm, conversational] Interview में बोलो: पहले quantization। Parameters कम करने हैं, तो distillation: छोटा student, बड़े teacher की temperature से नरम की हुई probabilities से सीखता है, सिर्फ़ सही जवाब से नहीं।",
+      "I": "[curious] अब बताओ: temperature बहुत ज़्यादा कर दो, तो teacher की probabilities कैसी दिखेंगी? Comment करो।"
+    }
+  },
+  "hook_type": "company_specific",
+  "company": "Atlassian",
+  "company_source": "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+  "sources": [
+    "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+    "https://arxiv.org/abs/1503.02531",
+    "https://arxiv.org/html/2505.09388"
+  ],
+  "look": "notebook (look kit reel-lab/tools/look_kit, owner approved all six looks 2026-12-09)"
+}

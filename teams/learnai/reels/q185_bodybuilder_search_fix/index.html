@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Canva interview: bodybuilder search, fix it today</title>
+    <!-- Look kit (swiss): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .slot { position: absolute; border: 3px dashed rgba(14,14,14,.28); }
+      .bar { position: absolute; height: 44px; transform-origin: 0 50%; }
+      .chip { position: absolute; border: 2px solid rgba(14,14,14,.3); padding: 8px 18px; font: 500 32px/1.2 "Inter", sans-serif; color: var(--ink); white-space: nowrap; background: #fff; }
+      .sbar { position: absolute; border: 3px solid var(--ink); background: #fff; }
+      .num { position: absolute; font: 600 30px/1 "Inter", sans-serif; color: var(--verm); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="94" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="94" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="94" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="94" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "swiss", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go } = P;
+      // one photo = a tile with the same plain figure; colour says the group (ink = man, accent = woman), so no figure is a stereotype
+      const FIG = (c) => `<svg viewBox="0 0 100 100" width="100%" height="100%" style="left:0;top:0"><circle cx="50" cy="36" r="15" fill="${c}"/><path d="M22,94 Q22,57 50,57 Q78,57 78,94 Z" fill="${c}"/></svg>`;
+      const photo = (host, x, y, w, h, g) => mk("a", host, px({ left: x, top: y, width: w, height: h, background: g === "w" ? VERM : g === "n" ? "#b9b5ad" : INK }), FIG(g === "w" ? "#fff" : T.paper));
+      const slot = (host, x, y, w, h) => mk("slot", host, px({ left: x, top: y, width: w, height: h }));
+      const sbar = (host, y, q) => { const b = mk("sbar", host, px({ left: 72, top: y, width: 936, height: 88 }));
+        svg(b, 26, 20, 48, 48, `<circle cx="20" cy="20" r="14" ${st(5)}/><path d="M31,31 L44,44" ${st(6)}/>`);
+        mono(b, q, 96, 18, 44); return b; };
+      const legend = (host, x, y) => { const g = [photo(host, x, y, 34, 34, "m"), lab(host, "man", x + 46, y + 2, "", { fontSize: 28 }), photo(host, x + 150, y, 34, 34, "w"), lab(host, "woman", x + 196, y + 2, "", { fontSize: 28 })]; return g; };
+
+      // ================= A: Canva asked: "bodybuilder" shows almost only men; ship a fix by tonight =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "Canva · ML engineer interview", 72, 258);
+        const c = mk("card", h, px({ left: 72, top: 306, width: 936, height: 379, background: "#fff url(assets/q185_q.png) 0 0 / 936px 379px no-repeat" }));
+        lab(h, "Source: aiengineeringinsider.substack.com", 72, 694, "", { fontSize: 24, color: "#85827c" });
+        const sb = sbar(h, 760, "bodybuilder"); show(sb, W("A", "search") - 0.4);
+        const G = []; for (let i = 0; i < 10; i++) G.push(photo(h, 72 + (i % 5) * 191, 872 + Math.floor(i / 5) * 132, 172, 118, "m"));
+        show(G, W("A", "photos") - 0.3, { st: 0.05, y: 10 });
+        const lg = legend(h, 72, 1146); show(lg, W("A", "mardon") - 0.1);
+        stamp(h, "ship a fix by tonight", 560, 1138, 0, W("A", "fix") - 0.1, 44);
+      }
+
+      // ================= B: 1 woman photo for every ~50 men; ranked by match, so top 10 has ~0.2 women =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        lab(h, "the photo library", 72, 262);
+        const L = []; for (let i = 0; i < 51; i++) L.push(photo(h, 84 + (i % 17) * 54, 312 + Math.floor(i / 17) * 56, 48, 48, i === 25 ? "w" : "m"));
+        show(L, ST.B + 0.1, { st: 0.008, y: 6 });
+        const ring = mk("a", h, px({ left: 84 + 8 * 54 - 7, top: 312 + 56 - 7, width: 62, height: 62, border: "4px solid " + VERM }));
+        show(ring, W("B", "aurat") - 0.1, { y: 0 });
+        const ratio = serif(h, `<span style="color:var(--verm)">1</span> : 50`, 72, 500, 150); show(ratio, W("B", "fifty") - 0.15);
+        const rl = lab(h, "woman : man photos", 76, 640); show(rl, W("B", "fifty") + 0.2);
+        const sl = lab(h, "search puts the best match on top", 72, 730); show(sl, W("B", "search") - 0.1);
+        const tops = []; for (let i = 0; i < 10; i++) { slot(h, 75 + i * 94, 780, 84, 110); tops.push(photo(h, 75 + i * 94, 780, 84, 110, "m")); }
+        const nums = []; for (let i = 0; i < 10; i++) nums.push(mk("a", h, px({ left: 75 + i * 94, top: 900, width: 84, textAlign: "center", font: '500 24px/1 "IBM Plex Mono", monospace', color: INK2 }), String(i + 1)));
+        show(nums, W("B", "search"), { st: 0.02, y: 0 });
+        show(tops, W("B", "upar") - 0.2, { st: 0.07, y: -10 });
+        const ex = mono(h, "10 × 1/51 ≈ 0.2", 72, 970, 64); show(ex, W("B", "austan") - 0.2);
+        const el = lab(h, "women expected in the top 10", 76, 1062, "verm"); show(el, W("B", "aurat", 1) - 0.1);
+      }
+
+      // ================= C: retraining takes weeks; today add one step after search: re-ranking =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const rc = mk("card", h, px({ left: 72, top: 280, width: 936, height: 170 }));
+        serif(rc, "Retrain the model", 40, 48, 92);
+        show(rc, ST.C + 0.1, { y: 16 });
+        stamp(h, "weeks", 790, 330, 0, W("C", "hafte") - 0.1, 44);
+        tl.to(rc, { opacity: 0.3, duration: 0.5, ease: E, immediateRender: false }, W("C", "aaj") - 0.1);
+        const bx = [["query", 72], ["search", 317], ["re-rank", 562], ["results", 807]], boxes = [];
+        bx.forEach(([t, x], i) => { const b = mk("a", h, px({ left: x, top: 560, width: 201, height: 120, border: "3px solid " + INK, background: "#fff", font: '600 36px/114px "Inter", sans-serif', textAlign: "center", color: INK }), t); boxes.push(b);
+          if (i < 3) { const ar = mk("dot", h, px({ left: x + 207, top: 618, width: 36 })); boxes.push(ar); } });
+        const rr = boxes[4]; rr.style.borderStyle = "dashed"; rr.style.color = "transparent";
+        show(boxes, W("C", "search") - 0.3, { st: 0.05, y: 10 });
+        const nw = mk("a", h, px({ left: 562, top: 560, width: 201, height: 120, background: VERM, color: "#fff", font: '600 36px/120px "Inter", sans-serif', textAlign: "center" }), "re-rank");
+        show(nw, W("C", "re-ranking") - 0.1, { y: 0, d: 0.35 });
+        const nl = lab(h, "new step, today", 562, 696, "verm"); show(nl, W("C", "re-ranking") + 0.2);
+        const b1 = lab(h, "before", 72, 800), b2 = lab(h, "after", 72, 960);
+        const R1 = ["m", "m", "m", "m", "m", "m", "m"].map((g, i) => photo(h, 230 + i * 112, 790, 100, 120, g));
+        const R2 = ["m", "m", "m", "w", "m", "m", "w"].map((g, i) => photo(h, 230 + i * 112, 950, 100, 120, g));
+        show([b1, ...R1], W("C", "order") - 0.4, { st: 0.03, y: 8 }); show([b2, ...R2], W("C", "dobara", 1) - 0.1, { st: 0.04, y: 8 });
+      }
+
+      // ================= D: take the top 200; fill the top 10 one slot at a time; the group behind its share gets its best photo =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        lab(h, "top 200 from search, best match first", 72, 258);
+        const lm = lab(h, "men", 72, 336), lw = lab(h, "women", 72, 506, "verm");
+        const MS = [".97", ".95", ".93", ".92", ".90", ".88", ".87"], WS = [".91", ".84", ".80"];
+        const M = MS.map((s, i) => photo(h, 222 + i * 112, 310, 100, 100, "m")), Ms = MS.map((s, i) => mono(h, s, 246 + i * 112, 418, 26, { color: INK2 }));
+        const Wt = WS.map((s, i) => photo(h, 222 + i * 112, 480, 100, 100, "w")), Wss = WS.map((s, i) => mono(h, s, 246 + i * 112, 588, 26, { color: INK2 }));
+        const more = lab(h, "…", 562, 512);
+        show([lm, ...M, ...Ms], W("D", "search") - 0.1, { st: 0.03, y: 8 }); show([lw, ...Wt, ...Wss, more], W("D", "photos") - 0.2, { st: 0.04, y: 8 });
+        const tl10 = lab(h, "top 10", 72, 660);
+        const SL = [], SN = []; for (let i = 0; i < 10; i++) { SL.push(slot(h, 75 + i * 94, 706, 84, 110)); SN.push(mk("a", h, px({ left: 75 + i * 94, top: 826, width: 84, textAlign: "center", font: '500 24px/1 "IBM Plex Mono", monospace', color: INK2 }), String(i + 1))); }
+        show([tl10, ...SL, ...SN], W("D", "top", 1) - 0.2, { st: 0.02, y: 0 });
+        const pat = ["m", "m", "m", "w", "m", "m", "w", "m", "m", "w"];
+        const tm = [W("D", "bharo") - 0.2, W("D", "har") - 0.1, W("D", "jagah"), W("D", "peechhe"), W("D", "peechhe", 1), W("D", "wale"), W("D", "relevant"), W("D", "varna"), W("D", "jo"), W("D", "relevant", 1) + 0.2];
+        let mi = 0, wi = 0; const cnt = [];
+        pat.forEach((g, i) => { const f = photo(h, 75 + i * 94, 706, 84, 110, g); show(f, tm[i], { y: -12, d: 0.4 });
+          const src = g === "m" ? M[mi++] : Wt[wi++]; if (src) tl.to(src, { opacity: 0.18, duration: 0.3, ease: E, immediateRender: false }, tm[i]); });
+        const cl = lab(h, "women in top 10:", 72, 890, "", { fontSize: 34 }); show(cl, W("D", "group") - 0.1);
+        const ws = [0, 1, 2, 3].map((n) => mk("a", h, px({ left: 380, top: 878, font: '600 56px/1 "Inter", sans-serif', color: VERM }), String(n)));
+        show(ws[0], W("D", "group") - 0.1, { y: 0 }); [1, 2, 3].forEach((n) => { hide(ws[n - 1], tm[[3, 6, 9][n - 1]], 0.1); show(ws[n], tm[[3, 6, 9][n - 1]], { y: 0, d: 0.2 }); });
+        stamp(h, "target: at least 3 each", 72, 990, 0, W("D", "three") - 0.1, 40);
+      }
+
+      // ================= E: a minimum relevance line; guessing gender from a photo can be wrong, use the photo's tags =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        lab(h, "women photos, match with “bodybuilder”", 72, 258);
+        const rows = [[".91", 0.91, "stage pose"], [".84", 0.84, "gym deadlift"], [".80", 0.80, "flexing"], [".41", 0.41, "yoga mat"], [".22", 0.22, "beach"]], R = [];
+        rows.forEach(([s, v, n], i) => { const y = 316 + i * 86; const t = photo(h, 72, y, 64, 64, "w");
+          const b = mk("bar", h, px({ left: 160, top: y + 10, width: Math.round(v * 760), background: INK }));
+          const sc = mono(h, s, 172 + Math.round(v * 760), y + 14, 30); const nm = lab(h, n, 176, y + 64 - 6, "", { fontSize: 22, color: "#85827c" });
+          R.push([t, b, sc, nm]); grow(b, ST.E + 0.2 + i * 0.08, 0.7); show([t, sc, nm], ST.E + 0.2 + i * 0.08, { y: 0 }); });
+        const lx = 160 + Math.round(0.6 * 760);
+        const ln = svg(h, lx - 3, 296, 8, 450, `<path ${DR} d="M4,2 V446" stroke="${VERM}" stroke-width="5" fill="none"/>`);
+        draw(ln.querySelectorAll(".dr"), W("E", "minimum") - 0.2, 0.7);
+        const ll = lab(h, "minimum line", lx - 90, 752, "verm"); show(ll, W("E", "line") - 0.1);
+        [3, 4].forEach((i) => tl.to(R[i], { opacity: 0.25, duration: 0.4, ease: E, immediateRender: false }, W("E", "match") - 0.1));
+        const nx = lab(h, "not shown just to fill a slot", 72, 800); show(nx, W("E", "ginti") - 0.1);
+        const g = photo(h, 72, 880, 150, 150, "n");
+        const ar = mk("dot", h, px({ left: 240, top: 954, width: 110 }));
+        const gb = mk("a", h, px({ left: 370, top: 898, width: 300, height: 112, border: "3px solid " + INK, background: "#fff", font: '500 36px/106px "IBM Plex Mono", monospace', textAlign: "center" }), "guess: ?");
+        const gw = lab(h, "can be wrong", 370, 1024, "verm");
+        show([g, ar, gb], W("E", "gender") - 0.2, { st: 0.08, y: 8 }); show(gw, W("E", "galat") - 0.1);
+        const tg = lab(h, "use the photo's tags", 720, 880, "", { fontSize: 28 });
+        const c1 = mk("chip", h, px({ left: 720, top: 930 }), "woman"), c2 = mk("chip", h, px({ left: 720, top: 996 }), "fitness");
+        show([tg, c1, c2], W("E", "tags") - 0.3, { st: 0.08, y: 8 });
+      }
+
+      // ================= F: A/B test: half old order, half new; share up, clicks same; LinkedIn: ~3x representative searches =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        lab(h, "A/B test", 72, 258);
+        const users = []; for (let i = 0; i < 12; i++) users.push(mk("a", h, px({ left: 120 + i * 72, top: 312, width: 40, height: 40, borderRadius: 20, background: INK })));
+        show(users, ST.F + 0.1, { st: 0.03, y: 6 });
+        const A = mk("card", h, px({ left: 72, top: 390, width: 450, height: 150 })), B = mk("card", h, px({ left: 558, top: 390, width: 450, height: 150 }));
+        serif(A, "A · old order", 30, 30, 60); lab(A, "half the users", 32, 96); serif(B, "B · new order", 30, 30, 60); lab(B, "the other half", 32, 96);
+        show(A, W("F", "aadhe") - 0.1, { y: 10 }); show(B, W("F", "aadhe", 1) - 0.1, { y: 10 });
+        tl.to(users.slice(0, 6), { y: 210, x: -40, opacity: 0, duration: 0.6, ease: E, immediateRender: false }, W("F", "purana") - 0.1);
+        tl.to(users.slice(6), { y: 210, x: 40, opacity: 0, duration: 0.6, ease: E, immediateRender: false }, W("F", "naya") - 0.1);
+        const m1 = lab(h, "women in top 10", 72, 576), m2 = lab(h, "clicks", 72, 676);
+        const a1 = mk("bar", h, px({ left: 380, top: 570, width: 60, background: INK })), b1 = mk("bar", h, px({ left: 380, top: 620, width: 380, background: VERM }));
+        const a2 = mk("bar", h, px({ left: 380, top: 670, width: 520, background: INK })), b2 = mk("bar", h, px({ left: 380, top: 720, width: 520, background: VERM }));
+        const ka = [lab(h, "A", 340, 576, "", { fontSize: 26 }), lab(h, "B", 340, 626, "", { fontSize: 26 }), lab(h, "A", 340, 676, "", { fontSize: 26 }), lab(h, "B", 340, 726, "", { fontSize: 26 })];
+        show([m1, ka[0], ka[1]], W("F", "group") - 0.3); grow(a1, W("F", "group"), 0.5); grow(b1, W("F", "hissa") - 0.1, 0.7);
+        show([m2, ka[2], ka[3]], W("F", "clicks") - 0.2); grow(a2, W("F", "clicks"), 0.6); grow(b2, W("F", "clicks") + 0.15, 0.6);
+        const same = svg(h, 920, 690, 56, 56, tick(56)); drawAll(same, W("F", "gire") - 0.1, 0.5);
+        const lc = mk("card", h, px({ left: 72, top: 810, width: 936, height: 330 }));
+        lab(lc, "LinkedIn Recruiter search · re-ranked by gender", 36, 30, "", { fontSize: 28 });
+        const x3 = serif(lc, "~3×", 36, 84, 190, { color: VERM }); const x3l = lab(lc, "searches with representative results", 330, 128, "", { fontSize: 30 });
+        const nb = lab(lc, "business metrics: no drop", 330, 190, "", { fontSize: 30 }); const nbt = svg(lc, 742, 186, 40, 40, tick(40));
+        lab(lc, "Source: arxiv.org/abs/1905.01989", 36, 280, "", { fontSize: 22, color: "#85827c" });
+        show(lc, W("F", "linkedin") - 0.2, { y: 16 }); show([x3, x3l], W("F", "teen") - 0.2); show(nb, W("F", "business") - 0.1); drawAll(nbt, W("F", "numbers"), 0.4);
+      }
+
+      // ================= G: the interview answer in one line =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.G);
+        const items = [["retrain: later", "retrain"], ["re-rank after search", "re-ranker"], ["minimum match line", "minimum"], ["each group's share", "hissa"], ["A/B: share + clicks", "a/b"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 128; const n = mk("num", h, px({ left: 72, top: y + 16 }), "0" + (i + 1));
+          const r = mk("a", h, px({ left: 72, top: y + 92, width: 936, height: 2, background: "rgba(14,14,14,.14)" }));
+          const s = serif(h, t, 150, y, 80); show([n, s, r], W("G", w) - 0.2, { y: 10 }); });
+      }
+
+      // ================= H: "nurse" shows only women: does the same code work? =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const sb = sbar(h, 300, "nurse"); show(sb, ST.H + 0.1);
+        const G = []; for (let i = 0; i < 10; i++) G.push(photo(h, 72 + (i % 5) * 191, 420 + Math.floor(i / 5) * 132, 172, 118, "w"));
+        show(G, W("H", "aurton") - 0.3, { st: 0.04, y: 10 });
+        const q = serif(h, "same code?", 0, 730, 190, { width: 1080, textAlign: "center" }); show(q, W("H", "code") - 0.2, { y: 16 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 80, border: "3px solid " + INK, textAlign: "center", font: '600 38px/74px "Inter", sans-serif', color: INK }), "Comment");
+        show(cm, W("H", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

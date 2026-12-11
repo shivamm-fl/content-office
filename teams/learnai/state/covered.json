@@ -1767,6 +1767,43 @@
         "https://i10x.ai/news/ai-coding-agent-prompt-injection-fake-backup-skill-git-push-531-domains",
         "https://x.com/Unit42_Intel/status/2129991885393436913"
       ]
+    },
+    {
+      "id": "q185",
+      "day": null,
+      "title": "Canva: 'bodybuilder' search shows only men, ship a fix today",
+      "track": "interview",
+      "status": "built",
+      "production_date_ist": "2026-12-11",
+      "owner_approved": false,
+      "hook_type": "company_specific",
+      "company": "Canva",
+      "company_source": "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+      "question_no": "081",
+      "topic": "Candidate-reported Canva Senior ML Engineer question (Sydney, 2025): image results for 'bodybuilder' are skewed by gender because the library holds ~50 male images per female one; ship a general mitigation by end of day, write the re-ranking, say how to measure it. Answer: ranking by match puts ~0.2 women in the top 10 (10 x 1/51); retrain later, today add a re-ranker after search: take the top 200, fill the top 10 slot by slot, the group behind its target share (e.g. at least 3 each) gets its best photo, never below a minimum relevance line; gender guessed from a photo can be wrong, use the photo's tags; A/B test on each group's share and clicks. LinkedIn Recruiter (arXiv 1905.01989): nearly 3x searches with representative results, business metrics unaffected. Owner asked 2026-12-11 ('2 achhe interview question reels bana'); state/scripts/q185.txt. Swiss look (look kit).",
+      "sources": [
+        "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+        "https://arxiv.org/abs/1905.01989"
+      ]
+    },
+    {
+      "id": "q186",
+      "day": null,
+      "title": "Atlassian: faster model without losing much, teacher-student distillation",
+      "track": "interview",
+      "status": "built",
+      "production_date_ist": "2026-12-11",
+      "owner_approved": false,
+      "hook_type": "company_specific",
+      "company": "Atlassian",
+      "company_source": "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+      "question_no": "082",
+      "topic": "Candidate-reported Atlassian Senior ML Engineer question (2025): reduce model latency by reducing parameters or other means without significant information loss; how does teacher-student distillation work? Answer: quantization first (16 to 4 bits, 4x lighter, re-test); distillation: the student learns the teacher's full probabilities (car .90, truck small, carrot ~0: BMW / garbage truck / carrot example from Hinton, Vinyals, Dean 2015), softened by a higher softmax temperature, plus the true labels; LLMs per next token, or sequence-level distillation on teacher-written answers for a text-only teacher. Qwen3-8B (arXiv 2505.09388, Table 21): on-policy distillation 74.4 vs RL 67.6 on AIME'24 at 1,800 vs 17,920 GPU hours. 'Atlassian' sent as Devanagari for the voice. Owner asked 2026-12-11; state/scripts/q186.txt. Notebook look (look kit).",
+      "sources": [
+        "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+        "https://arxiv.org/abs/1503.02531",
+        "https://arxiv.org/html/2505.09388"
+      ]
     }
   ]
 }

@@ -1,0 +1,10 @@
+Faster model without losing much: teacher-student distillation (Atlassian ML interview)
+
+A candidate-reported Atlassian ML engineer question: how do you reduce model latency by reducing parameters or other means without significant information loss, and how does teacher-student distillation work? First, quantization: store weights in 4 bits instead of 16, a 4x smaller model, then re-test on your own evals. To cut parameters, distil: a small student learns from the big teacher's full probability distribution (soft targets), not only the hard label. Those probabilities show which mistakes are reasonable (a BMW is far more likely to be mistaken for a garbage truck than for a carrot). Raising the softmax temperature softens the distribution so the small chances become visible; the student matches it at the same temperature and also learns from the true labels. For LLMs this happens per next token, or, with a text-only teacher, by training on many teacher-written answers (sequence-level distillation). Qwen3-8B with on-policy distillation scored 74.4 on AIME'24 versus 67.6 with reinforcement learning, using about 1/10 of the GPU hours (1,800 vs 17,920).
+
+Sources:
+https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview
+https://arxiv.org/abs/1503.02531
+https://arxiv.org/abs/2505.09388
+
+AI-assisted visuals and narration.

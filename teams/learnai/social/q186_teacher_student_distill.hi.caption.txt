@@ -1,0 +1,17 @@
+Atlassian ke interview mein poocha gaya: model fast karna hai, par uski samajh kam na ho. Kaise? Distillation samjhao.
+
+Pehla aasaan raasta, quantization: model ke weights (training mein seekhe gaye numbers) 16 bits ki jagah 4 bits mein rakho. Model 4 guna halka. Phir apne test sawalon par dobara jaancho.
+
+Parameters hi kam karne hain to distillation. Bada model teacher, chhota model student. Aam training mein student ko sirf answer key milti hai: ye photo car ki hai. Teacher zyada batata hai: car 90%, garbage truck bahut kam, gaajar lagbhag zero. Yaani kaun si galti samajh mein aati hai aur kaun si betuki. Student ye rishte bhi seekhta hai, isliye chhota hokar bhi teacher ke paas pahunch jata hai.
+
+Temperature: bada teacher itna pakka hota hai ki truck aur gaajar dono zero jaise dikhte hain. Isliye softmax (wo aakhiri step jo scores ko probabilities mein badalta hai) ka temperature badhate hain. Probabilities naram ho jaati hain, chhote chances dikhne lagte hain. Student inhi se seekhta hai, aur saath mein sahi jawab se bhi.
+
+LLM mein ye har agle word par hota hai. Teacher sirf text deta hai (jaise koi API)? To usse laakhon jawab likhwao aur student ko un par train karo: sequence-level distillation.
+
+Qwen3 ke chhote models aise hi bane. Qwen3-8B: distillation se AIME 2024 math test par 74.4, reinforcement learning se 67.6, aur RL mein karib 10 guna zyada GPU hours (17,920 vs 1,800).
+
+Interview mein bolo: pehle quantization. Parameters kam karne hain to distillation: chhota student, bade teacher ki temperature se naram ki hui probabilities se seekhta hai, sirf sahi jawab se nahi.
+
+Ab batao: temperature bahut zyada kar do, to teacher ki probabilities kaisi dikhengi? Comment karo.
+
+Sawal: AI Engineering Insider (candidate-reported). Sources: Hinton, Vinyals, Dean, Distilling the Knowledge in a Neural Network (2015); Qwen3 technical report (2025).
