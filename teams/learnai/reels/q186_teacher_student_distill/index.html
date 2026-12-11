@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Atlassian interview: faster model, teacher-student distillation</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 44px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 32px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="116" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="116" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="116" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="116" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      // a model = a box of neuron dots; size says big or small
+      const net = (w, h, cols, rows) => { let s = `<rect ${DR} x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16" fill="#fff" stroke="${INK}" stroke-width="5"/>`;
+        for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<circle cx="${(w / (cols + 1)) * (i + 1)}" cy="${(h / (rows + 1)) * (j + 1)}" r="${Math.min(w / cols, h / rows) * 0.16}" fill="${INK}"/>`;
+        return s; };
+      const car = (c) => `<path ${DR} d="M10,62 L10,44 Q12,36 22,34 L48,30 L66,12 Q70,8 78,8 L132,8 Q140,8 146,14 L166,32 L196,38 Q206,40 206,50 L206,62 Z" fill="#fff" stroke="${c || INK}" stroke-width="5" stroke-linejoin="round"/>
+        <circle ${DR} cx="52" cy="66" r="16" fill="#fff" stroke="${c || INK}" stroke-width="5"/><circle ${DR} cx="164" cy="66" r="16" fill="#fff" stroke="${c || INK}" stroke-width="5"/>`;
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+
+      // ================= A: Atlassian asked: make the model fast without losing much understanding; explain teacher-student distillation =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "Atlassian · ML engineer interview", 72, 252, "", { fontSize: 36 });
+        mk("card", h, px({ left: 72, top: 316, width: 936, height: 300, background: "#fff url(assets/q186_q.png) 0 0 / 936px 300px no-repeat" }));
+        lab(h, "Source: aiengineeringinsider.substack.com", 72, 624, "", { fontSize: 24, color: "#7a7f98" });
+        const l1 = lab(h, "speed", 72, 712), l2 = lab(h, "understanding", 72, 800);
+        const b1 = bar(h, 360, 722, 600, VERM), b2 = bar(h, 360, 810, 600, INK);
+        gsap.set(b1, { scaleX: 0.25 });
+        show([l1, b1, l2, b2], W("A", "model") - 0.2, { st: 0.06, y: 8 });
+        tl.to(b1, { scaleX: 1, duration: 0.9, ease: E, immediateRender: false }, W("A", "fast") - 0.1);
+        stamp(h, "keep it", 760, 860, -3, W("A", "samajh") - 0.1, 44);
+        const tb = svg(h, 150, 940, 300, 190, net(300, 190, 6, 4)), sb = svg(h, 720, 990, 150, 95, net(150, 95, 3, 2));
+        const ar = mk("dot", h, px({ left: 480, top: 1035, width: 210 }));
+        const tlb = lab(h, "teacher", 230, 1134, "", { fontSize: 34 }), slb = lab(h, "student", 730, 1094, "", { fontSize: 34 });
+        drawAll(tb, W("A", "teacher-student") - 0.3, 0.6); drawAll(sb, W("A", "teacher-student") + 0.1, 0.5); grow(ar, W("A", "teacher-student"), 0.6); show([tlb, slb], W("A", "distillation") - 0.1);
+      }
+
+      // ================= B: quantization: weights from 16 bits to 4 bits, model 4x lighter; then re-test =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "Quantization", 72, 258, 110); show(hd, W("B", "quantization") - 0.3);
+        const wl = lab(h, "weights = numbers the model learned", 72, 400, "", { fontSize: 34 }); show(wl, W("B", "weights") - 0.2);
+        const WV = ["0.81", "-0.33", "1.27", "0.05", "-0.92", "0.44", "0.18", "-1.06"], WG = [];
+        WV.forEach((v, i) => WG.push(mk("chip", h, px({ left: 72 + (i % 4) * 234, top: 470 + Math.floor(i / 4) * 78, width: 210, textAlign: "center" }), v)));
+        show(WG, W("B", "weights") + 0.1, { st: 0.04, y: 8 });
+        tl.to(WG.slice(1), { opacity: 0.25, duration: 0.4, ease: E, immediateRender: false }, W("B", "sixteen") - 0.2);
+        const c16 = [], c4 = []; const B16 = "0011101010000110", B4 = "0110";
+        for (let i = 0; i < 16; i++) c16.push(mk("cell", h, px({ left: 72 + i * 58, top: 680 }), B16[i]));
+        for (let i = 0; i < 4; i++) c4.push(mk("cell", h, px({ left: 72 + i * 58, top: 800, borderColor: VERM, color: VERM }), B4[i]));
+        const l16 = lab(h, "16 bits", 72, 744, "", { fontSize: 32 }), l4 = lab(h, "4 bits", 72, 864, "verm", { fontSize: 32 });
+        show([...c16, l16], W("B", "sixteen") - 0.1, { st: 0.02, y: 0 }); show([...c4, l4], W("B", "four") - 0.1, { st: 0.05, y: 0 });
+        const m1 = lab(h, "model", 72, 940, "", { fontSize: 32 }); const mb1 = bar(h, 220, 950, 760, INK), mb2 = bar(h, 220, 1010, 190, VERM);
+        show(m1, W("B", "model", 1) - 0.2); grow(mb1, W("B", "model", 1) - 0.1, 0.5); grow(mb2, W("B", "chaar") - 0.1, 0.6);
+        stamp(h, "4× lighter", 470, 1000, -2, W("B", "halka") - 0.2, 44);
+        const tq = lab(h, "then re-test on your own questions", 72, 1110, "", { fontSize: 34 }); show(tq, W("B", "test") - 0.2);
+      }
+
+      // ================= C: distillation: big teacher, small student; answer key says "car"; the teacher gives car .90, truck small, carrot ~0 =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Distillation", 72, 258, 110); show(hd, W("C", "distillation") - 0.3);
+        const tb = svg(h, 72, 400, 330, 190, net(330, 190, 7, 4)), sb = svg(h, 640, 450, 160, 96, net(160, 96, 3, 2));
+        const ar = mk("dot", h, px({ left: 430, top: 496, width: 180 }));
+        const tlb = lab(h, "teacher: big model", 72, 600, "", { fontSize: 34 }), slb = lab(h, "student: small model", 600, 560, "", { fontSize: 34 });
+        drawAll(tb, W("C", "teacher") - 0.4, 0.6); show(tlb, W("C", "teacher") - 0.1); drawAll(sb, W("C", "student") - 0.3, 0.5); grow(ar, W("C", "chhota") - 0.1, 0.5); show(slb, W("C", "student") - 0.1);
+        const kc = mk("card", h, px({ left: 72, top: 680, width: 450, height: 460 })), tc = mk("card", h, px({ left: 558, top: 680, width: 450, height: 460 }));
+        lab(kc, "answer key", 28, 18); lab(tc, "teacher says", 28, 18, "verm");
+        svg(kc, 120, 92, 216, 84, car()); svg(tc, 120, 92, 216, 84, car());
+        const rowsK = [["car", 1], ["garbage truck", 0], ["carrot", 0]], rowsT = [["car", 0.9, ".90"], ["garbage truck", 0.08, "small"], ["carrot", 0.006, "≈ 0"]];
+        const KB = [], TB = [], TN = [];
+        rowsK.forEach(([n, v], i) => { const y = 210 + i * 80; lab(kc, n, 28, y, "", { fontSize: 30 }); const b = bar(kc, 28, y + 40, Math.max(4, Math.round(v * 300)), INK); b.style.height = "22px"; KB.push(b);
+          mono(kc, v ? "1" : "0", 350, y + 34, 30); });
+        rowsT.forEach(([n, v, s], i) => { const y = 210 + i * 80; lab(tc, n, 28, y, "", { fontSize: 30 }); const b = bar(tc, 28, y + 40, Math.max(4, Math.round(v * 300)), VERM); b.style.height = "22px"; TB.push(b);
+          TN.push(mono(tc, s, 350, y + 34, 30)); });
+        show(kc, W("C", "answer") - 0.3, { y: 14 }); show(tc, W("C", "teacher", 1) - 0.2, { y: 14 });
+        hidden(TB); hidden(TN); [W("C", "car", 1), W("C", "garbage"), W("C", "gaajar")].forEach((t, i) => { show(TB[i], t - 0.1, { y: 0, d: 0.3 }); show(TN[i], t + 0.1, { y: 0, d: 0.3 }); });
+      }
+
+      // ================= D: which mistake makes sense and which is absurd; the student learns these relations too =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const c1 = svg(h, 100, 330, 216, 84, car());
+        const tr = mk("box", h, px({ left: 560, top: 300, width: 300, height: 120, font: '700 54px/112px "Caveat", cursive' }), "truck");
+        const ca = mk("box", h, px({ left: 640, top: 700, width: 300, height: 120, font: '700 54px/112px "Caveat", cursive', borderStyle: "dashed" }), "carrot");
+        const l1 = svg(h, 320, 350, 240, 30, `<path ${DR} d="M4,15 H236" ${st(7, INK)}/>`);
+        const l2 = svg(h, 250, 420, 400, 340, `<path ${DR} d="M10,10 L390,330" ${st(3, INK2)} stroke-dasharray="1"/>`);
+        const s1 = lab(h, "makes sense", 340, 392, "", { fontSize: 36 }), s2 = lab(h, "absurd", 250, 640, "verm", { fontSize: 40 });
+        drawAll(c1, ST.D + 0.1, 0.6); show(tr, W("D", "galti") - 0.2, { y: 0 }); drawAll(l1, W("D", "samajh") - 0.1, 0.5); show(s1, W("D", "aati") - 0.1);
+        show(ca, W("D", "kaun", 1) - 0.1, { y: 0 }); drawAll(l2, W("D", "betuki") - 0.2, 0.6); show(s2, W("D", "betuki"));
+        const rl = lab(h, "the student learns this map too", 72, 880, "", { fontSize: 38 }); show(rl, W("D", "rishte") - 0.2);
+        const t1 = lab(h, "teacher", 72, 960, "", { fontSize: 34 }), t2 = lab(h, "student", 72, 1040, "", { fontSize: 34 });
+        const q1 = bar(h, 260, 970, 700, INK), q2 = bar(h, 260, 1050, 640, VERM);
+        show([t1, t2], W("D", "chhota") - 0.2); grow(q1, W("D", "chhota") - 0.1, 0.6); grow(q2, W("D", "teacher") - 0.2, 0.8);
+        const ql = lab(h, "close, with fewer parameters", 600, 1100, "", { fontSize: 30 }); show(ql, W("D", "pahunch") - 0.1);
+      }
+
+      // ================= E: temperature: at T=1 the teacher is so sure the small ones look like 0; raise T in softmax, the probabilities soften =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "Temperature", 72, 258, 110); show(hd, ST.E + 0.1);
+        // example scores 9, 4, 0: softmax at T=1 -> .992 .0067 .0001; at T=4 -> .72 .21 .08 (computed)
+        const sl = lab(h, "scores", 72, 410, "", { fontSize: 34 });
+        const SC = [["car", "9"], ["truck", "4"], ["carrot", "0"]].map(([n, v], i) => mk("chip", h, px({ left: 72, top: 470 + i * 110, width: 210 }), `${n} <b style="color:${VERM}">${v}</b>`));
+        const sm = mk("box", h, px({ left: 330, top: 548, width: 220, height: 120, font: '400 38px/112px "IBM Plex Mono", monospace' }), "softmax");
+        const a1 = mk("dot", h, px({ left: 290, top: 606, width: 34 })), a2 = mk("dot", h, px({ left: 556, top: 606, width: 34 }));
+        const pl = lab(h, "probabilities", 600, 410, "", { fontSize: 34 });
+        const PB = [], PN = []; const V1 = [0.992, 0.0067, 0.0001], V4 = [0.72, 0.21, 0.08], L1 = [".99", ".007", ".0001"], L4 = [".72", ".21", ".08"];
+        ["car", "truck", "carrot"].forEach((n, i) => { const y = 470 + i * 110; lab(h, n, 600, y, "", { fontSize: 30 }).style.opacity = 1;
+          const b = bar(h, 600, y + 46, 320, i ? VERM : INK); b.style.height = "30px"; gsap.set(b, { scaleX: Math.max(0.012, V1[i]) }); PB.push(b);
+          PN.push([mono(h, L1[i], 930, y + 44, 30), mono(h, L4[i], 930, y + 44, 30)]); });
+        const lbls = [...h.querySelectorAll(".lab")].slice(-3);
+        show([pl, ...lbls, ...PB, ...PN.map((p) => p[0])], W("E", "teacher") - 0.2, { st: 0.04, y: 8 });
+        const zl = lab(h, "look like 0", 800, 760, "verm", { fontSize: 34 }); show(zl, W("E", "zero") - 0.1);
+        const tk = mk("a", h, px({ left: 330, top: 700, font: '400 40px/1 "IBM Plex Mono", monospace', color: VERM }), "T = 1"), tk4 = mk("a", h, px({ left: 330, top: 700, font: '400 40px/1 "IBM Plex Mono", monospace', color: VERM }), "T = 4");
+        show(tk, W("E", "temperature") - 0.1, { y: 0 });
+        show([sl, ...SC, a1, sm, a2], W("E", "softmax", 1) - 0.2, { st: 0.05, y: 8 });
+        const tT = W("E", "temperature", 1) - 0.1;
+        hide(tk, tT, 0.2); show(tk4, tT, { y: 0, d: 0.3 }); hide(zl, tT, 0.3);
+        PB.forEach((b, i) => tl.to(b, { scaleX: V4[i], duration: 1.2, ease: E, immediateRender: false }, tT + 0.2));
+        PN.forEach((p) => { hide(p[0], tT + 0.2, 0.2); show(p[1], tT + 0.5, { y: 0, d: 0.3 }); });
+        const sf = lab(h, "softer: small chances show", 600, 790, "", { fontSize: 32 }); show(sf, W("E", "chhote") - 0.2);
+        const st1 = mk("chip", h, px({ left: 72, top: 900 }), "teacher at T = 4"), st2 = mk("chip", h, px({ left: 72, top: 1010 }), "answer key: car");
+        const sb = svg(h, 760, 930, 170, 100, net(170, 100, 3, 2)); const sbl = lab(h, "student", 790, 1040, "", { fontSize: 32 });
+        const ar1 = mk("dot", h, px({ left: 450, top: 930, width: 290 })), ar2 = mk("dot", h, px({ left: 420, top: 1040, width: 320 }));
+        show([st1, sbl], W("E", "student") - 0.2); drawAll(sb, W("E", "student") - 0.1, 0.5); grow(ar1, W("E", "seekhta") - 0.1, 0.6);
+        show(st2, W("E", "sahi") - 0.2); grow(ar2, W("E", "jawab") - 0.1, 0.6);
+      }
+
+      // ================= F: in an LLM this happens for every next word; a text-only teacher: have it write lakhs of answers, train on them =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const pr = mono(h, "I want to learn ___", 72, 280, 52); show(pr, ST.F + 0.1);
+        const NW = [["AI", 0.41], ["coding", 0.22], ["Python", 0.14], ["Hindi", 0.05]], NB = [];
+        NW.forEach(([w, v], i) => { const y = 380 + i * 70; const l = lab(h, w, 72, y, "", { fontSize: 34 }); const b = bar(h, 260, y + 8, Math.round(v * 1500), i ? VERM : INK); b.style.height = "30px";
+          const n = mono(h, String(v).replace("0.", "."), 280 + Math.round(v * 1500), y + 6, 30); NB.push(l, b, n); });
+        show(NB, W("F", "word") - 0.3, { st: 0.04, y: 6 });
+        const nl = lab(h, "next word, with chances", 72, 664, "", { fontSize: 34 }); show(nl, W("F", "hota") - 0.1);
+        const api = mk("box", h, px({ left: 72, top: 760, width: 260, height: 130, font: '400 40px/122px "IBM Plex Mono", monospace' }), "API");
+        const out = mk("chip", h, px({ left: 380, top: 796 }), "“I want to learn AI”");
+        const np = lab(h, "text only, no chances", 380, 870, "verm", { fontSize: 32 });
+        show(api, W("F", "teacher") - 0.1, { y: 8 }); show(out, W("F", "text") - 0.1, { y: 8 }); show(np, W("F", "deta") - 0.1);
+        const ST2 = []; for (let i = 0; i < 6; i++) ST2.push(mk("a", h, px({ left: 72 + i * 16, top: 930 + i * 14, width: 300, height: 110, background: "#fff", border: "3px solid " + INK, borderRadius: "8px" })));
+        const sl = lab(h, "lakhs of answers", 72, 1150, "", { fontSize: 32 });
+        show(ST2, W("F", "laakhon") - 0.2, { st: 0.05, y: 10 }); show(sl, W("F", "jawab") - 0.1);
+        const ar = mk("dot", h, px({ left: 470, top: 1030, width: 220 })); grow(ar, W("F", "train") - 0.3, 0.5);
+        const sb = svg(h, 720, 980, 170, 100, net(170, 100, 3, 2)); drawAll(sb, W("F", "student") - 0.1, 0.5);
+        stamp(h, "sequence-level distillation", 470, 1100, -2, W("F", "sequence-level") - 0.1, 36);
+      }
+
+      // ================= G: Qwen3-8B: distillation 74.4 vs reinforcement learning 67.6, and ~10x more GPU hours =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "Qwen3 · 8B model", 72, 258, 100); show(hd, ST.G + 0.1);
+        const ml = lab(h, "hard math test (AIME 2024)", 72, 400, "", { fontSize: 34 }); show(ml, W("G", "math") - 0.2);
+        const d1 = lab(h, "distillation", 72, 470, "", { fontSize: 34 }), r1 = lab(h, "reinforcement learning", 72, 570, "", { fontSize: 34 });
+        const db = bar(h, 72, 520, Math.round(74.4 * 10), VERM), rb = bar(h, 72, 620, Math.round(67.6 * 10), INK);
+        const dn = mono(h, "74.4", 72 + 744 + 16, 518, 40), rn = mono(h, "67.6", 72 + 676 + 16, 618, 40);
+        show(d1, W("G", "distillation") - 0.2); grow(db, W("G", "seventy") - 0.3, 0.8); show(dn, W("G", "point") - 0.2, { y: 0 });
+        show(r1, W("G", "reinforcement") - 0.2); grow(rb, W("G", "sixty") - 0.3, 0.8); show(rn, W("G", "point", 1) - 0.2, { y: 0 });
+        const gl = lab(h, "GPU hours", 72, 730, "", { fontSize: 34 }); show(gl, W("G", "das") - 0.5);
+        const g1 = bar(h, 72, 790, 72, VERM), g2 = bar(h, 72, 860, 716, INK);
+        const gn1 = mono(h, "1,800", 160, 788, 36), gn2 = mono(h, "17,920", 804, 858, 36);
+        grow(g1, W("G", "das") - 0.4, 0.5); show(gn1, W("G", "das") - 0.2, { y: 0 }); grow(g2, W("G", "das") - 0.1, 0.9); show(gn2, W("G", "guna") + 0.2, { y: 0 });
+        stamp(h, "~10× more GPU time", 420, 940, -2, W("G", "zyada") - 0.1, 44);
+        lab(h, "Source: Qwen3 technical report, arxiv.org/abs/2505.09388", 72, 1090, "", { fontSize: 24, color: "#7a7f98" });
+      }
+
+      // ================= H: the interview answer =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.H);
+        const items = [["quantization first", "quantization"], ["fewer parameters: distillation", "distillation"], ["learn the teacher's soft chances (T)", "temperature"], ["plus the right answer", "sahi"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 66); show([n, s], W("H", w) - 0.2, { y: 10 }); });
+      }
+
+      // ================= I: raise the temperature a lot: what do the teacher's probabilities look like? =================
+      // diagram: I
+      {
+        const h = S(8); go(8, ST.I - 0.2);
+        const q = serif(h, "T = 100 ?", 0, 300, 200, { width: 1080, textAlign: "center" }); show(q, W("I", "temperature") - 0.2, { y: 14 });
+        const B = ["car", "truck", "carrot"].map((n, i) => { const l = lab(h, n, 160, 600 + i * 100, "", { fontSize: 34 }); const b = mk("a", h, px({ left: 360, top: 610 + i * 100, width: 500, height: 40, border: "3px dashed " + (i ? VERM : INK), borderRadius: 4 })); const qm = mono(h, "?", 880, 606 + i * 100, 40); return [l, b, qm]; }).flat();
+        show(B, W("I", "probabilities") - 0.3, { st: 0.05, y: 8 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("I", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

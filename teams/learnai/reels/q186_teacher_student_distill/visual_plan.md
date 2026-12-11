@@ -1,0 +1,17 @@
+# Visual plan: q186 Atlassian: faster model without losing understanding; teacher-student distillation
+
+Idea in one line: first quantization (weights from 16 to 4 bits, model 4x lighter, re-test); to cut parameters, distillation: a small student learns the big teacher's full probabilities (car .90, truck small, carrot ~0: which mistakes make sense), softened by a higher softmax temperature, plus the right answer; for LLMs per next word, or by training on lakhs of teacher-written answers (sequence-level); Qwen3-8B: distillation 74.4 vs RL 67.6 on AIME'24 at ~1/10 of the GPU hours.
+Mute test: the real question highlighted, speed bar grows while understanding stays, big net box -> small net box; 16 bit cells vs 4 cells and a 4x shorter model bar; answer key bars (1, 0, 0) next to teacher bars (.90, small, ~0) under a car drawing; car-truck solid link vs carrot dashed "absurd"; scores 9/4/0 -> softmax -> bars that soften from .99/.007/.0001 to .72/.21/.08 as T goes 1 -> 4; next-word bars, API -> text only -> stack of answers -> student; Qwen3 bars 74.4 vs 67.6 and GPU hours 1,800 vs 17,920; answer list; "T = 100 ?" with question-mark bars.
+Look: notebook (look kit). Example scores 9, 4, 0 are labelled as scores; the probabilities are computed from them.
+
+| Scene | Spoken (short) | Picture | Labels | Built with |
+|---|---|---|---|---|
+| A | Atlassian asked: faster model, keep understanding; explain teacher-student distillation | Source page with Q04 highlighted and its label; speed bar grows, understanding bar stays; big net box -> small net box | speed, understanding, keep it, teacher, student | q186_q.png (capq.mjs), svg nets |
+| B | Quantization: 16 bits to 4 bits, 4x lighter, re-test | Weight chips, 16 bit cells then 4 red cells, model bar shrinks to a quarter | Quantization, 16 bits, 4 bits, 4× lighter | cells, bars |
+| C | Distillation: big teacher, small student; answer key "car" vs teacher .90 / small / ~0 | Two net boxes with an arrow; two cards with a car drawing and three bars each | answer key, teacher says, car, garbage truck, carrot | svg car, bars |
+| D | Which mistake makes sense, which is absurd; student learns it, gets close | Car joined to a truck box by a thick line ("makes sense"), carrot box far away on a thin line ("absurd"); teacher and student bars nearly equal | makes sense, absurd, close, with fewer parameters | boxes, svg lines |
+| E | Teacher too sure; raise temperature in softmax; probabilities soften; student learns them + right answer | Probability bars at T = 1 (.99 / .007 / .0001), score chips -> softmax box, T = 1 -> T = 4, bars morph to .72 / .21 / .08; two chips flow into a student box | Temperature, scores, probabilities, look like 0, softer | chips, bars, svg net |
+| F | LLM: every next word; text-only API teacher: lakhs of answers, train on them | "I want to learn ___" with next-word bars; API box -> text chip "no chances"; stacked answer cards -> student | next word, with chances, text only, sequence-level distillation | bars, cards |
+| G | Qwen3-8B: distillation 74.4 vs RL 67.6, ~10x more GPU hours | Two score bars, two GPU-hour bars 1,800 vs 17,920, stamp | Qwen3 · 8B, AIME 2024, GPU hours, Source arxiv | bars, count labels |
+| H | Interview answer | Four numbered lines appear one by one on their words | quantization first … plus the right answer | serif list |
+| I | Very high temperature: what do the probabilities look like? | "T = 100 ?", three bars ending in "?", Comment box | T = 100 ?, Comment | bars |
