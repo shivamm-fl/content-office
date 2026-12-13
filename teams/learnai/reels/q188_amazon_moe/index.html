@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Amazon interview: Mixture of Experts</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="96" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div>
+      <div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="96" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="96" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="96" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const net = (w, h, cols, rows, c) => { let s = `<rect ${DR} x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16" fill="#fff" stroke="${c || INK}" stroke-width="5"/>`;
+        for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<circle cx="${(w / (cols + 1)) * (i + 1)}" cy="${(h / (rows + 1)) * (j + 1)}" r="${Math.min(w / cols, h / rows) * 0.16}" fill="${c || INK}"/>`;
+        return s; };
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const box = (host, x, y, w, hh, text, size, c) => mk("box", host, px({ left: x, top: y, width: w, height: hh, font: `700 ${size || 44}px/${hh - 8}px "Caveat", cursive`, borderColor: c || INK, color: c || INK }), text);
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const mark = (host, x, y, ok, t) => { const s = svg(host, x, y, 50, 50, ok ? tick(50) : cross(50)); drawAll(s, t, 0.35); return s; };
+
+      // ================= A: Amazon asked: explain Mixture of Experts; what problem does it solve =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "Amazon · ML engineer onsite", 72, 252, "", { fontSize: 36 });
+        mk("card", h, px({ left: 72, top: 316, width: 936, height: 687, background: "#0a0a0c url(assets/q188_q.png) 0 0 / 936px 687px no-repeat" }));
+        lab(h, "Source: prachub.com (candidate's own report)", 72, 1016, "", { fontSize: 24, color: "#7a7f98" });
+      }
+
+      // ================= B: more parameters, more knowledge; a normal model runs every parameter for every word; 10x bigger, 10x compute =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "A normal (dense) model", 72, 258, 90); show(hd, ST.B + 0.1);
+        const nb = svg(h, 72, 400, 520, 290, net(520, 290, 9, 5)), nr = svg(h, 72, 400, 520, 290, net(520, 290, 9, 5, VERM));
+        drawAll(nb, W("B", "model") - 0.2, 0.7);
+        const l1 = lab(h, "more parameters", 640, 420, "", { fontSize: 32 }), l2 = lab(h, "= more knowledge", 640, 480, "", { fontSize: 32 });
+        show(l1, W("B", "parameters") - 0.2); show(l2, W("B", "jnaan") - 0.2);
+        const wc = chip(h, 720, 590, 170, "word"); const wa = svg(h, 600, 600, 110, 40, `<path ${DR} d="M104,20 H8 M8,20 l16,-12 M8,20 l16,12" ${st(5, INK)}/>`);
+        show(wc, W("B", "word") - 0.2, { y: 8 }); drawAll(wa, W("B", "word"), 0.4);
+        show(nr, W("B", "saare") - 0.1, { y: 0, d: 0.5 });
+        const al = lab(h, "every word runs ALL of them", 72, 712, "verm", { fontSize: 32 }); show(al, W("B", "chalte") - 0.1);
+        const s1 = lab(h, "model size", 72, 820, "", { fontSize: 30 }), s2 = lab(h, "compute per word", 72, 920, "", { fontSize: 30 });
+        const b1 = bar(h, 400, 830, 600, INK), b2 = bar(h, 400, 930, 600, VERM);
+        hidden([b1, b2]); gsap.set([b1, b2], { scaleX: 0.1 });
+        show([s1, b1], W("B", "bada") - 0.6, { y: 0 }); show([s2, b2], W("B", "compute") - 0.3, { y: 0 });
+        tl.to(b1, { scaleX: 1, duration: 0.9, ease: E, immediateRender: false }, W("B", "das") - 0.1);
+        tl.to(b2, { scaleX: 1, duration: 0.9, ease: E, immediateRender: false }, W("B", "das", 1) - 0.1);
+        const x1 = mono(h, "1× → 10×", 640, 990, 36); show(x1, W("B", "das") + 0.2, { y: 0 });
+        stamp(h, "10× compute", 560, 1060, -2, W("B", "guna", 1) - 0.1, 40);
+      }
+
+      // ================= C: MoE: do not run everything every time; split the layer's feed-forward part into experts; 8 specialist doctors and a receptionist =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Mixture of Experts", 72, 258, 96); show(hd, W("C", "moe") - 0.2);
+        const ol = lab(h, "one layer", 72, 400, "", { fontSize: 30 }); show(ol, W("C", "layer") - 0.2);
+        const at = box(h, 72, 450, 380, 110, "attention", 48), ff = box(h, 72, 590, 380, 110, "feed-forward", 48, VERM);
+        show(at, W("C", "transformer") - 0.1, { y: 8 }); show(ff, W("C", "feed-forward") - 0.2, { y: 8 });
+        const ar = svg(h, 456, 625, 80, 40, `<path ${DR} d="M4,20 H70 M70,20 l-16,-12 M70,20 l-16,12" ${st(5, VERM)}/>`); drawAll(ar, W("C", "experts") - 0.4, 0.4);
+        const EX = []; for (let i = 0; i < 8; i++) EX.push(box(h, 540 + (i % 4) * 128, 450 + Math.floor(i / 4) * 120, 108, 96, "E" + (i + 1), 46));
+        show(EX, W("C", "experts") - 0.1, { st: 0.06, y: 8 });
+        const el = lab(h, "8 experts", 540, 700, "verm", { fontSize: 32 }); show(el, W("C", "baant") - 0.1);
+        const dl = lab(h, "= 8 specialist doctors", 540, 760, "", { fontSize: 32 }); show(dl, W("C", "doctors") - 0.3);
+        const rc = box(h, 72, 880, 420, 110, "receptionist", 52); show(rc, W("C", "receptionist") - 0.2, { y: 8 });
+        const ra = svg(h, 492, 770, 300, 180, `<path ${DR} d="M6,165 C120,165 200,120 260,20 M260,20 l-2,22 M260,20 l-20,10" ${st(5, INK)}/>`); drawAll(ra, W("C", "receptionist") + 0.2, 0.5);
+      }
+
+      // ================= D: the router scores all 8 experts for each word, picks the top 2, adds their answers by score; the other 6 rest =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const hd = serif(h, "Router", 72, 258, 110); show(hd, W("D", "router") - 0.2);
+        const wc = chip(h, 72, 430, 230, "“Delhi”"); show(wc, W("D", "word") - 0.2, { y: 8 });
+        const dn = svg(h, 170, 494, 40, 74, `<path ${DR} d="M20,4 V66 M20,66 l-12,-16 M20,66 l12,-16" ${st(5, INK)}/>`); drawAll(dn, W("D", "aane") - 0.1, 0.4);
+        const rb = box(h, 72, 572, 260, 110, "router", 54, VERM); show(rb, W("D", "router", 1) - 0.2, { y: 8 });
+        const ex = lab(h, "example scores", 680, 330, "", { fontSize: 26, color: "#7a7f98" });
+        const SC = [0.05, 0.31, 0.04, 0.08, 0.02, 0.37, 0.06, 0.07], TOP = [1, 5], ROWS = [], REST = [];
+        SC.forEach((v, i) => { const y = 400 + i * 80; const l = lab(h, "E" + (i + 1), 420, y, "", { fontSize: 32 }); const top = TOP.includes(i);
+          const b = bar(h, 500, y + 12, Math.round(v * 1250), top ? VERM : INK); b.style.height = "32px";
+          const n = mono(h, String(v).replace("0.", "."), 520 + Math.round(v * 1250), y + 8, 30, top ? { color: VERM } : {}); ROWS.push(l, b, n); if (!top) REST.push(l, b, n); });
+        show([ex, ...ROWS], W("D", "score") - 0.2, { st: 0.02, y: 6 });
+        mark(h, 364, 482, true, W("D", "top") - 0.1); mark(h, 364, 802, true, W("D", "do") - 0.1);
+        stamp(h, "top 2", 860, 560, -3, W("D", "chunta") - 0.1, 38);
+        const wl = lab(h, "weighted by score", 72, 1034, "", { fontSize: 30 }), ws = mono(h, "out = .54 × E6 + .46 × E2", 72, 1086, 38, { color: VERM });
+        show(wl, W("D", "score", 1) - 0.2); show(ws, W("D", "jod") - 0.2, { y: 8 });
+        tl.to(REST, { opacity: 0.2, duration: 0.5, ease: E, immediateRender: false }, W("D", "baaki") - 0.1);
+        const rl = lab(h, "the other 6 rest", 72, 760, "verm", { fontSize: 32 }); show(rl, W("D", "aaram") - 0.3);
+      }
+
+      // ================= E: Mixtral: 8 experts per layer, 2 per word, 47B total, 13B per word; DeepSeek-V3: 671B total, 37B per word =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "Mixtral 8×7B", 72, 258, 96); show(hd, W("E", "mixtral") - 0.2);
+        const EB = [], ON = []; for (let i = 0; i < 8; i++) { EB.push(box(h, 72 + i * 118, 400, 100, 80, "E" + (i + 1), 40)); if (i === 1 || i === 5) ON.push(box(h, 72 + i * 118, 400, 100, 80, "E" + (i + 1), 40, VERM)); }
+        show(EB, W("E", "aath") - 0.2, { st: 0.04, y: 6 }); show(ON, W("E", "do") - 0.2, { y: 0, d: 0.4 });
+        const r1 = lab(h, "total", 72, 520, "", { fontSize: 30 }), r2 = lab(h, "per word", 72, 610, "", { fontSize: 30 });
+        const mb1 = bar(h, 300, 528, 700, INK), mb2 = bar(h, 300, 618, Math.round(700 * 13 / 47), VERM);
+        const mn1 = mono(h, "47B", 880, 574, 34), mn2 = mono(h, "13B", 300 + Math.round(700 * 13 / 47) + 16, 616, 34, { color: VERM });
+        show(r1, W("E", "kul") - 0.1); grow(mb1, W("E", "forty") - 0.1, 0.8); show(mn1, W("E", "billion") - 0.1, { y: 0 });
+        show(r2, W("E", "ek") - 0.1); grow(mb2, W("E", "thirteen") - 0.2, 0.6); show(mn2, W("E", "thirteen") + 0.2, { y: 0 });
+        const dh = serif(h, "DeepSeek-V3", 72, 730, 80); show(dh, W("E", "deepseek") - 0.2);
+        const d1 = lab(h, "total", 72, 850, "", { fontSize: 30 }), d2 = lab(h, "per word", 72, 940, "", { fontSize: 30 });
+        const db1 = bar(h, 300, 858, 700, INK), db2 = bar(h, 300, 948, Math.round(700 * 37 / 671), VERM);
+        const dn1 = mono(h, "671B", 860, 904, 34), dn2 = mono(h, "37B", 300 + Math.round(700 * 37 / 671) + 16, 946, 34, { color: VERM });
+        show(d1, W("E", "six") - 0.2); grow(db1, W("E", "six") - 0.1, 0.9); show(dn1, W("E", "billion", 2) - 0.1, { y: 0 });
+        show(d2, W("E", "sirf", 1) - 0.2); grow(db2, W("E", "thirty") - 0.1, 0.5); show(dn2, W("E", "billion", 3) - 0.1, { y: 0 });
+        lab(h, "Sources: arxiv 2401.04088 (Mixtral), arxiv 2412.19437 (DeepSeek-V3)", 72, 1100, "", { fontSize: 22, color: "#7a7f98" });
+      }
+
+      // ================= F: not free: all 8 experts sit in GPU memory though 2 run; the router can overload one expert; training adds a load-balancing rule =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Not free", 72, 258, 110); show(hd, W("F", "free") - 0.2);
+        const n1 = mk("num", h, px({ left: 72, top: 404 }), "01"), m1 = lab(h, "memory", 140, 400, "", { fontSize: 34 }); show([n1, m1], W("F", "pahla") - 0.1);
+        const gb = mk("box", h, px({ left: 72, top: 460, width: 600, height: 230 })); const gl = lab(gb, "GPU memory", 20, 8, "", { fontSize: 26 });
+        const GB = [], GON = []; for (let i = 0; i < 8; i++) { const x = 20 + (i % 4) * 142, y = 60 + Math.floor(i / 4) * 82; GB.push(box(gb, x, y, 124, 70, "E" + (i + 1), 36)); if (i === 1 || i === 5) GON.push(box(gb, x, y, 124, 70, "E" + (i + 1), 36, VERM)); }
+        show(gb, W("F", "memory") - 0.2, { y: 8 }); hidden(GON); show(GON, W("F", "do") - 0.1, { y: 0, d: 0.4 });
+        const rn = lab(h, "2 run", 700, 500, "verm", { fontSize: 34 }), sv = lab(h, "all 8 stored", 700, 580, "", { fontSize: 34 });
+        show(rn, W("F", "chalte") - 0.1); show(sv, W("F", "aathon") - 0.2);
+        const n2 = mk("num", h, px({ left: 72, top: 744 }), "02"), m2 = lab(h, "load", 140, 740, "", { fontSize: 34 }); show([n2, m2], W("F", "doosra") - 0.1);
+        const rb = box(h, 72, 830, 230, 96, "router", 48, VERM); show(rb, W("F", "router") - 0.2, { y: 8 });
+        const RX = [380, 520, 660, 800], RE = RX.map((x, i) => box(h, x, 830, 120, 80, "E" + (i + 1), 40)); show(RE, W("F", "router"), { st: 0.05, y: 6 });
+        const pa = svg(h, 300, 740, 440, 100, `<path ${DR} d="M6,90 C120,0 300,0 410,86 M410,86 l-4,-22 M410,86 l-22,-4" ${st(5, VERM)}/>`); drawAll(pa, W("F", "sabko") - 0.1, 0.6);
+        const Q = []; for (let i = 0; i < 4; i++) Q.push(chip(h, 664, 924 + i * 48, 112, "word", { fontSize: 24, padding: "2px 6px", borderColor: VERM, color: VERM }));
+        show(Q, W("F", "bhejne") - 0.3, { st: 0.12, y: -10 });
+        stamp(h, "overloaded", 800, 950, -4, W("F", "overloaded") - 0.1, 38);
+        const ID = [380, 520].map((x) => lab(h, "idle", x + 20, 920, "", { fontSize: 28, color: "#7a7f98" })); show(ID, W("F", "khaali") - 0.2);
+        const rule = chip(h, 72, 1114, 760, "fix: a load-balancing rule in training", { fontSize: 28 }); show(rule, W("F", "load") - 0.2, { y: 8 });
+      }
+
+      // ================= G: the interview answer =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.G);
+        const items = [["experts replace the feed-forward", "feed-forward"], ["router picks the top 2 per word", "router"], ["big params, small cost per word", "parameters"], ["trade-off: memory, load balance", "trade-off"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 58); show([n, s], W("G", w) - 0.2, { y: 10 }); });
+      }
+
+      // ================= H: the router sends every word to all 8 experts: what benefit of MoE is left? =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const q = serif(h, "All 8?", 0, 290, 180, { width: 1080, textAlign: "center" }); show(q, W("H", "aathon") - 0.3, { y: 14 });
+        const rb = box(h, 390, 560, 300, 100, "router", 52, VERM); show(rb, W("H", "router") - 0.2, { y: 8 });
+        let paths = ""; for (let i = 0; i < 8; i++) paths += `<path ${DR} d="M468,6 L${50 + i * 118},134" ${st(4, VERM)}/>`;
+        const fan = svg(h, 72, 660, 936, 140, paths); drawAll(fan, W("H", "experts") - 0.2, 0.6);
+        const EB = []; for (let i = 0; i < 8; i++) EB.push(box(h, 72 + i * 118, 800, 100, 80, "E" + (i + 1), 40, VERM));
+        show(EB, W("H", "experts") + 0.1, { st: 0.04, y: 6 });
+        const bf = mono(h, "benefit = ?", 0, 940, 56, { width: 1080, textAlign: "center" }); show(bf, W("H", "faayda") - 0.2, { y: 8 });
+        const cm = mk("a", h, px({ left: 380, top: 1040, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("H", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
