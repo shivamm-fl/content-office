@@ -1,0 +1,19 @@
+Day 33/150: Cache invalidation, delete ke baad bhi purana price kaise?
+
+Cache invalidation yaani database mein data badle to cache ki purani copy hatana. Standard tarika: pehle database update, phir cache se key delete, taaki agli read database se nayi value laaye. Facebook ka memcache bhi yahi karta hai.
+
+Par ismein ek race hai. Reader A ko cache miss hua, usne database se price 100 padha, aur set karne se pehle atak gaya. Itne mein writer B ne database mein price 80 kiya aur cache se key delete ki. Ab A ne purana 100 cache mein set kar diya. Database mein 80, cache mein 100. Facebook ke paper mein ise stale set kaha hai.
+
+Dukan ka price board socho: board par likhne ke liye manager ki parchi chahiye, aur price badalte hi manager purani parchiyan radd kar deta hai.
+
+Facebook ka hal: lease. Cache miss par memcache reader ko us key ke liye ek 64-bit token deta hai. Set karte waqt token dikhana padta hai. Beech mein us key ka delete aaya to token invalid, to A ka purana 100 cache mein jaata hi nahi. Agli read database se 80 laati hai.
+
+Doosri dikkat: delete bhejega kaun? Har code path mein delete likhna bhoolna aasaan hai. Facebook mein har database ke saath mcsqueal naam ka daemon chalta hai: wo database ke commit hue changes padhta hai, unmein se deletes nikalta hai aur har cache cluster tak bhejta hai. Database ke log mein sab likha hai, to koi delete kho jaaye to dobara bheja ja sakta hai.
+
+Interview mein bolo: write par pehle database, phir cache delete. Miss wala reader purani value wapas set kar sakta hai (stale set): use lease token ya version check se roko. Deletes database ke commit log se bhejo, aur TTL ko safety net rakho.
+
+Ab batao: lease na ho, to ye purana 100 cache mein kab tak rahega? Comment karo.
+
+Source: Scaling Memcache at Facebook (NSDI 2013). Prices example numbers hain.
+
+#SystemDesign #Caching #Memcache

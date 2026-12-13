@@ -1,0 +1,17 @@
+[warm, conversational] OpenAI के interview में कहा गया: एक transformer में KV cache ख़ुद implement करो, PyTorch में। कैसे करोगे?
+
+[thoughtful] पहले problem। LLM एक-एक token लिखता है, और हर नया token, attention में पिछले सारे tokens की keys और values देखता है। Cache नहीं है, तो thousandth token के लिए, पिछले nine hundred ninety-nine tokens दोबारा process होते हैं।
+
+[curious] Cricket का scorer सोचो। हर ball के बाद वो पूरा match शुरू से नहीं गिनता: पिछला score board पर लिखा है, बस इस ball के runs जोड़ता है। KV cache वही board है: हर token की key और value एक बार निकालो, और लिखकर रखो।
+
+[thoughtful] हिसाब देखो, thousand tokens। Cache के बिना: पहले step पर एक token की K V, फिर दो, फिर तीन, ऐसे ही आगे, कुल पाँच लाख पाँच सौ बार। Cache के साथ, बस thousand।
+
+[curious] अब code। हर layer के लिए दो lists, K और V। पहले पूरा prompt एक साथ चलाओ, और उसकी सारी K V cache में डालो, इसे prefill कहते हैं। फिर हर नए token पर सिर्फ़ उसका q, k, v निकालो, k और v को cache के end में जोड़ो, और q से पूरी cache पर attention लगाओ।
+
+[thoughtful] Interviewer दो जगह पकड़ता है। पहला, नए token की position: वो cache की length है, zero नहीं। दूसरा, mask: query अब एक है, पर keys पूरी cache जितनी, तो mask की length भी उतनी। और test: cache वाला output, पूरा दोबारा compute करने वाले output से match होना चाहिए।
+
+[curious] पर cache memory खाता है। Qwen{क्वेन} three, eight billion वाले model में thirty-six layers, K V के eight heads, और head size one twenty-eight। हर token की cache करीब one forty-four KB, तो thirty-two thousand tokens पर लगभग साढ़े चार GB। इसीलिए इसमें query के thirty-two heads हैं, पर K V के सिर्फ़ eight।
+
+[warm, conversational] Interview में बोलो: हर layer में पिछले tokens की K और V cache करो। Prefill में prompt की सारी, फिर हर step पर नए token की k, v append, position cache की length से, mask पूरी cache जितना। Compute बचता है, पर memory हर token के साथ बढ़ती है।
+
+[curious] अब बताओ: cache के साथ भी, हर नए token का attention पिछले token से महँगा होता है, या उतना ही? Comment करो।

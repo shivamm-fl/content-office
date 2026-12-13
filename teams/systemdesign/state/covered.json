@@ -308,6 +308,35 @@
         "https://www.medianama.com/2026/12/223-razorpay-77-cr-hit-breach-india-malaysia/"
       ],
       "production_date_ist": "2026-12-09"
+    },
+    {
+      "id": "s032",
+      "track": "series",
+      "title": "TTL aur stale data: cache kitna purana ho sakta hai",
+      "status": "built",
+      "day": 32,
+      "format": "concept",
+      "hook_type": "direct_question",
+      "topic": "Stale data = cached copy after the DB changed; TTL = timer per key (milk expiry analogy: age only). Example TTL 60 s, change at 10 s -> 50 s stale, max staleness = TTL (example numbers). Short vs long TTL trade-off; Facebook memcache paper: stale-read probability is a tuned parameter. Redis: SET EX / EXPIRE, passive expiry on read + active random sampling; trap: plain SET clears the TTL (docs example TTL -1). Choose by how stale is OK, delete on update for prices, TTL as safety net. state/scripts/s032.txt. Blueprint look.",
+      "sources": [
+        "https://redis.io/docs/latest/commands/expire/",
+        "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf"
+      ],
+      "production_date_ist": "2026-12-13"
+    },
+    {
+      "id": "s033",
+      "track": "series",
+      "title": "Cache invalidation: delete ke baad bhi purana price kaise",
+      "status": "built",
+      "day": 33,
+      "format": "pattern",
+      "hook_type": "direct_question",
+      "topic": "s029 taught delete-not-update and DB-first; this day: the stale-set race (reader A misses, reads 100, stalls; writer B writes 80, deletes; A sets 100), price-board/manager-slip analogy, Facebook leases (64-bit token bound to the key, a delete invalidates it, the late set is rejected), mcsqueal on every database reads committed SQL, extracts deletes, broadcasts to clusters, replays lost deletes from the durable log. Answer + TTL as safety net. Prices are example numbers. state/scripts/s033.txt. Blueprint look.",
+      "sources": [
+        "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf"
+      ],
+      "production_date_ist": "2026-12-13"
     }
   ]
 }

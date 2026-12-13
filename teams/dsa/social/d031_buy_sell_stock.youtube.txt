@@ -1,0 +1,7 @@
+Best Time To Buy And Sell Stock In Python: One Pass, O(n)
+
+Pick one day to buy and a later day to sell for the maximum profit (0 if no profit is possible). On [7, 1, 5, 3, 6, 4] the answer is 5: buy at 1, sell at 6. Brute force checks every buy day against every later sell day, O(n^2): in our own run 10,000 days meant 49,995,000 pairs and 6.6 s in Python. The bottleneck: once a cheaper day appears, every pair that buys on an earlier, more expensive day can never win. Two pointers fix it: left is the buy day, right moves one day at a time; if the right price is lower, left jumps to right, otherwise update the best profit. Same 10,000 days in 0.002 s, 100,000 days in 0.015 s. Time O(n), extra space O(1). The signal: when a pair must keep an order (buy before sell), remember the best left seen so far for each right instead of re-checking all pairs.
+
+Source: LeetCode 121 examples and constraints (doocs/leetcode README).
+
+AI-assisted visuals and narration.

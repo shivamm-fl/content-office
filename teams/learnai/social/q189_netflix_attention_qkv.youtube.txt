@@ -1,0 +1,10 @@
+How Q, K and V are computed in attention: a Netflix ML interview question
+
+A candidate-reported Netflix machine learning engineer interview asked: what is attention, and how exactly are Q, K and V computed? Each token's vector is multiplied by three learned matrices, W_Q, W_K and W_V, which give its query (what it is looking for), its key (what it can be matched on) and its value (what it passes on). Attention takes the dot product of a query with every key, divides by the square root of d_k, applies softmax, and mixes the values with those weights. With example scores 19.2, 6.4 and 3.2 and d_k = 64, dividing by 8 gives 2.4, 0.8 and 0.4, and softmax gives about 75%, 15% and 10%. Without the division the dot products grow with d_k (if the components have mean 0 and variance 1, the dot product has variance d_k), softmax puts almost all of its weight on one word and its gradients become extremely small, which is the reason the paper gives for the scaling. The scores in the video are example numbers.
+
+Sources:
+https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected
+https://arxiv.org/abs/1706.03762
+https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/
+
+AI-assisted visuals and narration.

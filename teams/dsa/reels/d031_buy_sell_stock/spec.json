@@ -1,0 +1,56 @@
+{
+ "tts": "owner_v4",
+ "v4_voice": "Shivam",
+ "audio": "v2",
+ "tone": "calm",
+ "scenes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K"
+ ],
+ "min": {
+  "A": 2.0,
+  "B": 2.0,
+  "C": 2.0,
+  "D": 2.0,
+  "E": 2.0,
+  "F": 2.0,
+  "G": 2.0,
+  "H": 2.0,
+  "I": 2.0,
+  "J": 2.0,
+  "K": 2.0
+ },
+ "tail": {},
+ "cues": [],
+ "copy": {
+  "hi": {
+   "A": "[warm, conversational] Stock prices में एक buy, एक sell: maximum profit कैसे?",
+   "B": "Problem: हर दिन का stock price एक list में है। किसी एक दिन buy करो, उसके बाद किसी दिन sell, और सबसे ज़्यादा profit बताओ। Profit न बने, तो zero। Given: seven, one, five, three, six, four। Answer five: one पर buy, six पर sell।",
+   "C": "Brute force: हर buy day के साथ, आगे का हर sell day check करो। Answer सही, पर ten thousand days पर लगभग fifty million pairs, यानी O of n squared। Python में run किया, six point six seconds लगे।",
+   "D": "Bottleneck देखो। Seven पर buy वाले सारे pairs check हुए, पर अगले ही दिन price one है। One पर buy करना हर हाल में सस्ता है, तो seven वाला कोई pair कभी जीत ही नहीं सकता था।",
+   "E": "[thoughtful] तो दो pointers की window सोचो। Left pointer buy day, right pointer sell day। Right हर दिन एक step आगे। Right का price left से ज़्यादा है, तो profit निकालो और best update करो। कम है, तो left सीधा right पर आ जाता है, क्योंकि इतना सस्ता buy, आगे के हर sell के लिए बेहतर है।",
+   "F": "Dry run। Left seven पर, right one पर: one छोटा, तो left one पर। Five: profit four, best four। Three: profit two। Six: profit five, best five। Four: profit three। Answer five।",
+   "G": "Code: l equals zero, best equals zero। r को one से n तक चलाओ। अगर prices of r, prices of l से छोटा है, तो l equals r। वरना best equals max of best and prices of r minus prices of l।",
+   "H": "उसी ten thousand days पर अब zero point zero zero two seconds, और one lakh days पर भी सिर्फ़ zero point zero one five। हर दिन एक बार, तो time O of n, और extra space O of one।",
+   "I": "[curious] Signal याद रखो: जब pair में order ज़रूरी हो, पहले buy, बाद में sell, तो हर right के लिए उससे पहले का सबसे अच्छा left याद रखो। सारे pairs दोबारा मत देखो।",
+   "J": "[warm, conversational] Interview में बोलो: left को अब तक का सबसे सस्ता दिन रखो, right हर दिन आगे। सस्ता दिन मिले तो left वहीं, वरना profit check करो। Brute force O of n squared, ये O of n।",
+   "K": "[curious] अब बताओ: prices nine, eleven, eight, five, seven, ten। Maximum profit कितना? Comment करो।"
+  }
+ },
+ "hook_type": "direct_question",
+ "sources": [
+  "https://raw.githubusercontent.com/doocs/leetcode/main/solution/0100-0199/0121.Best%20Time%20to%20Buy%20and%20Sell%20Stock/README_EN.md"
+ ],
+ "look": "notebook (look kit reel-lab/tools/look_kit)",
+ "measured": "reel-lab/briefs/daily-20261213/dsa/d031_time.py: n=10,000 random prices, brute 49,995,000 pairs 6.61 s, two pointers 0.0017 s; n=100,000 two pointers 0.0154 s (system Python 3.12, this machine)",
+ "note": "Different angle from Blind 75 b002 (running minimum + max-minus-min trap): taught as a two-pointer window after Day 30, LeetCode example 1."
+}

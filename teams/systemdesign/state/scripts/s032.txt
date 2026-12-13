@@ -1,0 +1,19 @@
+[warm, conversational] Price बदला, पर cache में पुराना। कब तक दिखेगा?
+
+Cache यानी data की copy, fast memory में। Database में value बदली, तो cache वाली copy पुरानी हो जाती है, इसे stale data कहते हैं। TTL, यानी time to live, हर cache key पर एक timer है: time ख़त्म, तो key delete, और अगली read database से नई value लाती है।
+
+दूध के packet की expiry date जैसा। Date निकल गई, तो packet हटाओ, चाहे दूध ठीक हो या नहीं। TTL भी value को नहीं देखता, सिर्फ़ उसकी उम्र देखता है।
+
+[thoughtful] Example: product का price cache में है, TTL sixty seconds। Key second zero पर cache हुई। Second ten पर database में price सौ से अस्सी हुआ। Cache में अभी भी सौ, और बाकी fifty seconds तक users को सौ दिखेगा। तो TTL बताता है कि data ज़्यादा से ज़्यादा कितना पुराना हो सकता है: यहाँ sixty seconds।
+
+अब trade-off। TTL छोटा, जैसे five seconds: data ताज़ा, पर keys जल्दी expire होती हैं, तो ज़्यादा cache miss और database पर ज़्यादा reads। TTL लंबा, जैसे one hour: database आराम में, पर पुराना data एक घंटे तक। Facebook के memcache paper में भी, stale data पढ़ने की probability एक parameter है, जिसे tune किया जाता है।
+
+Redis में TTL ऐसे लगता है: SET key value EX sixty, या EXPIRE key sixty। Time ख़त्म, तो key अपने आप delete। Redis ये दो तरह से करता है। कोई client expired key पढ़ने आए, तो उसी वक़्त delete। और जिन keys को कोई नहीं पढ़ता, उनके लिए Redis बीच-बीच में expiry वाली कुछ random keys check करता है, और expired वाली हटा देता है।
+
+[thoughtful] एक trap याद रखो। TTL वाली key पर दोबारा plain SET किया, बिना EX के, तो TTL हट जाता है। Redis docs के example में उसके बाद TTL minus one आता है, यानी ये key अब कभी expire नहीं होगी, और stale data हमेशा के लिए। इसलिए हर SET के साथ EX दो।
+
+[curious] तो TTL कितना? सवाल पूछो: पुराना data कितनी देर चल सकता है? Profile photo या article, घंटों तक चल जाता है। Price या stock count, seconds में, और वहाँ update होते ही key delete भी करो। TTL बस safety net है।
+
+[warm, conversational] Interview में बोलो: TTL हर cache key की expiry है, जो stale data की maximum उम्र तय करता है। छोटा TTL, ताज़ा data पर database पर ज़्यादा load। लंबा TTL, कम load पर पुराना data। Redis expired keys को read पर, और background में random sampling से हटाता है।
+
+[curious] अब बताओ: key second zero पर cache हुई, TTL thirty seconds, और price second five पर बदला। Users को पुराना price कितने seconds तक दिख सकता है? Comment करो।

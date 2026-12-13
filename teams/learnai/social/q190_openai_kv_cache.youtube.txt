@@ -1,0 +1,11 @@
+How to implement a KV cache in PyTorch: an OpenAI interview question
+
+A candidate-reported OpenAI research phone screen had a one-hour ML debug round: get a mini GPT to produce correct text, then implement a KV cache, all in PyTorch. Without a cache, every new token recomputes the keys and values of all earlier tokens: for 1,000 tokens that is 500,500 K/V computations instead of 1,000. The cache keeps two lists per layer, K and V. Prefill runs the whole prompt once and stores its K and V; after that each step computes only the new token's q, k and v, appends k and v to the cache and attends with q over the whole cache. The usual traps: the new token's position is the current cache length, not 0; the mask must cover the full cache length; and the test is that cached output matches a full recomputation. The cost is memory: Qwen3-8B (36 layers, 8 KV heads, head size 128) needs about 144 KB per token in 16-bit numbers, about 4.5 GB at 32,000 tokens, which is why it uses 32 query heads but only 8 KV heads.
+
+Sources:
+https://prachub.com/interview-experiences/openai-machine-learning-engineer-interview-experience-four-one-hour-rounds-in-a-single-phone-screen
+https://prachub.com/interview-questions/debug-a-transformer-implementation-and-implement-a-kv-cache-for-decoding
+https://huggingface.co/docs/transformers/main/en/cache_explanation
+https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json
+
+AI-assisted visuals and narration.

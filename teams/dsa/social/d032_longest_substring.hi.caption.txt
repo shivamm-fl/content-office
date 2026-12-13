@@ -1,0 +1,19 @@
+Day 32/150: Longest Substring Without Repeating Characters, window khiskao
+
+Problem: ek string ka sabse lamba substring (lagatar characters) jismein koi character do baar na aaye. Given "abcabcbb": answer 3 ("abc").
+
+Brute force har index se shuru karke aage badhta hai jab tak repeat na mile, phir agle index se dobara. Hamare run mein 1,00,000 characters ki string (95 alag characters baar-baar) par lagbhag 95 lakh steps, Python mein 0.9 seconds.
+
+Bottleneck: "abc" ke baad "a" repeat hua. Brute force ab "b" se phir shuru karta hai aur "b", "c" dobara check karta hai, jabki wo pehle se unique hain.
+
+Trick: window ko phenko mat, khiskao. Right kinara har character par aage. Har character ka last seen index ek map mein. Naya character window mein pehle se hai, to left ko uski purani jagah ke ek aage le aao.
+
+Trap: "abba" mein aakhiri "a" ka purana index window ke bahar hai. Left ko peeche mat le jaana. Isliye check: purana index left se bada ya barabar ho, tabhi left badlo.
+
+Same string par ab 0.02 seconds. Right har character par ek baar, left sirf aage: time O(n), extra space utna jitne alag characters. Python code video mein hai.
+
+Signal: sabse lamba ya sabse chhota substring kisi condition ke saath. Right badhao, condition toote to left aage lao.
+
+Ab tumhara turn: string "pwwkew" mein answer kitna? Comment mein likho.
+
+#dsa #slidingwindow #interviewprep

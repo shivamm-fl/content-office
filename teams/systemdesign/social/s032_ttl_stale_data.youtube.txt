@@ -1,0 +1,9 @@
+TTL And Stale Data: How Long Can A Cache Be Wrong?
+
+A cache keeps a copy of data in fast memory; when the database value changes, the copy is stale. TTL (time to live) is a timer on each cache key: when it runs out the key is deleted and the next read loads the new value. Like an expiry date, TTL looks only at age, not at whether the value is still right. Example: TTL 60 s, key cached at 0 s, the price changes from 100 to 80 at 10 s, so users see 100 for 50 more seconds; the TTL caps how stale the data can get. A short TTL keeps data fresh but causes more misses and database reads; a long TTL protects the database but serves older data. Facebook's memcache paper treats the probability of reading stale data as a parameter to tune. In Redis: SET key value EX 60 or EXPIRE key 60; expired keys are removed when a client reads them and by a background check of a few random keys with an expiry. The trap: a plain SET without EX on a key with a TTL removes the TTL (the docs example then shows TTL -1), so the key never expires. Choose the TTL by how stale the data may be, delete keys on update for prices and stock counts, and keep the TTL as the safety net. Prices and TTL values are example numbers.
+
+Sources:
+https://redis.io/docs/latest/commands/expire/
+https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf
+
+AI-assisted visuals and narration.

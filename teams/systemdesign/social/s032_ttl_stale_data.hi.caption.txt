@@ -1,0 +1,21 @@
+Day 32/150: TTL aur stale data, cache kitna purana ho sakta hai
+
+Cache yaani data ki copy, fast memory mein. Database mein value badli to cache wali copy purani ho jaati hai: ise stale data kehte hain. TTL (Time To Live) har cache key par ek timer hai. Time khatam, to key delete, aur agli read database se nayi value laati hai.
+
+Doodh ke packet ki expiry date jaisa: date nikal gayi to packet hatao, chaahe doodh theek ho ya nahi. TTL bhi value nahi dekhta, sirf umr.
+
+Example: TTL 60 seconds. Key second 0 par cache hui, second 10 par database mein price 100 se 80 hua. Baaki 50 seconds tak users ko 100 dikhega. TTL batata hai data zyada se zyada kitna purana ho sakta hai.
+
+Trade-off: TTL chhota (5 seconds) = data taaza, par zyada cache miss aur database par zyada reads. TTL lamba (1 hour) = database aaram mein, par purana data ek ghante tak. Facebook ke memcache paper mein bhi stale data padhne ki probability ek parameter hai, jise tune kiya jaata hai.
+
+Redis mein: SET key value EX 60, ya EXPIRE key 60. Expired key do tarah se hatti hai: koi client use padhne aaye tab, aur background mein Redis expiry wali kuch random keys check karke.
+
+Trap: TTL wali key par dobara plain SET (bina EX) kiya, to TTL hat jaata hai. Redis docs ke example mein uske baad TTL -1 aata hai: key ab kabhi expire nahi hogi. Isliye har SET ke saath EX do.
+
+TTL kitna? Socho purana data kitni der chal sakta hai. Profile photo ya article: ghanton tak. Price ya stock count: seconds, aur update hote hi key delete bhi karo. TTL bas safety net hai.
+
+Ab batao: key second 0 par cache hui, TTL 30 seconds, price second 5 par badla. Users ko purana price kitne seconds tak dikh sakta hai? Comment karo.
+
+Sources: Redis docs (EXPIRE command); Scaling Memcache at Facebook (NSDI 2013). Prices aur TTL example numbers hain.
+
+#SystemDesign #Caching #Redis

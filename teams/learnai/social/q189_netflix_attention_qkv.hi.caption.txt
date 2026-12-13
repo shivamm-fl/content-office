@@ -1,0 +1,17 @@
+Netflix ke interview mein poocha: attention mein Q, K aur V exactly kaise bante hain?
+
+Pehle ek library socho. Haath mein ek parchi hai ki tumhe kya chahiye: wo query. Har kitaab par ek label: wo key. Aur kitaab ke andar ka content: wo value. Parchi ko har label se milao, jo jitna match kare, uska content utna zyada uthao.
+
+Model mein har word ek vector hai, yaani numbers ki list. Usi vector ko 3 alag matrices se multiply karo: W_Q se query, W_K se key, W_V se value. Ye teenon matrices training mein seekhi jaati hain. To har word ke 3 roop: mujhe kya chahiye, mere paas kya hai, aur main kya doonga.
+
+Sentence: "The animal didn't cross the street because it was too tired." "it" ki query ko har word ki key se dot product karo, yaani match score. Example numbers: animal 19.2, tired 6.4, street 3.2.
+
+Ab zaroori step: har score ko root d_k se divide karo. d_k yaani key ki length, paper mein 64, to root 64 = 8. Scores bane 2.4, 0.8, 0.4. Softmax inhe percentages banata hai: animal 75%, tired 15%, street 10%. Aur "it" ka naya vector inhi percentages mein values ka mix. Google ke blog mein yahi dikha: "tired" ki jagah "wide" likho, to "it" street se judta hai.
+
+Divide nahi kiya to? 64 numbers jodkar dot product bada nikalta hai, aam taur par 8 guna faila hua. Tab softmax lagbhag 100% ek word ko de deta hai, baaki sabko 0. Aise softmax ke gradients lagbhag 0, aur training aage nahi badhti.
+
+Interview mein bolo: 3 seekhi hui matrices se Q, K, V bante hain. Q aur K ka dot product, root d_k se divide, phir softmax, aur un weights se V ka mix. Divide isliye, taaki softmax saturate na ho aur gradients bache rahen.
+
+Ab batao: d_k 64 ki jagah 256 ho, to kis number se divide karoge? Comment karo.
+
+Sawal: PracHub par ek candidate ka apna interview experience (Netflix, Machine Learning Engineer). Scores example numbers hain. Sources: Vaswani et al., Attention Is All You Need (2017); Google Research blog, Transformer: A Novel Neural Network Architecture for Language Understanding.

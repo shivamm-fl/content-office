@@ -1,0 +1,21 @@
+[warm, conversational] Stock prices में एक buy, एक sell: maximum profit कैसे?
+
+Problem: हर दिन का stock price एक list में है। किसी एक दिन buy करो, उसके बाद किसी दिन sell, और सबसे ज़्यादा profit बताओ। Profit न बने, तो zero। Given: seven, one, five, three, six, four। Answer five: one पर buy, six पर sell।
+
+Brute force: हर buy day के साथ, आगे का हर sell day check करो। Answer सही, पर ten thousand days पर लगभग fifty million pairs, यानी O of n squared। Python में run किया, six point six seconds लगे।
+
+Bottleneck देखो। Seven पर buy वाले सारे pairs check हुए, पर अगले ही दिन price one है। One पर buy करना हर हाल में सस्ता है, तो seven वाला कोई pair कभी जीत ही नहीं सकता था।
+
+[thoughtful] तो दो pointers की window सोचो। Left pointer buy day, right pointer sell day। Right हर दिन एक step आगे। Right का price left से ज़्यादा है, तो profit निकालो और best update करो। कम है, तो left सीधा right पर आ जाता है, क्योंकि इतना सस्ता buy, आगे के हर sell के लिए बेहतर है।
+
+Dry run। Left seven पर, right one पर: one छोटा, तो left one पर। Five: profit four, best four। Three: profit two। Six: profit five, best five। Four: profit three। Answer five।
+
+Code: l equals zero, best equals zero। r को one से n तक चलाओ। अगर prices of r, prices of l से छोटा है, तो l equals r। वरना best equals max of best and prices of r minus prices of l।
+
+उसी ten thousand days पर अब zero point zero zero two seconds, और one lakh days पर भी सिर्फ़ zero point zero one five। हर दिन एक बार, तो time O of n, और extra space O of one।
+
+[curious] Signal याद रखो: जब pair में order ज़रूरी हो, पहले buy, बाद में sell, तो हर right के लिए उससे पहले का सबसे अच्छा left याद रखो। सारे pairs दोबारा मत देखो।
+
+[warm, conversational] Interview में बोलो: left को अब तक का सबसे सस्ता दिन रखो, right हर दिन आगे। सस्ता दिन मिले तो left वहीं, वरना profit check करो। Brute force O of n squared, ये O of n।
+
+[curious] अब बताओ: prices nine, eleven, eight, five, seven, ten। Maximum profit कितना? Comment करो।

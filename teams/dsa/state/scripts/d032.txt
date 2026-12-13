@@ -1,0 +1,23 @@
+[warm, conversational] बिना repeat वाला सबसे लंबा substring, कैसे निकालोगे?
+
+Problem: एक string है। उसका सबसे लंबा substring निकालो, यानी लगातार characters, जिसमें कोई character दो बार न आए। Given: a b c a b c b b। Answer three, a b c।
+
+Brute force: हर index से शुरू करो, और आगे बढ़ते जाओ जब तक कोई character repeat न हो। फिर अगले index से, दोबारा शुरू से। One lakh characters की string, जिसमें ninety-five अलग characters बार-बार आते हैं: लगभग nine and a half million steps, और Python में zero point nine seconds।
+
+Bottleneck देखो। a b c के बाद a repeat हुआ। Brute force अब b से फिर शुरू करता है, और b, c को दोबारा check करता है, जबकि हमें पता है वो पहले से unique हैं।
+
+[thoughtful] तो window को फेंको मत, खिसकाओ। Right किनारा हर character पर आगे बढ़ता है। हर character का last seen index एक map में रखो। नया character window में पहले से है, तो left को उसकी पुरानी जगह के एक आगे ले आओ। बीच के characters दोबारा नहीं गिने जाते।
+
+Dry run। a, b, c: window a b c, length three। फिर a: पुराना a index zero पर, तो left one, window b c a। b आया: left two। c आया: left three। फिर b: पुराना b index four पर, left five, window c b। आख़िरी b: left seven। Best three।
+
+[thoughtful] एक trap: a b b a। दूसरे b पर left two पर आ गया। अब आख़िरी a: पुराना a index zero पर है, पर वो window के बाहर है। Left को पीछे one पर मत ले जाना। इसलिए check: पुराना index left से बड़ा या बराबर हो, तभी left बदलो।
+
+Code: last एक dictionary, left zero। हर right और उसके character c पर: अगर c last में है, और last of c left से बड़ा या बराबर, तो left equals last of c plus one। फिर last of c equals right, और best equals max of best and right minus left plus one।
+
+उसी one lakh characters पर अब zero point zero two seconds। Right हर character पर एक बार, और left सिर्फ़ आगे जाता है, तो time O of n।
+
+[curious] Signal याद रखो: सबसे लंबा या सबसे छोटा substring, किसी condition के साथ। Right बढ़ाओ, condition टूटे तो left आगे लाओ। यहाँ window का size fixed नहीं, condition तय करती है।
+
+[warm, conversational] Interview में बोलो: sliding window, और हर character का last seen index एक map में। Repeat आए, तो left को उसके पिछले index के एक आगे, पर कभी पीछे नहीं। Time O of n।
+
+[curious] अब बताओ: string p w w k e w में answer कितना? Comment करो।

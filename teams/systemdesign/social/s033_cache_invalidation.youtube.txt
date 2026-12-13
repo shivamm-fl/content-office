@@ -1,0 +1,8 @@
+Cache Invalidation: Why A Delete Can Still Leave Stale Data
+
+Cache invalidation removes the cached copy when the database changes. The standard way is to update the database and then delete the cache key, so the next read loads the new value; Facebook's memcache does this too. But there is a race: reader A misses, reads 100 from the database and stalls; writer B writes 80 and deletes the key; then A sets the old 100 into the cache. The database says 80 and the cache says 100: Facebook's paper calls this a stale set. Their fix is a lease: on a miss, memcache gives the reader a 64-bit token bound to that key, a set must present it, and a delete invalidates it, so A's late set is rejected and the next read loads 80. The second problem is who sends the deletes, since any code path can forget one: Facebook runs a daemon called mcsqueal on every database that reads committed changes, extracts the deletes and broadcasts them to every cache cluster, and because the database log is durable, lost deletes can be replayed. Interview answer: update the database then delete the key, stop stale sets with a lease token or a version check, send deletes from the commit log, and keep a TTL as the safety net. Prices are example numbers.
+
+Source:
+https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf
+
+AI-assisted visuals and narration.

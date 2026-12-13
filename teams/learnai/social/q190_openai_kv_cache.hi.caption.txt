@@ -1,0 +1,19 @@
+OpenAI ke interview mein kaha gaya: ek transformer mein KV cache khud implement karo, PyTorch mein. Kaise karoge?
+
+Pehle problem. LLM ek-ek token likhta hai, aur har naya token attention mein pichhle saare tokens ki keys aur values dekhta hai. Cache nahi hai, to 1000th token ke liye pichhle 999 tokens dobara process hote hain.
+
+Cricket ka scorer socho. Har ball ke baad wo poora match shuru se nahi ginta: pichhla score board par likha hai, bas is ball ke runs jodta hai. KV cache wahi board hai: har token ki key aur value ek baar nikalo, aur likhkar rakho.
+
+Hisaab: 1000 tokens. Cache ke bina pehle step par ek token ki K V, phir do, phir teen... kul 5,00,500 baar. Cache ke saath bas 1000.
+
+Code: har layer ke liye do lists, K aur V. Pehle poora prompt ek saath chalao aur uski saari K V cache mein daalo (ise prefill kehte hain). Phir har naye token par sirf uska q, k, v nikalo, k aur v ko cache ke end mein jodo, aur q se poori cache par attention lagao.
+
+Interviewer do jagah pakadta hai. Pehla, naye token ki position: wo cache ki length hai, 0 nahi. Doosra, mask: query ab ek hai, par keys poori cache jitni, to mask ki length bhi utni. Aur test: cache wala output, poora dobara compute karne wale output se match hona chahiye.
+
+Par cache memory khaata hai. Qwen3-8B mein 36 layers, K V ke 8 heads, head size 128. Har token ki cache karib 144 KB (16-bit numbers), to 32,000 tokens par lagbhag 4.5 GB. Isiliye ismein query ke 32 heads hain, par K V ke sirf 8.
+
+Interview mein bolo: har layer mein pichhle tokens ki K aur V cache karo. Prefill mein prompt ki saari, phir har step par naye token ki k, v append, position cache ki length se, mask poori cache jitna. Compute bachta hai, par memory har token ke saath badhti hai.
+
+Ab batao: cache ke saath bhi, har naye token ka attention pichhle token se mehenga hota hai, ya utna hi? Comment karo.
+
+Sawal: PracHub par ek candidate ka apna interview experience (OpenAI Research phone screen, Round 2: ML debug). Sources: PracHub question page (KV cache for decoding); Hugging Face Transformers docs, Caching; Qwen3-8B config.json.

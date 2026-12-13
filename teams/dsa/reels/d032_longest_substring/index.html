@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Day 32: Longest Substring Without Repeating Characters</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .lc { position: absolute; width: 96px; height: 96px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; font: 400 54px/88px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); }
+      .win { position: absolute; border: 5px solid var(--verm); border-radius: 14px; }
+      .ptr { position: absolute; text-align: center; font: 700 50px/0.85 "Caveat", cursive; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 32px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="149" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div>
+      <div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div>
+      <div class="stop" id="p8"></div><div class="stop" id="p9"></div><div class="stop" id="p10"></div><div class="stop" id="p11"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="149" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="149" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="149" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@dsa.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const GAP = 108, CW = 96;
+      // a row of letter cells with index numbers under them
+      const row = (h, str, y, o = {}) => { const x0 = o.x0 ?? (540 - (str.length * GAP - 12) / 2);
+        return [...str].map((ch, i) => { const x = x0 + i * GAP; const c = mk("lc", h, px({ left: x, top: y }), ch);
+          const ix = o.idx === false ? null : mono(h, String(i), x, y + 104, 22, { width: CW, textAlign: "center", color: INK2 });
+          return { c, ix, x, cx: x + CW / 2, els: ix ? [c, ix] : [c] }; }); };
+      const win = (h, R, l, r, y, c) => mk("win", h, px({ left: R[l].x - 10, top: y - 10, width: (r - l) * GAP + CW + 20, height: CW + 20, borderColor: c || VERM }));
+      const setWin = (w, R, l, r, t) => tl.to(w, { left: R[l].x - 10, width: (r - l) * GAP + CW + 20, duration: 0.45, ease: E, immediateRender: false }, t);
+      const ptr = (h, cx, y, label, c) => mk("ptr", h, px({ left: cx - 50, top: y, width: 100, color: c || INK }), "↑<br>" + label);
+      const mv = (el, dx, t) => tl.to(el, { x: dx, duration: 0.4, ease: E, immediateRender: false }, t);
+      const red = (els, t) => tl.to(els, { borderColor: VERM, color: VERM, duration: 0.35, ease: E, immediateRender: false }, t);
+      const S8 = "abcabcbb";
+
+      // ================= A: the longest substring with no repeating character: how do you find it? =================
+      // diagram: A
+      {
+        const h = S(0);
+        const hd = serif(h, "Longest, no repeats", 72, 258, 96); show(hd, 0.1);
+        const R = row(h, S8, 450); R.forEach((r, i) => show(r.els, W("A", "repeat") - 0.2 + i * 0.06, { y: 6 }));
+        const w = win(h, R, 0, 2, 450); show(w, W("A", "lanba") - 0.1, { y: 0 });
+        const q = mono(h, "longest?", 114, 640, 46, { color: VERM }); show(q, W("A", "substring") - 0.1, { y: 6 });
+      }
+
+      // ================= B: the problem: continuous characters, no character twice; abcabcbb → 3 (abc) =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "The problem", 72, 258, 96); show(hd, ST.B + 0.1);
+        const c1 = chip(h, 72, 384, 480, "continuous characters"), c2 = chip(h, 72, 466, 420, "no character twice", { borderColor: VERM, color: VERM });
+        show(c1, W("B", "lagatar") - 0.1, { y: 8 }); show(c2, W("B", "character") - 0.1, { y: 8 });
+        const R = row(h, S8, 600); const OCC = { a: 0, b: 0, c: 0 };
+        R.forEach((r, i) => { const ch = S8[i]; show(r.els, W("B", ch, OCC[ch]++) - 0.1, { y: 6 }); });
+        const w = win(h, R, 0, 2, 600); show(w, W("B", "answer") - 0.1, { y: 0 });
+        const eq = mono(h, "= 3", 114, 790, 56, { color: VERM }); show(eq, W("B", "three") - 0.1, { y: 6 });
+      }
+
+      // ================= C: brute force: scan from every index until a repeat, restart from the next; one lakh chars → ~9.5 million steps, 0.9 s =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Brute force", 72, 258, 96); show(hd, W("C", "brute") - 0.2);
+        const R = row(h, S8, 380); R.forEach((r) => show(r.els, ST.C + 0.2, { y: 0 }));
+        let ps = "", xs = "";
+        for (let s = 0; s < 3; s++) { const y = 30 + s * 66;
+          ps += `<circle cx="${R[s].x + 14}" cy="${y}" r="8" fill="${INK}"/><path ${DR} d="M${R[s].x + 14},${y} H${R[s + 2].x + 86}" ${st(5, INK)}/>`;
+          const cx = R[s + 3].cx; xs += `<path ${DR} d="M${cx - 18},${y - 18} L${cx + 18},${y + 18} M${cx + 18},${y - 18} L${cx - 18},${y + 18}" ${st(6, VERM)}/>`; }
+        const sv = svg(h, 0, 520, 1080, 200, ps + xs); const D = [...sv.querySelectorAll(".dr")];
+        hidden(sv.querySelectorAll("circle"));
+        const T0 = [[W("C", "har") - 0.1, W("C", "repeat") - 0.1], [W("C", "agle") - 0.1, W("C", "dobara")], [W("C", "dobara") + 0.3, W("C", "se", 2)]];
+        T0.forEach(([a0, a1], s) => { tl.to(sv.querySelectorAll("circle")[s], { opacity: 1, duration: 0.2, immediateRender: false }, a0); draw(D[s], a0, Math.max(0.4, a1 - a0 - 0.2)); draw(D[3 + s], a1, 0.3); });
+        const rl = lab(h, "restart from every index", 72, 740, "", { fontSize: 28 }); show(rl, W("C", "agle") - 0.2);
+        const n1 = lab(h, "1 lakh chars · 95 different, repeating", 72, 820, "", { fontSize: 28 }); show(n1, W("C", "one") - 0.2);
+        const n2 = mono(h, "≈ 9,500,000 steps", 72, 890, 42); show(n2, W("C", "nine") - 0.2);
+        const n3 = mono(h, "our Python run: 0.9 s", 72, 966, 42, { color: VERM }); show(n3, W("C", "zero") - 0.3);
+      }
+
+      // ================= D: bottleneck: after abc the a repeats; brute force restarts at b and checks b and c again =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const hd = serif(h, "The bottleneck", 72, 258, 96); show(hd, W("D", "bottleneck") - 0.2);
+        const R = row(h, S8, 380); R.forEach((r) => show(r.els, ST.D + 0.2, { y: 0 }));
+        const y = 30; const cx = R[3].cx;
+        const sv = svg(h, 0, 520, 1080, 200, `<path ${DR} d="M${R[0].x + 14},${y} H${R[2].x + 86}" ${st(5, INK)}/>` +
+          `<path ${DR} d="M${cx - 18},${y - 18} L${cx + 18},${y + 18} M${cx + 18},${y - 18} L${cx - 18},${y + 18}" ${st(6, VERM)}/>` +
+          `<path ${DR} d="M${cx},${y + 30} C${cx},${y + 110} ${R[1].cx},${y + 110} ${R[1].cx},${y + 34}" ${st(4, VERM)}/><path ${DR} d="M${R[1].cx},${y + 34} l-12,20 M${R[1].cx},${y + 34} l12,20" ${st(4, VERM)}/>`);
+        const D = [...sv.querySelectorAll(".dr")];
+        draw(D[0], W("D", "a") - 0.1, 0.6); draw(D[1], W("D", "a", 1) - 0.1, 0.3); draw([D[2], D[3]], W("D", "phir") - 0.2, 0.5);
+        const rs = lab(h, "restart", R[1].x, 660, "verm", { fontSize: 28 }); show(rs, W("D", "shuru") - 0.1);
+        red([R[1].c, R[2].c], W("D", "dobara") - 0.1);
+        const ca = lab(h, "b, c checked again", 520, 660, "", { fontSize: 28 }); show(ca, W("D", "check") - 0.2);
+        stamp(h, "already unique", 520, 760, -3, W("D", "unique") - 0.2, 40);
+      }
+
+      // ================= E: slide the window: R moves each char, a map keeps the last index, on a repeat L jumps one past the old copy =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "Slide the window", 72, 258, 96); show(hd, ST.E + 0.1);
+        const R = row(h, S8, 380); R.forEach((r) => show(r.els, ST.E + 0.2, { y: 0 }));
+        const w = win(h, R, 0, 2, 380); show(w, W("E", "window") - 0.1, { y: 0 });
+        const Rp = ptr(h, R[2].cx + 20, 520, "R"); show(Rp, W("E", "right") - 0.1, { y: 8 }); mv(Rp, GAP, W("E", "aage") - 0.1);
+        const Lp = ptr(h, R[0].cx - 20, 520, "L", VERM); show(Lp, W("E", "window") + 0.2, { y: 8 });
+        const mb = mk("box", h, px({ left: 114, top: 660, width: 380, height: 300 })); const ml = lab(h, "last seen", 140, 674, "", { fontSize: 30 });
+        show([mb, ml], W("E", "last") - 0.2, { y: 8 });
+        const ME = ["a → 0", "b → 1", "c → 2"].map((t, i) => mono(h, t, 150, 740 + i * 66, 42)); show(ME, W("E", "map") - 0.2, { st: 0.12, y: 6 });
+        red(R[3].c, W("E", "naya") - 0.1);
+        tl.to(ME[0], { color: VERM, duration: 0.3, immediateRender: false }, W("E", "purani") - 0.1);
+        const jl = mono(h, "L = 0 + 1", 560, 700, 44, { color: VERM }); show(jl, W("E", "ek", 1) - 0.2, { y: 6 });
+        setWin(w, R, 1, 3, W("E", "aage", 1) - 0.1); mv(Lp, GAP, W("E", "aage", 1) - 0.1);
+        const a3 = mono(h, "a → 3", 150, 740, 42, { color: VERM }); hide(ME[0], W("E", "beech") - 0.5, 0.2); show(a3, W("E", "beech") - 0.4, { y: 0 });
+        const nr = lab(h, "b, c not recounted", 560, 800, "", { fontSize: 30 }); show(nr, W("E", "beech") - 0.1);
+      }
+
+      // ================= F: dry run on abcabcbb: windows abc, bca, cab, abc, cb, b; best 3 =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Dry run", 72, 258, 96); show(hd, W("F", "dry") - 0.2);
+        const R = row(h, S8, 400); R.forEach((r) => show(r.els, ST.F + 0.2, { y: 0 }));
+        const w = win(h, R, 0, 0, 400); show(w, W("F", "a") - 0.1, { y: 0 });
+        const Lp = ptr(h, R[0].cx - 22, 540, "L", VERM), Rp = ptr(h, R[0].cx + 22, 540, "R");
+        show([Lp, Rp], W("F", "a") - 0.1, { y: 8 });
+        const stepR = (r, t, l) => { setWin(w, R, l, r, t); mv(Rp, r * GAP, t); };
+        const stepL = (l, r, t) => { setWin(w, R, l, r, t); mv(Lp, l * GAP, t); };
+        stepR(1, W("F", "b") - 0.05, 0); stepR(2, W("F", "c") - 0.05, 0);
+        const best = mono(h, "best = 3", 72, 720, 50, { color: VERM }); show(best, W("F", "three") - 0.1, { y: 6 });
+        stepR(3, W("F", "a", 2) - 0.1, 0); stepL(1, 3, W("F", "one") - 0.1);
+        stepR(4, W("F", "b", 3) - 0.1, 1); stepL(2, 4, W("F", "two") - 0.1);
+        stepR(5, W("F", "c", 3) - 0.1, 2); stepL(3, 5, W("F", "three", 1) - 0.1);
+        stepR(6, W("F", "b", 4) - 0.1, 3); stepL(5, 6, W("F", "five") - 0.1);
+        stepR(7, W("F", "b", 7) - 0.1, 5); stepL(7, 7, W("F", "seven") - 0.1);
+        stamp(h, "best 3", 560, 730, -3, W("F", "best") - 0.1, 46);
+      }
+
+      // ================= G: trap abba: the old a is outside the window; never move L back; check last[c] >= left =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The trap", 72, 258, 96); show(hd, W("G", "trap") - 0.2);
+        const R = row(h, "abba", 420); const OC = [W("G", "a"), W("G", "b"), W("G", "b", 1), W("G", "a", 1)];
+        R.forEach((r, i) => show(r.els, OC[i] - 0.1, { y: 6 }));
+        const w = win(h, R, 2, 2, 420); show(w, W("G", "two") - 0.2, { y: 0 });
+        const Lp = ptr(h, R[2].cx, 560, "L", VERM); show(Lp, W("G", "two") - 0.1, { y: 8 });
+        setWin(w, R, 2, 3, W("G", "a", 2) - 0.1);
+        red(R[0].c, W("G", "purana") - 0.1); tl.to([R[0].c, R[0].ix], { opacity: 0.45, duration: 0.4, immediateRender: false }, W("G", "bahar") - 0.1);
+        const ol = lab(h, "old a: outside", R[0].x - 160, 300 + 260, "verm", { fontSize: 28 }); show(ol, W("G", "bahar") - 0.2);
+        const gw = mk("win", h, px({ left: R[1].x - 18, top: 402, width: 2 * GAP + CW + 36, height: CW + 36, borderColor: INK2, borderStyle: "dashed" }));
+        show(gw, W("G", "peechhe") - 0.2, { y: 0 });
+        const gx = svg(h, R[1].x - 18, 402, 2 * GAP + CW + 36, CW + 36, `<path ${DR} d="M8,8 L${2 * GAP + CW + 28},${CW + 28} M${2 * GAP + CW + 28},8 L8,${CW + 28}" ${st(6, VERM)}/>`);
+        drawAll(gx, W("G", "mat") - 0.1, 0.3);
+        const gl = lab(h, "L back to 1 ✗", R[1].x, 680, "", { fontSize: 28 }); show(gl, W("G", "mat"));
+        const ck = mono(h, "if last[c] >= left: move L", 72, 760, 38); show(ck, W("G", "check") - 0.2, { y: 6 });
+        const ex = mono(h, "last['a'] = 0 < left = 2 → L stays", 72, 840, 34, { color: VERM }); show(ex, W("G", "bada") - 0.2, { y: 6 });
+        const tk = svg(h, 900, 750, 56, 56, tick(56)); drawAll(tk, W("G", "badlo") - 0.2, 0.35);
+      }
+
+      // ================= H: the code =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "The code", 72, 258, 96); show(hd, W("H", "code") - 0.2);
+        const panel = mk("code", h, px({ left: 72, top: 380, width: 936, height: 420 })); show(panel, W("H", "code"));
+        const L = [["def longest(s):", W("H", "code") + 0.2], ["    last, left, best = {}, 0, 0", W("H", "dictionary") - 0.2], ["    for right, c in enumerate(s):", W("H", "right") - 0.2],
+          ["        if c in last and last[c] >= left:", W("H", "agar") - 0.2], ["            left = last[c] + 1", W("H", "left", 2) - 0.2], ["        last[c] = right", W("H", "phir") - 0.2],
+          ["        best = max(best, right - left + 1)", W("H", "best") - 0.2], ["    return best", W("H", "minus")]];
+        L.forEach(([t, at], i) => { const m = mono(h, t, 96, 398 + i * 48, 27, { whiteSpace: "pre" }); show(m, at, { y: 6 }); });
+        const tv = lab(h, "same answers as brute force on 500 random strings (our test)", 72, 830, "", { fontSize: 22, color: "#7a7f98" }); show(tv, W("H", "code") + 0.6);
+      }
+
+      // ================= I: measured: 0.024 s on the same one lakh chars; R once per char, L only forward → O(n) =================
+      // diagram: I
+      {
+        const h = S(8); go(8, ST.I - 0.2);
+        const hd = serif(h, "Measured", 72, 258, 96); show(hd, ST.I + 0.1);
+        const o1 = mono(h, "longest(\"abcabcbb\") → 3", 72, 384, 32), o2 = mono(h, "longest(\"bbbbb\") → 1", 72, 432, 32); show([o1, o2], ST.I + 0.3);
+        const RW = [["brute force · 1 lakh chars", 800, "0.9 s", INK2, ST.I + 0.6], ["sliding window · 1 lakh chars", 21, "0.024 s", VERM, W("I", "zero") - 0.2]];
+        RW.forEach(([t, w, v, c, at], i) => { const y = 520 + i * 130; const l = lab(h, t, 72, y, "", { fontSize: 28 }); const b = bar(h, 72, y + 54, w, c);
+          const n = mono(h, v, 72 + w + 18, y + 48, 36, { color: c === VERM ? VERM : INK }); show([l, n], at, { y: 6 }); grow(b, at, 0.6); });
+        const c1 = chip(h, 72, 820, 380, "R: once per char"), c2 = chip(h, 500, 820, 380, "L: only forward"), c3 = chip(h, 72, 910, 280, "time O(n)", { borderColor: VERM, color: VERM });
+        show(c1, W("I", "right") - 0.2, { y: 8 }); show(c2, W("I", "left") - 0.2, { y: 8 }); show(c3, W("I", "time") - 0.2, { y: 8 });
+        lab(h, "our runs, Python 3.12", 72, 1010, "", { fontSize: 22, color: "#7a7f98" });
+      }
+
+      // ================= J: signal: longest or shortest substring with a condition; grow R, shrink L when it breaks =================
+      // diagram: J
+      {
+        const h = S(9); go(9, ST.J - 0.2);
+        const hd = serif(h, "The signal", 72, 258, 96); show(hd, W("J", "signal") - 0.2);
+        const c1 = chip(h, 72, 384, 640, "longest / shortest substring"), c2 = chip(h, 72, 466, 330, "+ a condition", { borderColor: VERM, color: VERM });
+        show(c1, W("J", "lanba") - 0.2, { y: 8 }); show(c2, W("J", "condition") - 0.2, { y: 8 });
+        const R = row(h, "        ", 620, { idx: false }); R.forEach((r) => show(r.els, W("J", "right") - 0.5, { y: 0 }));
+        const w = win(h, R, 0, 0, 620); show(w, W("J", "right") - 0.3, { y: 0 });
+        setWin(w, R, 0, 3, W("J", "badhao") - 0.1);
+        red(R[4].c, W("J", "toote") - 0.2); setWin(w, R, 0, 4, W("J", "toote") - 0.2);
+        setWin(w, R, 2, 4, W("J", "laao") - 0.2);
+        const g1 = lab(h, "grow R →", 560, 780, "", { fontSize: 30 }), g2 = lab(h, "shrink L →", 114, 780, "verm", { fontSize: 30 });
+        show(g1, W("J", "badhao") - 0.1); show(g2, W("J", "left") - 0.1);
+        stamp(h, "size: not fixed", 560, 880, -3, W("J", "fixed") - 0.2, 40);
+      }
+
+      // ================= K: the interview answer =================
+      // diagram: K
+      {
+        const h = S(10); go(10, ST.K - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.K);
+        const items = [["sliding window + last-seen map", "sliding"], ["repeat → left = last[c] + 1", "repeat"], ["left never moves back", "peechhe"], ["O(n) time", "time"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 56); show([n, s], W("K", w) - 0.3, { y: 10 }); });
+      }
+
+      // ================= L: "pwwkew": what is the answer? =================
+      // diagram: L
+      {
+        const h = S(11); go(11, ST.L - 0.2);
+        const R = row(h, "pwwkew", 480); const OC = [W("L", "p"), W("L", "w"), W("L", "w", 1), W("L", "k"), W("L", "e"), W("L", "w", 2)];
+        R.forEach((r, i) => show(r.els, OC[i] - 0.1, { y: 6 }));
+        const q = serif(h, "answer = ?", 72, 280, 120); show(q, W("L", "answer") - 0.2, { y: 10 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("L", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

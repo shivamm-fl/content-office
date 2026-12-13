@@ -1,0 +1,7 @@
+Longest Substring Without Repeating Characters In Python: Sliding Window, O(n)
+
+Find the longest run of consecutive characters with no character repeated. On "abcabcbb" the answer is 3 ("abc"). Brute force restarts from every index and rescans characters it already knows are unique: in our own run a 100,000-character string (the 95 printable characters repeating) took about 9.5 million steps and 0.9 s in Python. The sliding window keeps a map of each character's last seen index; when the right edge meets a character already inside the window, left jumps to one past its old index. The trap is "abba": at the last "a" its old index is outside the window, so left must never move back; only move left when the old index is at least left. Same string in 0.02 s. Time O(n), extra space up to the number of distinct characters.
+
+Source: LeetCode 3 examples and constraints (doocs/leetcode README).
+
+AI-assisted visuals and narration.

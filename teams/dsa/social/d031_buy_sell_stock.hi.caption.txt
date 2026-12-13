@@ -1,0 +1,15 @@
+Day 31/150: Buy and Sell Stock, sabse sasta din yaad rakho
+
+Problem: har din ka stock price ek list mein hai. Kisi ek din buy karo, uske baad kisi din sell, aur sabse zyada profit batao. Profit na bane to 0. Given [7, 1, 5, 3, 6, 4]: answer 5 (1 par buy, 6 par sell).
+
+Brute force har buy day ke saath aage ka har sell day check karta hai: O(n^2). Hamare run mein 10,000 days par 49,995,000 pairs, Python mein 6.6 seconds.
+
+Bottleneck: 7 par buy wale saare pairs check hue, par agle hi din price 1 hai. 1 par buy har haal mein sasta, to 7 wala koi pair kabhi jeet hi nahi sakta tha.
+
+Trick: do pointers ki window. Left = buy day, right = sell day, right har din ek step aage. Right ka price left se kam ho to left seedha right par, warna profit nikalo aur best update karo. Same 10,000 days par 0.002 seconds, 1 lakh days par 0.015 seconds. Time O(n), extra space O(1). Python code video mein hai.
+
+Signal: jab pair mein order zaroori ho (pehle buy, baad mein sell), har right ke liye usse pehle ka sabse achha left yaad rakho. Saare pairs dobara mat dekho.
+
+Ab tumhara turn: prices [9, 11, 8, 5, 7, 10], maximum profit kitna? Comment mein likho.
+
+#dsa #twopointers #interviewprep

@@ -1,0 +1,54 @@
+{
+ "tts": "owner_v4",
+ "v4_voice": "Shivam",
+ "audio": "v2",
+ "tone": "calm",
+ "scenes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I"
+ ],
+ "min": {
+  "A": 2.0,
+  "B": 2.0,
+  "C": 2.0,
+  "D": 2.0,
+  "E": 2.0,
+  "F": 2.0,
+  "G": 2.0,
+  "H": 2.0,
+  "I": 2.0
+ },
+ "tail": {},
+ "cues": [],
+ "copy": {
+  "hi": {
+   "A": "[warm, conversational] OpenAI के interview में कहा गया: एक transformer में KV cache ख़ुद implement करो, PyTorch में। कैसे करोगे?",
+   "B": "[thoughtful] पहले problem। LLM एक-एक token लिखता है, और हर नया token, attention में पिछले सारे tokens की keys और values देखता है। Cache नहीं है, तो thousandth token के लिए, पिछले nine hundred ninety-nine tokens दोबारा process होते हैं।",
+   "C": "[curious] Cricket का scorer सोचो। हर ball के बाद वो पूरा match शुरू से नहीं गिनता: पिछला score board पर लिखा है, बस इस ball के runs जोड़ता है। KV cache वही board है: हर token की key और value एक बार निकालो, और लिखकर रखो।",
+   "D": "[thoughtful] हिसाब देखो, thousand tokens। Cache के बिना: पहले step पर एक token की K V, फिर दो, फिर तीन, ऐसे ही आगे, कुल पाँच लाख पाँच सौ बार। Cache के साथ, बस thousand।",
+   "E": "[curious] अब code। हर layer के लिए दो lists, K और V। पहले पूरा prompt एक साथ चलाओ, और उसकी सारी K V cache में डालो, इसे prefill कहते हैं। फिर हर नए token पर सिर्फ़ उसका q, k, v निकालो, k और v को cache के end में जोड़ो, और q से पूरी cache पर attention लगाओ।",
+   "F": "[thoughtful] Interviewer दो जगह पकड़ता है। पहला, नए token की position: वो cache की length है, zero नहीं। दूसरा, mask: query अब एक है, पर keys पूरी cache जितनी, तो mask की length भी उतनी। और test: cache वाला output, पूरा दोबारा compute करने वाले output से match होना चाहिए।",
+   "G": "[curious] पर cache memory खाता है। Qwen{क्वेन} three, eight billion वाले model में thirty-six layers, K V के eight heads, और head size one twenty-eight। हर token की cache करीब one forty-four KB, तो thirty-two thousand tokens पर लगभग साढ़े चार GB। इसीलिए इसमें query के thirty-two heads हैं, पर K V के सिर्फ़ eight।",
+   "H": "[warm, conversational] Interview में बोलो: हर layer में पिछले tokens की K और V cache करो। Prefill में prompt की सारी, फिर हर step पर नए token की k, v append, position cache की length से, mask पूरी cache जितना। Compute बचता है, पर memory हर token के साथ बढ़ती है।",
+   "I": "[curious] अब बताओ: cache के साथ भी, हर नए token का attention पिछले token से महँगा होता है, या उतना ही? Comment करो।"
+  }
+ },
+ "hook_type": "company_specific",
+ "company": "OpenAI",
+ "company_source": "https://prachub.com/interview-experiences/openai-machine-learning-engineer-interview-experience-four-one-hour-rounds-in-a-single-phone-screen",
+ "sources": [
+  "https://prachub.com/interview-experiences/openai-machine-learning-engineer-interview-experience-four-one-hour-rounds-in-a-single-phone-screen",
+  "https://prachub.com/interview-questions/debug-a-transformer-implementation-and-implement-a-kv-cache-for-decoding",
+  "https://huggingface.co/docs/transformers/main/en/cache_explanation",
+  "https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json"
+ ],
+ "look": "notebook (look kit reel-lab/tools/look_kit; the look of q186, the best recent interview reel)",
+ "note": "500,500 = 1000*1001/2 (our count of K/V computations without a cache). 144 KB/token = 2 x 36 layers x 8 KV heads x 128 x 2 bytes (bf16) from the Qwen3-8B config; 32,000 tokens = 4.7e9 bytes."
+}

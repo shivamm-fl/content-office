@@ -1,0 +1,50 @@
+{
+ "tts": "owner_v4",
+ "v4_voice": "Shivam",
+ "audio": "v2",
+ "tone": "calm",
+ "scenes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H"
+ ],
+ "min": {
+  "A": 2.0,
+  "B": 2.0,
+  "C": 2.0,
+  "D": 2.0,
+  "E": 2.0,
+  "F": 2.0,
+  "G": 2.0,
+  "H": 2.0
+ },
+ "tail": {},
+ "cues": [],
+ "copy": {
+  "hi": {
+   "A": "[warm, conversational] Netflix के interview में पूछा: attention में Q, K और V exactly कैसे बनते हैं?",
+   "B": "[thoughtful] पहले एक library सोचो। हाथ में एक पर्ची है, कि तुम्हें क्या चाहिए: वो query। हर किताब पर एक label: वो key। और किताब के अंदर का content: वो value। पर्ची को हर label से मिलाओ, जो जितना match करे, उसका content उतना ज़्यादा उठाओ।",
+   "C": "[curious] Model में हर word एक vector है, यानी numbers की list। उसी vector को तीन अलग matrices से multiply करो: W Q से query, W K से key, W V से value। ये तीनों matrices training में सीखी जाती हैं। तो हर word के तीन रूप: मुझे क्या चाहिए, मेरे पास क्या है, और मैं क्या दूँगा।",
+   "D": "[thoughtful] Sentence लो: the animal didn't cross the street because it was too tired. It की query को हर word की key से dot product करो, यानी match score। Example numbers: animal nineteen point two, tired six point four, street three point two।",
+   "E": "[curious] अब ज़रूरी step: हर score को root d k से divide करो। d k यानी key की length, paper में sixty-four, तो root sixty-four, यानी eight। Scores बने two point four, zero point eight, zero point four। Softmax इन्हें percentages बनाता है: animal seventy-five, tired fifteen, street ten। और it का नया vector, इन्हीं percentages में values का mix। Google के blog में यही दिखा: tired की जगह wide लिखो, तो it street से जुड़ता है।",
+   "F": "[thoughtful] Divide नहीं किया, तो? Sixty-four numbers जोड़कर dot product बड़ा निकलता है, आम तौर पर eight गुना फैला हुआ। तब softmax लगभग hundred percent animal को दे देता है, बाकी सबको zero। ऐसे softmax के gradients लगभग zero, और training आगे नहीं बढ़ती।",
+   "G": "[warm, conversational] Interview में बोलो: तीन सीखी हुई matrices से Q, K, V बनते हैं। Q और K का dot product, root d k से divide, फिर softmax, और उन weights से V का mix। Divide इसलिए, ताकि softmax saturate न हो और gradients बचे रहें।",
+   "H": "[curious] अब बताओ: d k sixty-four की जगह two fifty-six हो, तो किस number से divide करोगे? Comment करो।"
+  }
+ },
+ "hook_type": "company_specific",
+ "company": "Netflix",
+ "company_source": "https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected",
+ "sources": [
+  "https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected",
+  "https://arxiv.org/html/1706.03762v7",
+  "https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/"
+ ],
+ "look": "notebook (look kit reel-lab/tools/look_kit; the look of q186, the best recent interview reel)",
+ "note": "a014 (2026-11-01) taught the attention intuition (bank example); this reel is the interview follow-up: the W matrices, the sqrt(d_k) scaling and why, multi-head. Scores 19.2/6.4/3.2 are EXAMPLE numbers; softmax percentages computed by us."
+}

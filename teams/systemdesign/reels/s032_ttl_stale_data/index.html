@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Day 32: TTL and stale data</title>
+    <!-- Look kit (blueprint): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 36px; transform-origin: 0 50%; border-radius: 3px; }
+      .box { position: absolute; border: 3px solid var(--ink); border-radius: 8px; background: var(--card); }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 6px; padding: 6px 16px; font: 400 32px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: var(--card); white-space: nowrap; text-align: center; }
+      .num { position: absolute; font: 500 40px/1 "IBM Plex Mono", monospace; color: var(--verm); }
+      .sq { position: absolute; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 4px; background: var(--card); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="153.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div><div class="stop" id="p9"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="153.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="153.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="153.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "blueprint", handle: "@systemdesign.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const box = (host, x, y, w, hh) => mk("box", host, px({ left: x, top: y, width: w, height: hh }));
+      const db = (w, h) => { const e = h * 0.13; return `<path ${DR} d="M4,${e} V${h - e} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h - e} V${e}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <ellipse ${DR} cx="${w / 2}" cy="${e}" rx="${w / 2 - 4}" ry="${e - 4}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <path ${DR} d="M4,${h * 0.42} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h * 0.42} M4,${h * 0.66} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h * 0.66}" ${st(3, INK2)}/>`; };
+      // an arrow as ONE drawable path (line + head)
+      const arr = (x1, y1, x2, y2, c, w) => { const g = Math.atan2(y2 - y1, x2 - x1), L = 20, s = 0.45;
+        return `<path ${DR} d="M${x1},${y1} L${x2},${y2} M${x2 - L * Math.cos(g - s)},${y2 - L * Math.sin(g - s)} L${x2},${y2} L${x2 - L * Math.cos(g + s)},${y2 - L * Math.sin(g + s)}" ${st(w || 4, c || INK)}/>`; };
+      const layer = (h, parts) => [...svg(h, 0, 0, 1080, 1240, parts.join("")).querySelectorAll(".dr")];
+      // a timeline from x0 to x1 for 0..max seconds
+      const tx = (x0, x1, max, s) => x0 + (x1 - x0) * s / max;
+      // the stale window: an outlined, hatched zone (a flat fill turns grey on blueprint)
+      let HZ = 0; const hatch = (w, hh) => { let p = ""; for (let i = -hh; i < w; i += 22) p += `M${i},${hh} L${i + hh},0 `; const id = "hz" + (++HZ); return `<defs><clipPath id="${id}"><rect x="0" y="0" width="${w}" height="${hh}"/></clipPath></defs><g clip-path="url(#${id})"><path d="${p}" ${st(2.5, VERM)} opacity=".55"/></g><rect x="1.5" y="1.5" width="${w - 3}" height="${hh - 3}" ${st(3, VERM)}/>`; };
+
+      // ================= A: the price changed, the cache still shows the old one: for how long? =================
+      // diagram: A
+      {
+        const h = S(0);
+        const hd = serif(h, "Stale price", 72, 258, 110); show(hd, 0.1);
+        const d = svg(h, 110, 430, 220, 250, db(220, 250)); drawAll(d, W("A", "price") - 0.1, 0.6);
+        const dv = mono(h, "price 80", 110, 700, 40); const dl = lab(h, "database", 110, 760, "", { fontSize: 28 });
+        show([dv, dl], W("A", "badla") - 0.1, { y: 6 });
+        const cb = box(h, 620, 460, 360, 180); const cv = mono(h, "price 100", 660, 530, 44, { color: VERM }); const cl = lab(h, "cache", 620, 660, "", { fontSize: 28 });
+        show([cb, cv, cl], W("A", "cache") - 0.2, { y: 8 });
+        const ne = mono(h, "≠", 450, 500, 110, { color: VERM }); show(ne, W("A", "purana") - 0.1, { y: 0 });
+        const q = mono(h, "how long?", 72, 880, 60, { color: VERM }); show(q, W("A", "kab") - 0.1, { y: 8 });
+      }
+
+      // ================= B: cache = copy; DB changes → copy stale; TTL = a timer per key; time out → delete → next read brings the new value =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "Stale data & TTL", 72, 258, 100); show(hd, ST.B + 0.1);
+        const d = svg(h, 72, 430, 200, 230, db(200, 230)); drawAll(d, W("B", "database") - 0.2, 0.6);
+        const dl = lab(h, "database", 72, 676, "", { fontSize: 26 }); show(dl, W("B", "database"));
+        const d100 = mono(h, "100", 112, 530, 50), d80 = mono(h, "80", 124, 530, 50, { color: VERM });
+        show(d100, W("B", "database") + 0.2, { y: 0 }); hide(d100, W("B", "badli") - 0.1, 0.2); show(d80, W("B", "badli"), { y: 0 });
+        const cb = box(h, 600, 440, 400, 170); const cl = lab(h, "cache · fast memory", 600, 396, "", { fontSize: 26 });
+        show([cb, cl], W("B", "cache") - 0.1, { y: 8 });
+        const row = mono(h, "price → 100", 636, 500, 44); show(row, W("B", "copy") - 0.1, { y: 0 });
+        const A = layer(h, [arr(290, 520, 580, 520), arr(290, 560, 580, 560, VERM)]);
+        draw(A[0], W("B", "copy") - 0.3, 0.5); const cp = lab(h, "copy", 380, 474, "", { fontSize: 24 }); show(cp, W("B", "copy"));
+        stamp(h, "stale", 640, 640, 0, W("B", "stale") - 0.1, 34);
+        const tb = bar(h, 600, 740, 400, VERM); const tl1 = lab(h, "ttl timer", 600, 790, "verm", { fontSize: 26 });
+        const trk = mk("a", h, px({ left: 596, top: 736, width: 408, height: 44, border: "2px solid " + INK2, borderRadius: "4px" }));
+        show([tl1, trk], W("B", "ttl") - 0.1, { y: 0 }); grow(tb, W("B", "ttl"), 0.5);
+        tl.fromTo(tb, { scaleX: 1 }, { scaleX: 0, duration: 1.4, ease: "none", immediateRender: false }, W("B", "timer"));
+        const del = svg(h, 620, 490, 340, 70, `<path ${DR} d="M6,35 H334" ${st(5, VERM)}/>`); drawAll(del, W("B", "delete") - 0.1, 0.3);
+        tl.to(row, { opacity: 0.3, duration: 0.3, immediateRender: false }, W("B", "delete"));
+        draw(A[1], W("B", "read") - 0.1, 0.5); const nr = lab(h, "next read", 330, 574, "verm", { fontSize: 24 }); show(nr, W("B", "read"));
+        const row2 = mono(h, "price → 80", 636, 552, 44, { color: VERM }); show(row2, W("B", "nayi") - 0.1, { y: 6 });
+      }
+
+      // ================= C: like a milk packet's expiry date: date passed → out, good or not; TTL only looks at age =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Expiry date", 72, 258, 110); show(hd, W("C", "expiry") - 0.3);
+        const pk = svg(h, 90, 400, 240, 360, `<path ${DR} d="M10,80 L70,10 H170 L230,80 V350 H10 Z" fill="${CARD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path ${DR} d="M10,80 H230" ${st(3, INK2)}/>`);
+        drawAll(pk, W("C", "packet") - 0.3, 0.6);
+        const mk1 = mono(h, "MILK", 160, 540, 44); const ex = mono(h, "EXP 12 DEC", 118, 640, 30, { color: VERM });
+        show(mk1, W("C", "packet")); show(ex, W("C", "expiry") - 0.1);
+        const today = mono(h, "today: 13 DEC", 90, 800, 34); show(today, W("C", "nikal") - 0.2);
+        const px1 = svg(h, 80, 390, 260, 380, `<path ${DR} d="M10,10 L250,370 M250,10 L10,370" ${st(7, VERM)}/>`); drawAll(px1, W("C", "hatao") - 0.2, 0.4);
+        const ok = lab(h, "good or not: no matter", 90, 870, "", { fontSize: 26 }); show(ok, W("C", "theek") - 0.2);
+        const kc = box(h, 560, 430, 440, 300); show(kc, W("C", "ttl") - 0.2, { y: 8 });
+        const k1 = lab(h, "cache key", 590, 450, "", { fontSize: 26 }); const k2 = mono(h, "age  61 s", 590, 520, 44, { color: VERM }); const k3 = mono(h, "value  100", 590, 610, 44, { color: INK2 });
+        show(k1, W("C", "ttl")); show(k3, W("C", "value") - 0.1); show(k2, W("C", "umr") - 0.3);
+        const vx = svg(h, 580, 610, 330, 60, `<path ${DR} d="M6,30 H320" ${st(5, VERM)}/>`); drawAll(vx, W("C", "nahi", 1) - 0.1, 0.3);
+        stamp(h, "ttl: age only", 560, 780, 0, W("C", "umr"), 34);
+      }
+
+      // ================= D: TTL 60 s; cached at 0; price 100 → 80 at 10 s; cache shows 100 for 50 more seconds; max staleness = TTL =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const hd = serif(h, "An example", 72, 258, 110); show(hd, W("D", "example") - 0.2);
+        const X0 = 120, X1 = 960, Y = 700, M = 60, X = (s) => tx(X0, X1, M, s);
+        const L = layer(h, [`<path ${DR} d="M${X0},${Y} H${X1}" ${st(4, INK)}/>`, `<path ${DR} d="M${X(0)},${Y - 16} V${Y + 16} M${X(10)},${Y - 16} V${Y + 16} M${X(60)},${Y - 16} V${Y + 16}" ${st(4, INK)}/>`,
+          `<path ${DR} d="M${X(0)},${Y - 120} V${Y - 100} H${X(60)} V${Y - 120}" ${st(4, VERM)}/>`]);
+        draw(L[0], W("D", "ttl") - 0.3, 0.6); draw(L[1], W("D", "ttl"), 0.3);
+        const t0 = mono(h, "0 s", X(0) - 30, Y + 30, 30), t10 = mono(h, "10 s", X(10) - 30, Y + 30, 30), t60 = mono(h, "60 s", X(60) - 40, Y + 30, 30);
+        show([t0, t60], W("D", "ttl"), { y: 0 }); show(t10, W("D", "ten") - 0.1, { y: 0 });
+        draw(L[2], W("D", "sixty") - 0.1, 0.6); const tt = lab(h, "ttl 60 s", X(24), Y - 170, "verm", { fontSize: 28 }); show(tt, W("D", "sixty"));
+        const c0 = chip(h, X(0) - 60, Y + 90, 260, "cached: 100"); show(c0, W("D", "zero") - 0.1, { y: 8 });
+        const c1 = chip(h, X(10) + 40, Y + 190, 300, "DB: 100 → 80", { borderColor: VERM, color: VERM }); show(c1, W("D", "assi") - 0.3, { y: 8 });
+        const zone = svg(h, X(10), Y - 90, X(60) - X(10), 80, hatch(X(60) - X(10), 80));
+        tl.set(zone, { opacity: 0, scaleX: 0, transformOrigin: "0 50%" }, 0); tl.to(zone, { opacity: 1, scaleX: 1, duration: 0.8, ease: E, immediateRender: false }, W("D", "fifty") - 0.2);
+        const zl = mono(h, "50 s: users see 100", X(14), Y - 72, 32, { background: CARD, padding: "2px 10px" }); show(zl, W("D", "users") - 0.1, { y: 0 });
+        const mx = mono(h, "max stale = TTL = 60 s", 72, 1010, 44, { color: VERM }); show(mx, W("D", "zyada") - 0.2, { y: 8 });
+      }
+
+      // ================= E: short TTL: fresh, more misses and DB reads; long TTL: calm DB, stale up to 1 h; Facebook: a parameter to tune =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "The trade-off", 72, 258, 110); show(hd, W("E", "trade-off") - 0.2);
+        const s1 = mono(h, "TTL 5 s", 72, 400, 48), s2 = mono(h, "TTL 1 h", 580, 400, 48);
+        show(s1, W("E", "five") - 0.2, { y: 6 }); show(s2, W("E", "one") - 0.2, { y: 6 });
+        const f1 = chip(h, 72, 480, 200, "fresh"), f2 = chip(h, 580, 480, 300, "stale ≤ 1 h", { borderColor: VERM, color: VERM });
+        show(f1, W("E", "taaza") - 0.1, { y: 6 }); show(f2, W("E", "ghante") - 0.3, { y: 6 });
+        const m1 = lab(h, "more misses", 72, 580, "", { fontSize: 26 }); show(m1, W("E", "miss") - 0.2);
+        const r1 = lab(h, "db reads", 72, 650, "", { fontSize: 26 }), r2 = lab(h, "db reads", 580, 650, "", { fontSize: 26 });
+        const b1 = bar(h, 72, 700, 420, VERM), b2 = bar(h, 580, 700, 70, INK);
+        show(r1, W("E", "reads") - 0.4); grow(b1, W("E", "reads") - 0.3, 0.7); show(r2, W("E", "aaram") - 0.3); grow(b2, W("E", "aaram") - 0.2, 0.5);
+        const fb = lab(h, "facebook · memcache paper", 72, 820, "", { fontSize: 26 }); show(fb, W("E", "facebook") - 0.1);
+        const kn = layer(h, [`<path ${DR} d="M150,930 H900" ${st(6, INK2)}/>`]); draw(kn[0], W("E", "probability") - 0.3, 0.5);
+        const lf = mono(h, "fresh", 72, 960, 30), rf = mono(h, "fast", 860, 960, 30); show([lf, rf], W("E", "probability"));
+        const dot = mk("a", h, px({ left: 300, top: 908, width: 44, height: 44, borderRadius: "22px", background: VERM }));
+        show(dot, W("E", "parameter") - 0.2, { y: 0 }); tl.to(dot, { x: 300, duration: 0.8, ease: E, immediateRender: false }, W("E", "tune") - 0.1);
+        const kl = lab(h, "stale reads = a knob", 360, 990, "verm", { fontSize: 26 }); show(kl, W("E", "tune"));
+        lab(h, "source: scaling memcache at facebook, nsdi 2013", 72, 1090, "", { fontSize: 20, color: INK2 });
+      }
+
+      // ================= F: Redis: SET key value EX 60 / EXPIRE key 60; expired keys go on read and by random sampling =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "TTL in Redis", 72, 258, 110); show(hd, W("F", "redis") - 0.2);
+        const tb = box(h, 72, 390, 936, 150); show(tb, W("F", "set") - 0.4, { y: 6 });
+        const c1 = mono(h, "> SET price 100 EX 60", 100, 408, 38), c2 = mono(h, "> EXPIRE price 60", 100, 468, 38);
+        show(c1, W("F", "set") - 0.2, { y: 0 }); show(c2, W("F", "expire") - 0.2, { y: 0 });
+        const n1 = mk("num", h, px({ left: 72, top: 610 }), "1"), t1 = lab(h, "on read", 120, 612, "", { fontSize: 30 }); show([n1, t1], W("F", "client") - 0.3);
+        const cl = svg(h, 80, 690, 80, 80, `<circle ${DR} cx="40" cy="28" r="18" fill="${CARD}" stroke="${INK}" stroke-width="4"/><path ${DR} d="M8,78 C8,50 72,50 72,78" ${st(4, INK)}/>`);
+        drawAll(cl, W("F", "client") - 0.1, 0.4);
+        const L = layer(h, [arr(170, 730, 270, 730)]); draw(L[0], W("F", "client") + 0.1, 0.4);
+        const ek = chip(h, 280, 702, 190, "price", { borderColor: VERM, color: VERM }); show(ek, W("F", "expired") - 0.1, { y: 6 });
+        const ex = lab(h, "expired", 290, 780, "verm", { fontSize: 24 }); show(ex, W("F", "expired"));
+        const dx = svg(h, 270, 696, 230, 70, `<path ${DR} d="M8,8 L222,62 M222,8 L8,62" ${st(5, VERM)}/>`); drawAll(dx, W("F", "delete", 1) - 0.1, 0.3);
+        const n2 = mk("num", h, px({ left: 560, top: 610 }), "2"), t2 = lab(h, "random sampling", 608, 612, "", { fontSize: 30 }); show([n2, t2], W("F", "jin") - 0.1);
+        const SQ = [], EXP = [1, 6, 9, 14], PICK = [1, 4, 9, 11];
+        for (let i = 0; i < 16; i++) SQ.push(mk("sq", h, px({ left: 580 + (i % 4) * 70, top: 690 + Math.floor(i / 4) * 70, borderColor: EXP.includes(i) ? VERM : INK })));
+        show(SQ, W("F", "padhta") - 0.2, { st: 0.03, y: 4 });
+        const rings = PICK.map((i) => mk("a", h, px({ left: 580 + (i % 4) * 70 - 10, top: 690 + Math.floor(i / 4) * 70 - 10, width: 64, height: 64, border: "3px dashed " + INK, borderRadius: "8px" })));
+        show(rings, W("F", "random") - 0.1, { st: 0.1, y: 0 });
+        tl.to([SQ[1], SQ[9]], { opacity: 0, duration: 0.4, ease: E, immediateRender: false }, W("F", "hata") - 0.1);
+        const kl = lab(h, "keys with a ttl", 580, 980, "", { fontSize: 22 }); show(kl, W("F", "padhta"));
+        lab(h, "source: redis docs, expire", 72, 1090, "", { fontSize: 20, color: INK2 });
+      }
+
+      // ================= G: trap: a plain SET removes the TTL; docs example TTL −1; never expires; always pass EX =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The trap", 72, 258, 110); show(hd, W("G", "trap") - 0.2);
+        const tb = box(h, 72, 390, 936, 330); show(tb, W("G", "ttl") - 0.4, { y: 6 });
+        const L1 = mono(h, "> SET price 100 EX 60", 100, 410, 36), L2 = mono(h, "> TTL price      60", 100, 466, 36, { color: INK2 });
+        const L3 = mono(h, "> SET price 80", 100, 540, 36, { color: VERM }), L4 = mono(h, "> TTL price      -1", 100, 600, 36, { color: VERM });
+        show([L1, L2], W("G", "ttl") - 0.1, { y: 0, st: 0.2 }); show(L3, W("G", "plain") - 0.1, { y: 0 }); show(L4, W("G", "minus") - 0.2, { y: 0 });
+        const nl = lab(h, "no ex", 440, 548, "verm", { fontSize: 26 }); show(nl, W("G", "bina") - 0.1);
+        stamp(h, "never expires", 600, 598, 0, W("G", "kabhi") - 0.1, 34);
+        const sd = lab(h, "stale forever", 72, 760, "verm", { fontSize: 30 }); show(sd, W("G", "hamesha") - 0.2);
+        const fx = mono(h, "> SET price 80 EX 60", 72, 860, 40); show(fx, W("G", "set", 1) - 0.2, { y: 6 });
+        const tk = svg(h, 620, 850, 56, 56, tick(56)); drawAll(tk, W("G", "ex", 1) - 0.1, 0.35);
+        lab(h, "source: redis docs, expire example", 72, 1090, "", { fontSize: 20, color: INK2 });
+      }
+
+      // ================= H: how much TTL? how stale is OK: photo/article hours; price/stock seconds + delete on update; TTL = safety net =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "How much TTL?", 72, 258, 110); show(hd, W("H", "ttl") - 0.2);
+        const q = mono(h, "how stale is OK?", 72, 400, 46, { color: VERM }); show(q, W("H", "sawal") - 0.1, { y: 6 });
+        const L = layer(h, [`<path ${DR} d="M100,620 H980" ${st(5, INK)}/>`, `<path ${DR} d="M100,604 V636 M980,604 V636" ${st(5, INK)}/>`]);
+        draw(L[0], W("H", "purana") - 0.2, 0.6); draw(L[1], W("H", "purana") + 0.3, 0.3);
+        const sL = mono(h, "seconds", 72, 650, 32), sR = mono(h, "hours", 880, 650, 32); show([sL, sR], W("H", "purana") + 0.2);
+        const p1 = chip(h, 640, 520, 330, "photo, article"); show(p1, W("H", "photo") - 0.1, { y: 8 });
+        const p2 = chip(h, 90, 520, 330, "price, stock", { borderColor: VERM, color: VERM }); show(p2, W("H", "price") - 0.1, { y: 8 });
+        const p3 = chip(h, 90, 740, 420, "+ delete on update", { borderColor: VERM, color: VERM }); show(p3, W("H", "update") - 0.2, { y: 8 });
+        const net = svg(h, 560, 820, 420, 130, `<path ${DR} d="M10,20 Q210,140 410,20" ${st(5, INK)}/><path ${DR} d="M60,50 L100,110 M160,80 L180,125 M250,80 L230,125 M350,50 L310,110" ${st(3, INK2)}/>`);
+        drawAll(net, W("H", "safety") - 0.3, 0.6); const nl = lab(h, "ttl = safety net", 600, 960, "", { fontSize: 28 }); show(nl, W("H", "safety"));
+      }
+
+      // ================= I: the interview answer =================
+      // diagram: I
+      {
+        const h = S(8); go(8, ST.I - 0.2);
+        const hd = serif(h, "The answer", 72, 258, 110); show(hd, ST.I);
+        const items = [["TTL = expiry on every key", "ttl"], ["caps how stale data gets", "maximum"], ["short: fresh, more DB load", "chhota"], ["long: less load, staler", "lanba"], ["Redis: on read + sampling", "redis"]];
+        items.forEach(([t, w], i) => { const y = 430 + i * 125; const n = mk("num", h, px({ left: 72, top: y + 8 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 64); show([n, s], W("I", w) - 0.3, { y: 10 }); });
+      }
+
+      // ================= J: cached at 0, TTL 30 s, price changes at 5 s: stale for how many seconds? =================
+      // diagram: J
+      {
+        const h = S(9); go(9, ST.J - 0.2);
+        const hd = serif(h, "Your turn", 72, 258, 110); show(hd, ST.J + 0.1);
+        const X0 = 120, X1 = 960, Y = 640, X = (s) => tx(X0, X1, 30, s);
+        const L = layer(h, [`<path ${DR} d="M${X0},${Y} H${X1}" ${st(4, INK)}/>`, `<path ${DR} d="M${X(0)},${Y - 16} V${Y + 16} M${X(5)},${Y - 16} V${Y + 16} M${X(30)},${Y - 16} V${Y + 16}" ${st(4, INK)}/>`,
+          `<path ${DR} d="M${X(0)},${Y - 120} V${Y - 100} H${X(30)} V${Y - 120}" ${st(4, VERM)}/>`]);
+        draw(L[0], W("J", "key") - 0.2, 0.5); draw(L[1], W("J", "key"), 0.3);
+        const t0 = mono(h, "0 s", X(0) - 30, Y + 30, 30), t5 = mono(h, "5 s", X(5) - 20, Y + 30, 30), t30 = mono(h, "30 s", X(30) - 40, Y + 30, 30);
+        show(t0, W("J", "zero") - 0.1, { y: 0 }); show(t30, W("J", "thirty") - 0.1, { y: 0 }); show(t5, W("J", "five") - 0.1, { y: 0 });
+        draw(L[2], W("J", "ttl") - 0.1, 0.5); const tt = lab(h, "ttl 30 s", X(11), Y - 170, "verm", { fontSize: 28 }); show(tt, W("J", "thirty"));
+        const ch = chip(h, X(5) - 20, Y + 100, 320, "price changes", { borderColor: VERM, color: VERM }); show(ch, W("J", "badla") - 0.2, { y: 8 });
+        const zone = svg(h, X(5), Y - 90, X(30) - X(5), 80, hatch(X(30) - X(5), 80));
+        tl.set(zone, { opacity: 0 }, 0); tl.to(zone, { opacity: 1, duration: 0.5, immediateRender: false }, W("J", "purana") - 0.1);
+        const qm = mono(h, "? s", X(15), Y - 78, 48, { background: CARD, padding: "2px 14px" }); show(qm, W("J", "kitne") - 0.1, { y: 0 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "6px", textAlign: "center", font: '500 40px/78px "IBM Plex Mono", monospace', color: INK }), "Comment");
+        show(cm, W("J", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

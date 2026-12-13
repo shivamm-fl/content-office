@@ -1,0 +1,15 @@
+[warm, conversational] Delete के बाद भी cache में पुराना price। कैसे?
+
+Cache invalidation यानी database में data बदले, तो cache की पुरानी copy हटाना। Standard तरीका: पहले database update, फिर cache से key delete, ताकि अगली read database से नई value लाए। Facebook का memcache भी यही करता है। पर इसमें भी एक race है।
+
+[thoughtful] देखो। Reader A को cache miss हुआ। उसने database से price पढ़ा, सौ, और cache में set करने ही वाला था, कि थोड़ा अटक गया। इतने में writer B ने database में price अस्सी किया, और cache से key delete की। अब A आगे बढ़ा, और पुराना सौ cache में set कर दिया। Database में अस्सी, cache में सौ। Facebook के paper में इसे stale set कहा है।
+
+दुकान का price board सोचो। Board पर price लिखने के लिए manager की पर्ची चाहिए। Price बदलते ही manager पुरानी पर्चियाँ रद्द कर देता है। तो पुरानी पर्ची वाला, पुराना price board पर नहीं लिख सकता।
+
+Facebook ने यही किया, इसे lease कहते हैं। Cache miss पर memcache reader को एक sixty-four bit token देता है, उसी key के लिए। Set करते वक़्त token दिखाना पड़ता है। बीच में उस key का delete आया, तो token invalid। तो A का पुराना सौ cache में जाता ही नहीं, क्योंकि उसका token रद्द हो चुका है, और अगली read database से अस्सी लाती है।
+
+[thoughtful] दूसरी दिक्कत: delete भेजेगा कौन? हर code path में delete लिखना, भूलना आसान है। Facebook में हर database के साथ mcsqueal नाम का daemon चलता है। वो database के commit हुए changes पढ़ता है, उनमें से deletes निकालता है, और हर cache cluster तक भेजता है। और database के log में सब लिखा है, तो कोई delete खो जाए, तो उसे दोबारा भेजा जा सकता है।
+
+[warm, conversational] Interview में बोलो: write पर पहले database, फिर cache delete। पर miss वाला reader पुरानी value वापस set कर सकता है, इसे stale set कहते हैं। उसे lease token या version check से रोको। Deletes database के commit log से भेजो, और TTL को safety net रखो।
+
+[curious] अब बताओ: lease न हो, तो ये पुराना सौ cache में कब तक रहेगा? Comment करो।

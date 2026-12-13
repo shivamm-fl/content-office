@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>OpenAI interview: KV cache</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 104px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .sq { position: absolute; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 3px; background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="127" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="127" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="127" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="127" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const box = (host, x, y, w, hh, text, size, c) => mk("box", host, px({ left: x, top: y, width: w, height: hh, font: `700 ${size || 44}px/${hh - 8}px "Caveat", cursive`, borderColor: c || INK, color: c || INK }), text);
+      const cell = (host, x, y, text, c, w) => mk("cell", host, px({ left: x, top: y, width: w || 104, borderColor: c || INK, color: c || INK }), text);
+      const mark = (host, x, y, ok, t) => { const s = svg(host, x, y, 56, 56, ok ? tick(56) : cross(56)); drawAll(s, t, 0.35); return s; };
+
+      // ================= A: OpenAI asked: implement a KV cache in a transformer, in PyTorch =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "OpenAI · ML debug round", 72, 252, "", { fontSize: 36 });
+        mk("card", h, px({ left: 72, top: 316, width: 936, height: 714, background: "#0a0a0c url(assets/q190_q.png) 0 0 / 936px 714px no-repeat" }));
+        lab(h, "Source: prachub.com (candidate's own report)", 72, 1044, "", { fontSize: 24, color: "#7a7f98" });
+      }
+
+      // ================= B: one token at a time; each new token needs all past keys and values; without a cache every step redoes them =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "One token at a time", 72, 258, 90); show(hd, W("B", "ek-ek") - 0.3);
+        const TK = ["I", "like", "hot", "chai"], TX = [72, 170, 330, 490], TW = [70, 130, 130, 140];
+        const tc = TK.map((t, i) => chip(h, TX[i], 390, TW[i], t)); show(tc, W("B", "token") - 0.2, { st: 0.25, y: 8 });
+        const rows = [];
+        for (let r = 0; r < 4; r++) { const y = 500 + r * 78; const l = mono(h, "step " + (r + 1), 72, y + 8, 28);
+          const cs = []; for (let j = 0; j <= r; j++) cs.push(cell(h, 230 + j * 120, y, "K,V"));
+          rows.push(cs); show([l, ...cs], W("B", "naya") + r * 0.9, { y: 6, st: 0.04 }); }
+        const old = []; rows.forEach((cs) => cs.slice(0, -1).forEach((c) => old.push(c)));
+        tl.to(old, { borderColor: VERM, color: VERM, duration: 0.4, ease: E, immediateRender: false }, W("B", "cache") - 0.1);
+        const nl = lab(h, "no cache: every step redoes the past", 72, 830, "verm", { fontSize: 30 }); show(nl, W("B", "nahi") - 0.1);
+        const big = mono(h, "token 1000 → 999 again", 72, 930, 54); show(big, W("B", "thousandth") - 0.2, { y: 8 });
+        stamp(h, "again!", 760, 1010, -4, W("B", "dobara") - 0.1, 44);
+      }
+
+      // ================= C: a cricket scorer adds only this ball's runs to the board; the KV cache is that board =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "The scorer", 72, 258, 96); show(hd, W("C", "scorer") - 0.2);
+        const sb = box(h, 72, 400, 380, 170, "142 / 3", 96); show(sb, W("C", "scorer"), { y: 8 });
+        const balls = []; for (let i = 0; i < 12; i++) balls.push(mk("a", h, px({ left: 72 + i * 58, top: 660, width: 40, height: 40, border: "3px solid " + INK2, borderRadius: "20px" })));
+        const rl = lab(h, "recount every ball?", 72, 600, "", { fontSize: 28 });
+        show([rl, ...balls], W("C", "poora") - 0.2, { st: 0.02, y: 4 });
+        const cx = svg(h, 60, 640, 720, 80, `<path ${DR} d="M8,8 L710,72 M8,72 L710,8" ${st(5, VERM)}/>`); drawAll(cx, W("C", "nahi") - 0.1, 0.4);
+        const ball = mk("box", h, px({ left: 540, top: 430, width: 110, height: 110, borderRadius: "55px", borderColor: VERM, color: VERM, font: '700 54px/100px "Caveat", cursive' }), "+4");
+        const ar = mono(h, "←", 466, 452, 56, { color: VERM });
+        show(ball, W("C", "runs") - 0.3, { y: 8 }); show(ar, W("C", "jodta") - 0.2, { y: 0 });
+        const bd = mk("box", h, px({ left: 72, top: 780, width: 936, height: 290 }));
+        const bt = lab(h, "KV cache = the board", 96, 792, "verm", { fontSize: 30 });
+        show([bd, bt], W("C", "kv") - 0.2, { y: 8 });
+        const TK = ["I", "like", "hot", "chai"], cols = [];
+        TK.forEach((t, i) => { const x = 110 + i * 222; cols.push(mono(h, t, x, 856, 32), cell(h, x, 910, "K", INK, 170), cell(h, x, 980, "V", INK, 170)); });
+        show(cols, W("C", "key") - 0.2, { st: 0.05, y: 6 });
+        stamp(h, "write once, keep", 620, 1084, -3, W("C", "rakho") - 0.2, 38);
+      }
+
+      // ================= D: 1,000 tokens: without a cache 1 + 2 + … + 1000 = 500,500 K/V computations; with a cache 1,000 =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const hd = serif(h, "Count the work", 72, 258, 96); show(hd, W("D", "hisab") - 0.2);
+        const tl1 = lab(h, "1,000 tokens", 72, 380, "", { fontSize: 30 }); show(tl1, W("D", "thousand") - 0.1);
+        const nc = lab(h, "no cache", 72, 440, "verm", { fontSize: 30 }); show(nc, W("D", "bina") - 0.1);
+        const RT = [W("D", "ek"), W("D", "do"), W("D", "teen")];
+        for (let r = 0; r < 10; r++) { const sq = []; for (let c = 0; c <= r; c++) sq.push(mk("sq", h, px({ left: 72 + c * 32, top: 500 + r * 32, borderColor: VERM })));
+          show(sq, r < 3 ? RT[r] - 0.1 : W("D", "aage") - 0.6 + (r - 3) * 0.12, { y: 4, st: 0.01 }); }
+        const big = mono(h, "0", 520, 540, 84, { color: VERM }); hidden(big);
+        tl.to(big, { opacity: 1, duration: 0.3, immediateRender: false }, W("D", "kul") - 0.1);
+        count(big, 0, 500500, W("D", "kul"), 1.3, (v) => Math.round(v).toLocaleString("en-US"));
+        const s1 = lab(h, "1 + 2 + 3 + … + 1000", 520, 650, "", { fontSize: 28 }), s2 = lab(h, "K,V computations", 520, 700, "", { fontSize: 28 });
+        show([s1, s2], W("D", "kul") + 0.2);
+        const wc = lab(h, "with cache", 72, 870, "", { fontSize: 30 }); show(wc, W("D", "saath") - 0.2);
+        const row = []; for (let c = 0; c < 10; c++) row.push(mk("sq", h, px({ left: 72 + c * 32, top: 930 })));
+        show(row, W("D", "saath"), { st: 0.02, y: 4 });
+        const one = mono(h, "1,000", 520, 900, 84); show(one, W("D", "thousand", 1) - 0.2, { y: 8 });
+        lab(h, "our count", 72, 1080, "", { fontSize: 24, color: "#7a7f98" });
+      }
+
+      // ================= E: the code: per-layer K and V lists, prefill the prompt, then for each new token append k, v and attend over the whole cache =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "The code", 72, 258, 96); show(hd, W("E", "code") - 0.2);
+        const panel = mk("code", h, px({ left: 72, top: 372, width: 936, height: 290 })); show(panel, W("E", "code"));
+        const L = [["K, V = [], []          # per layer", W("E", "layer") - 0.2], ["K, V = kv(prompt)      # prefill", W("E", "prefill") - 0.3],
+          ["q, k, v = proj(x_new)", W("E", "q") - 0.2], ["K = cat(K, k); V = cat(V, v)", W("E", "jodo") - 0.3], ["out = attn(q, K, V)", W("E", "attention") - 0.3]];
+        L.forEach(([t, at], i) => { const m = mono(h, t, 96, 390 + i * 52, 30, { whiteSpace: "pre" }); show(m, at, { y: 6 }); });
+        const q5 = chip(h, 820, 706, 130, "q₅", { borderColor: VERM, color: VERM }); show(q5, W("E", "q") - 0.1, { y: 8 });
+        const kl = mono(h, "K", 72, 824, 40), vl = mono(h, "V", 72, 914, 40); show([kl, vl], W("E", "lists") - 0.2);
+        const KC = [], VC = [];
+        for (let j = 0; j < 4; j++) { KC.push(cell(h, 140 + j * 130, 820, "k" + (j + 1))); VC.push(cell(h, 140 + j * 130, 910, "v" + (j + 1))); }
+        show([...KC, ...VC], W("E", "daalo") - 0.4, { st: 0.04, y: 6 });
+        const k5 = cell(h, 660, 820, "k₅", VERM), v5 = cell(h, 660, 910, "v₅", VERM);
+        tl.set([k5, v5], { opacity: 0 }, 0); tl.fromTo([k5, v5], { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: E, immediateRender: false }, W("E", "jodo") - 0.2);
+        const pl = lab(h, "prefill", 140, 986, "", { fontSize: 28 }), al = lab(h, "append", 660, 986, "verm", { fontSize: 28 });
+        show(pl, W("E", "prefill") - 0.1); show(al, W("E", "jodo"));
+        let ps = ""; for (let j = 0; j < 5; j++) ps += `<path ${DR} d="M760,6 L${52 + j * 130},62" ${st(3, j === 4 ? VERM : INK2)}/>`;
+        const arr = svg(h, 140, 756, 840, 70, ps); drawAll(arr, W("E", "attention") - 0.2, 0.5);
+      }
+
+      // ================= F: where it breaks: position = cache length (not 0), mask as long as the cache, test against full recompute =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Where it breaks", 72, 258, 96); show(hd, W("F", "interviewer") - 0.2);
+        const n1 = mk("num", h, px({ left: 72, top: 404 }), "01"), t1 = lab(h, "position", 150, 400, "", { fontSize: 34 }); show([n1, t1], W("F", "position") - 0.3);
+        const a1 = mono(h, "pos = len(cache)", 150, 466, 40), a2 = mono(h, "pos = 0", 150, 536, 40, { color: INK2 });
+        show(a1, W("F", "length") - 0.3); mark(h, 620, 460, true, W("F", "length")); show(a2, W("F", "zero") - 0.2); mark(h, 620, 530, false, W("F", "nahi"));
+        const n2 = mk("num", h, px({ left: 72, top: 644 }), "02"), t2 = lab(h, "mask", 150, 640, "", { fontSize: 34 }); show([n2, t2], W("F", "mask") - 0.2);
+        const ql = mono(h, "1 query", 150, 712, 32); show(ql, W("F", "query") - 0.1);
+        const mc = []; for (let j = 0; j < 5; j++) mc.push(cell(h, 360 + j * 112, 704, j === 4 ? "new" : "past", j === 4 ? VERM : INK, 96));
+        show(mc, W("F", "keys") - 0.1, { st: 0.05, y: 4 });
+        const ml = lab(h, "mask length = past + new", 360, 772, "", { fontSize: 28 }); show(ml, W("F", "utni") - 0.3);
+        const n3 = mk("num", h, px({ left: 72, top: 874 }), "03"), t3 = lab(h, "test", 150, 870, "", { fontSize: 34 }); show([n3, t3], W("F", "test") - 0.2);
+        const tt = mono(h, "cached == full recompute", 150, 936, 40); show(tt, W("F", "output") - 0.2);
+        mark(h, 760, 930, true, W("F", "match"));
+      }
+
+      // ================= G: memory: Qwen3-8B, 36 layers, 8 KV heads, head size 128 → ~144 KB per token, ~4.5 GB at 32,000 tokens; 32 query heads vs 8 KV heads =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "It eats memory", 72, 258, 96); show(hd, W("G", "memory") - 0.2);
+        const qn = chip(h, 72, 388, 230, "Qwen3-8B", { borderColor: VERM, color: VERM }); show(qn, W("G", "qwen") - 0.2, { y: 8 });
+        const c1 = chip(h, 72, 470, 230, "36 layers"), c2 = chip(h, 352, 470, 270, "8 KV heads"), c3 = chip(h, 672, 470, 270, "head 128");
+        show(c1, W("G", "thirty-six") - 0.1, { y: 8 }); show(c2, W("G", "eight", 1) - 0.1, { y: 8 }); show(c3, W("G", "twenty-eight") - 0.2, { y: 8 });
+        const fm = mono(h, "2 × 36 × 8 × 128 × 2 B ≈ 144 KB / token", 72, 580, 36); show(fm, W("G", "one", 1) - 0.4);
+        const fl = lab(h, "K+V · layers · KV heads · head size · 2 bytes (bf16)", 72, 636, "", { fontSize: 22 }); show(fl, W("G", "one", 1));
+        const tk = lab(h, "32,000 tokens", 72, 720, "", { fontSize: 30 }); show(tk, W("G", "thirty-two") - 0.2);
+        const mb = bar(h, 72, 780, 690, VERM); grow(mb, W("G", "tokens") - 0.1, 1.3);
+        const gb = mono(h, "≈ 4.5 GB", 780, 774, 44, { color: VERM }); show(gb, W("G", "saadhe") - 0.1, { y: 0 });
+        const q1 = lab(h, "query heads", 72, 880, "", { fontSize: 26 }), q2 = lab(h, "KV heads", 72, 960, "verm", { fontSize: 26 });
+        const QS = [], KS = []; for (let i = 0; i < 32; i++) QS.push(mk("sq", h, px({ left: 300 + i * 22, top: 884, width: 18, height: 18, borderWidth: "2px" })));
+        for (let i = 0; i < 8; i++) KS.push(mk("sq", h, px({ left: 300 + i * 22, top: 964, width: 18, height: 18, borderWidth: "2px", borderColor: VERM, background: VERM })));
+        show([q1, ...QS], W("G", "query") - 0.2, { st: 0.01, y: 4 }); show([q2, ...KS], W("G", "eight", 2) - 0.4, { st: 0.03, y: 4 });
+        lab(h, "Source: Qwen3-8B config.json (Hugging Face)", 72, 1090, "", { fontSize: 22, color: "#7a7f98" });
+      }
+
+      // ================= H: the interview answer =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.H);
+        const items = [["cache K, V in every layer", "cache"], ["prefill the prompt, then append k, v", "prefill"], ["pos = cache length, mask = whole cache", "position"], ["saves compute, memory grows", "compute"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 52); show([n, s], W("H", w) - 0.2, { y: 10 }); });
+      }
+
+      // ================= I: with a cache, is each new token's attention costlier than the last, or the same? =================
+      // diagram: I
+      {
+        const h = S(8); go(8, ST.I - 0.2);
+        const q = serif(h, "Each new token", 72, 290, 100); show(q, W("I", "naye") - 0.3, { y: 10 });
+        const l1 = mono(h, "token 10", 72, 470, 34), l2 = mono(h, "token 1000", 72, 570, 34);
+        const S10 = []; for (let i = 0; i < 10; i++) S10.push(mk("sq", h, px({ left: 330 + i * 30, top: 474 })));
+        show([l1, ...S10], W("I", "attention") - 0.3, { st: 0.02, y: 4 });
+        const lb = bar(h, 330, 572, 670, INK2); show(l2, W("I", "pichhle") - 0.1); grow(lb, W("I", "pichhle"), 0.8);
+        const f1 = mono(h, "costlier ?", 140, 760, 52, { color: VERM }), f2 = mono(h, "same ?", 640, 760, 52);
+        show(f1, W("I", "mahnga") - 0.1, { y: 8 }); show(f2, W("I", "utna") - 0.1, { y: 8 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("I", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

@@ -19,6 +19,11 @@ No rules yet. The first two weeks are a baseline.
 ## 2026-10-17: generic track hook types (our numbers, approved by the owner)
 - 2026-10-17: Generic track (n=9, median skip 75.3%, avg watch 6.0 s) trails interview (n=18, 63.4%, 10 s). Generic reels now test two hook types side by side: surprising_fact and misconception_question (an interview-framed common belief, as in e09: 1536 views, 13 shares). Retire one only by the 3-reel, 10-point rule.
 
+## 2026-12-13: interview topic is the biggest lever (our numbers, approved by the owner)
+- Our numbers (views from the profile, skip and watch from insights): q186 Atlassian teacher-student distillation 4,779 views in ~27 h, 81 likes, 43 shares; q185 Canva "bodybuilder" biased search 1,552 views in ~48 h, 12 shares, 77.7 % skip, 7.2 s avg watch. The best earlier interview reels are core LLM concepts too: q181 embedding dimension 4.2k (71 % skip, 12.3 s), q170 multi-agent routing 3.4k, q171 RAG query rewriting 3.0k (11-12 s avg watch, 63-71 % skip). Length did not hurt (q186 ran 116 s, 22 s longer than q185).
+- Rule: an interview reel takes a core LLM or AI-engineering concept the viewer has heard of and wants to explain (distillation, embeddings, RAG, KV cache, MoE ...), asked by a named company in a fetched, candidate-reported source. Teach it with one two-actor analogy that maps onto the mechanism (teacher/student, junior/senior, receptionist/specialists) and one hard number from a paper or report. The question comes in the first sentence, with no story set-up before it.
+- Avoid as interview topics: product, ranking or fairness scenarios that the audience does not see as AI-engineer skills (q185). Open: the look (notebook vs swiss) is not separated from the topic yet (one reel each).
+
 ## Owner corrections (recorded automatically)
 - 2026-10-18 (e103): Reels about a skill, a repo or a tool end with the ask: follow karo, comment karo <KEYWORD>, and the skill or link comes straight to your DM.
 - 2026-10-18 (e103, q103): Keep pauses short: no long gap between parts or scenes, and never hold a scene after its line has ended.

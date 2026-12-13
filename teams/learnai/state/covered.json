@@ -1845,6 +1845,45 @@
         "https://arxiv.org/abs/2412.19437",
         "https://huggingface.co/blog/moe"
       ]
+    },
+    {
+      "id": "q189",
+      "day": null,
+      "title": "Netflix: how exactly are Q, K and V computed in attention?",
+      "track": "interview",
+      "status": "built",
+      "production_date_ist": "2026-12-13",
+      "owner_approved": false,
+      "hook_type": "company_specific",
+      "company": "Netflix",
+      "company_source": "https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected",
+      "question_no": "085",
+      "topic": "Candidate-reported Netflix MLE interview (PracHub): 'What is attention, and how exactly are Q, K and V computed?'. a014 (2026-11-01) taught the attention intuition, so this is the interview follow-up: library analogy (slip = query, label = key, content = value); each token vector times learned W_Q, W_K, W_V; example scores 19.2/6.4/3.2 for 'it' in the animal/street sentence (example numbers), divide by sqrt(d_k) = 8 (d_k = 64 in the paper) -> 2.4/0.8/0.4 -> softmax ~75/15/10 %; Google blog: 'tired' -> 'wide' moves 'it' to street. Why divide: dot product variance d_k (paper footnote), unscaled softmax ~100 % on one word, extremely small gradients. CTA: d_k 256 -> divide by? state/scripts/q189.txt. Notebook look, modelled on q186.",
+      "sources": [
+        "https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected",
+        "https://arxiv.org/html/1706.03762v7",
+        "https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/"
+      ]
+    },
+    {
+      "id": "q190",
+      "day": null,
+      "title": "OpenAI: implement a KV cache in a transformer, in PyTorch",
+      "track": "interview",
+      "status": "built",
+      "production_date_ist": "2026-12-13",
+      "owner_approved": false,
+      "hook_type": "company_specific",
+      "company": "OpenAI",
+      "company_source": "https://prachub.com/interview-experiences/openai-machine-learning-engineer-interview-experience-four-one-hour-rounds-in-a-single-phone-screen",
+      "question_no": "086",
+      "topic": "Candidate-reported OpenAI Research phone screen (PracHub, Round 2 ML debug: get a miniGPT to produce correct text, then implement KV cache, all in PyTorch). x10 (2026-10-14) touched KV cache among three topics; this is the implementation answer: problem (every new token re-processes all earlier K/V), cricket scorer analogy, 1000 tokens = 500,500 vs 1,000, two lists per layer, prefill, append k/v and attend with q; traps from the PracHub question page: position = cache length, mask length = cache length, test vs full recomputation. Memory: Qwen3-8B config (36 layers, 8 KV heads, head 128) ~144 KB/token in 16-bit, ~4.5 GB at 32,000 tokens; 32 query vs 8 KV heads. state/scripts/q190.txt. Notebook look.",
+      "sources": [
+        "https://prachub.com/interview-experiences/openai-machine-learning-engineer-interview-experience-four-one-hour-rounds-in-a-single-phone-screen",
+        "https://prachub.com/interview-questions/debug-a-transformer-implementation-and-implement-a-kv-cache-for-decoding",
+        "https://huggingface.co/docs/transformers/main/en/cache_explanation",
+        "https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json"
+      ]
     }
   ]
 }
