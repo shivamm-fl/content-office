@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Netflix interview: attention Q, K, V</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 80px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 24px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .line { position: absolute; height: 10px; border-radius: 5px; background: var(--ink2); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="123.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div>
+      <div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="123.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="123.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="123.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const box = (host, x, y, w, hh, text, size, c) => mk("box", host, px({ left: x, top: y, width: w, height: hh, font: `700 ${size || 44}px/${hh - 8}px "Caveat", cursive`, borderColor: c || INK, color: c || INK }), text);
+      const cells = (host, x, y, vals, c) => vals.map((v, i) => mk("cell", host, px({ left: x + i * 92, top: y, borderColor: c || INK, color: c || INK }), v));
+      const SUB = (b, s) => `${b}<sub style="font-size:.6em">${s}</sub>`;
+
+      // ================= A: Netflix asked: how exactly are Q, K and V made in attention? =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "Netflix · ML fundamentals", 72, 252, "", { fontSize: 36 });
+        mk("card", h, px({ left: 72, top: 316, width: 936, height: 550, background: "#0a0a0c url(assets/q189_q.png) 0 0 / 936px 550px no-repeat" }));
+        lab(h, "Source: prachub.com (candidate's own report)", 72, 878, "", { fontSize: 24, color: "#7a7f98" });
+        const q = chip(h, 250, 990, 120, "Q", { fontSize: "56px", borderColor: VERM, color: VERM }), k = chip(h, 460, 990, 120, "K", { fontSize: "56px" }), v = chip(h, 670, 990, 120, "V", { fontSize: "56px" });
+        show(q, W("A", "q") - 0.1, { y: 8 }); show(k, W("A", "k") - 0.1, { y: 8 }); show(v, W("A", "v") - 0.1, { y: 8 });
+      }
+
+      // ================= B: a library: the slip is the query, the label is the key, the content is the value; take more from the better match =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "A library", 72, 258, 96); show(hd, W("B", "library") - 0.2);
+        const slip = box(h, 72, 440, 300, 130, "I need: ML", 52, VERM); slip.style.borderStyle = "dashed";
+        const sq = lab(h, "query = the slip", 72, 590, "verm", { fontSize: 30 });
+        show(slip, W("B", "parchi") - 0.1, { y: 8 }); show(sq, W("B", "query") - 0.1);
+        const BK = [["ML", 560], ["Food", 720], ["Travel", 880]], books = [];
+        BK.forEach(([t, x]) => { const b = mk("box", h, px({ left: x, top: 400, width: 140, height: 290 }));
+          mk("chip", b, px({ left: 6, top: 14, width: 108, fontSize: "24px", padding: "4px 4px" }), t);
+          for (let i = 0; i < 4; i++) mk("line", b, px({ left: 22, top: 110 + i * 42, width: 92 - (i % 2) * 24 }));
+          books.push(b); });
+        show(books, W("B", "kitab") - 0.2, { st: 0.12, y: 8 });
+        const kl = lab(h, "key = label", 560, 706, "", { fontSize: 30 }); show(kl, W("B", "key") - 0.1);
+        const vl = lab(h, "value = content", 560, 760, "", { fontSize: 30 }); show(vl, W("B", "value") - 0.1);
+        const ln = svg(h, 372, 340, 640, 140, `<path ${DR} d="M0,120 C60,40 190,20 246,70" ${st(4, VERM)}/><path ${DR} d="M0,120 C80,20 340,0 406,70" ${st(3, INK2)}/><path ${DR} d="M0,120 C100,0 500,0 566,70" ${st(3, INK2)}/>`);
+        drawAll(ln, W("B", "milao") - 0.2, 0.6);
+        const tk = lab(h, "how much you take", 72, 860, "", { fontSize: 30 }); show(tk, W("B", "match") - 0.2);
+        [["ML", 0.8], ["Food", 0.12], ["Travel", 0.08]].forEach(([t, v], i) => { const y = 930 + i * 70;
+          const l = mono(h, t, 72, y - 4, 34); const b = bar(h, 300, y, Math.round(v * 600), i ? INK2 : VERM); const p = mono(h, Math.round(v * 100) + "%", 320 + Math.round(v * 600), y - 4, 34);
+          show(l, W("B", "match") - 0.1 + i * 0.1); grow(b, W("B", "utna") - 0.2 + i * 0.1, 0.6); show(p, W("B", "zyada") + i * 0.1); });
+      }
+
+      // ================= C: every word is a vector; three learned matrices W_Q, W_K, W_V turn it into query, key and value =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Three learned matrices", 72, 258, 88); show(hd, ST.C + 0.1);
+        const wd = chip(h, 72, 398, 90, "it", { borderColor: VERM, color: VERM }); show(wd, W("C", "word") - 0.2, { y: 8 });
+        const vec = cells(h, 200, 400, ["0.2", "-1.1", "0.7", "0.4", "-0.3", "0.9"]); show(vec, W("C", "vector") - 0.2, { st: 0.05, y: 6 });
+        const vl = lab(h, "vector = a list of numbers", 72, 476, "", { fontSize: 28 }); show(vl, W("C", "numbers") - 0.1);
+        const ROWS = [["Q", "q", "what I need", "chahiye", VERM], ["K", "k", "what I have", "paas", INK], ["V", "v", "what I give", "doonga", INK]];
+        ROWS.forEach(([M, w, role, rw, c], i) => { const y = 590 + i * 170;
+          const bx = box(h, 72, y, 180, 100, "× " + SUB("W", M), 56, c);
+          const ar = mono(h, "→", 280, y + 18, 56);
+          const out = cells(h, 370, y + 22, ["·", "·", "·", "·"], c);
+          const nm = mono(h, M, 760, y + 18, 60, { color: c });
+          const rl = lab(h, role, 370, y + 84, i ? "" : "verm", { fontSize: 28 });
+          show([bx, ar], W("C", w) - 0.25, { y: 8 }); show([...out, nm], W("C", w) + 0.2, { st: 0.04, y: 6 }); show(rl, W("C", rw) - 0.3); });
+        stamp(h, "learned in training", 700, 470, -3, W("C", "training") - 0.1, 38);
+      }
+
+      // ================= D: "The animal didn't cross the street because it was too tired": it's query dotted with every key = match score =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const sen = mono(h, `The animal didn't cross the street because <span style="color:${VERM};border-bottom:5px solid ${VERM}">it</span> was too tired.`, 72, 270, 44, { width: 936, whiteSpace: "normal", lineHeight: 1.4 });
+        show(sen, W("D", "the") - 0.2);
+        const ql = lab(h, "dot product = match score", 72, 450, "", { fontSize: 30 }); show(ql, W("D", "dot") - 0.1);
+        const R = [["animal", "19.2", "nineteen"], ["tired", "6.4", "six"], ["street", "3.2", "three"]];
+        R.forEach(([w, s, sw], i) => { const y = 560 + i * 120;
+          const lhs = mono(h, `${SUB("q", "it")} · ${SUB("k", w)}`, 72, y, 46);
+          const sc = mono(h, "= " + s, 520, y, 46, { color: i ? INK : VERM });
+          const b = bar(h, 760, y + 12, Math.round(parseFloat(s) * 12), i ? INK2 : VERM);
+          show(lhs, W("D", "har") + i * 0.25, { y: 8 }); show(sc, W("D", sw) - 0.1, { y: 0 }); grow(b, W("D", sw), 0.5); });
+        stamp(h, "example numbers", 560, 950, -3, W("D", "example") - 0.1, 40);
+      }
+
+      // ================= E: divide every score by √d_k (d_k = 64 → 8); softmax turns them into 75 / 15 / 10; the new vector of "it" mixes the values =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "÷ √d" + `<sub style="font-size:.55em">k</sub>`, 72, 250, 110); show(hd, W("E", "root") - 0.2);
+        const dk = mono(h, SUB("d", "k") + " = 64 (paper)", 72, 410, 42), r8 = mono(h, "√64 = 8", 640, 410, 42, { color: VERM });
+        show(dk, W("E", "sixty-four") - 0.2); show(r8, W("E", "eight") - 0.2);
+        const sl = lab(h, "softmax", 640, 480, "verm", { fontSize: 30 }); show(sl, W("E", "softmax") - 0.2);
+        const R = [["animal", "19.2", "2.4", 75, "two", "seventy-five"], ["tired", "6.4", "0.8", 15, "zero", "fifteen"], ["street", "3.2", "0.4", 10, "zero", "ten"]];
+        R.forEach(([w, raw, sc, pct, sw, pw], i) => { const y = 560 + i * 90;
+          const wl = mono(h, w, 72, y, 38); const rw = mono(h, raw, 270, y, 38); const sv = mono(h, "→ " + sc, 400, y, 38, { color: VERM });
+          const b = bar(h, 640, y + 6, Math.round(pct * 3.2), i ? INK2 : VERM); const pl = mono(h, pct + "%", 656 + Math.round(pct * 3.2), y, 38);
+          show([wl, rw], ST.E + 0.2 + i * 0.1, { y: 6 }); const ts = W("E", sw, i === 2 ? 1 : 0) - 0.1; show(sv, ts, { y: 0 });
+          tl.to(rw, { opacity: 0.35, duration: 0.4, ease: E, immediateRender: false }, ts); grow(b, W("E", pw) - 0.2, 0.5); show(pl, W("E", pw)); });
+        const nl = lab(h, "new vector of “it”", 72, 860, "", { fontSize: 30 }); show(nl, W("E", "naya") - 0.2);
+        const mx = mono(h, `75% ${SUB("v", "animal")} + 15% ${SUB("v", "tired")} + 10% ${SUB("v", "street")}`, 72, 916, 36); show(mx, W("E", "mix") - 0.4);
+        const gc = chip(h, 72, 1010, 700, "“… too wide” → it = street"); show(gc, W("E", "wide") - 0.2, { y: 8 });
+        const gs = lab(h, "Source: Google Research blog (Transformer, 2017)", 72, 1090, "", { fontSize: 22, color: "#7a7f98" }); show(gs, W("E", "google"));
+      }
+
+      // ================= F: without ÷ 8 the scores spread ~8× wider, softmax gives ~100 % to animal, gradients ~0, training stalls =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Without ÷ 8", 72, 258, 100); show(hd, W("F", "divide") - 0.2);
+        const sp = lab(h, "64 numbers added → spread ≈ 8×", 72, 400, "", { fontSize: 30 }); show(sp, W("F", "phaila") - 0.4);
+        const h1 = mono(h, "÷ 8", 72, 490, 44), h2 = mono(h, "no ÷", 560, 490, 44, { color: VERM });
+        show(h1, W("F", "tab") - 0.3); show(h2, W("F", "softmax") - 0.2);
+        const NAMES = ["animal", "tired", "street"], A1 = [75, 15, 10], A2 = [100, 0, 0], all1 = [], all2 = [];
+        NAMES.forEach((n, i) => { const y = 580 + i * 80;
+          const l1 = mono(h, n, 72, y - 6, 28); const b1 = bar(h, 210, y, A1[i] * 2.6, INK); const p1 = mono(h, A1[i] + "%", 220 + A1[i] * 2.6, y - 6, 28);
+          const l2 = mono(h, n, 560, y - 6, 28); const b2 = bar(h, 700, y, Math.max(4, A2[i] * 2.6), VERM); const p2 = mono(h, (i ? "≈0" : "≈100") + "%", 712 + Math.max(4, A2[i] * 2.6), y - 6, 28, { color: VERM });
+          b1.style.height = b2.style.height = "30px";
+          all1.push(l1, p1); all2.push(l2, p2); grow(b1, W("F", "tab") - 0.2 + i * 0.08, 0.5); grow(b2, W("F", "hundred") - 0.2 + i * 0.08, 0.6); });
+        show(all1, W("F", "tab") - 0.2, { y: 0 }); show(all2, W("F", "hundred") - 0.1, { y: 0 });
+        const gl = lab(h, "gradient", 72, 850, "", { fontSize: 30 }); show(gl, W("F", "gradients") - 0.2);
+        const g1 = bar(h, 72, 920, 300, INK), g2 = bar(h, 560, 920, 8, VERM);
+        grow(g1, W("F", "gradients"), 0.5); grow(g2, W("F", "zero", 1) - 0.1, 0.3);
+        const z = mono(h, "≈ 0", 590, 914, 40, { color: VERM }); show(z, W("F", "zero", 1));
+        stamp(h, "training stalls", 560, 1000, -3, W("F", "badhti") - 0.2, 42);
+        lab(h, "Source: Vaswani et al. 2017, Attention Is All You Need", 72, 1110, "", { fontSize: 22, color: "#7a7f98" });
+      }
+
+      // ================= G: the interview answer =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.G);
+        const items = [["word × " + SUB("W", "Q") + ", " + SUB("W", "K") + ", " + SUB("W", "V") + " → Q, K, V", "matrices"], ["scores = Q · K ÷ √dₖ", "dot"], ["softmax → weights, mix of V", "softmax"], ["÷ √dₖ: softmax doesn't saturate", "isliye"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 58); show([n, s], W("G", w) - 0.2, { y: 10 }); });
+      }
+
+      // ================= H: if d_k were 256 instead of 64, what do you divide by? =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const q = serif(h, "d" + `<sub style="font-size:.5em">k</sub>` + " = 256", 0, 330, 170, { width: 1080, textAlign: "center" }); show(q, W("H", "two") - 0.3, { y: 14 });
+        const dv = mono(h, "÷ √256 = ?", 0, 640, 90, { width: 1080, textAlign: "center", color: VERM }); show(dv, W("H", "divide") - 0.2, { y: 10 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("H", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
