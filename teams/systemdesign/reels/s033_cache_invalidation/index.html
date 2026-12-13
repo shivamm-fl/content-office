@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Day 33: Cache invalidation</title>
+    <!-- Look kit (blueprint): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .box { position: absolute; border: 3px solid var(--ink); border-radius: 8px; background: var(--card); }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 6px; padding: 6px 12px; font: 400 30px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: var(--card); white-space: nowrap; text-align: center; }
+      .num { position: absolute; font: 500 40px/1 "IBM Plex Mono", monospace; color: var(--verm); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="116" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div>
+      <div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="116" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="116" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="116" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "blueprint", handle: "@systemdesign.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const box = (host, x, y, w, hh) => mk("box", host, px({ left: x, top: y, width: w, height: hh }));
+      const db = (w, h) => { const e = h * 0.13; return `<path ${DR} d="M4,${e} V${h - e} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h - e} V${e}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <ellipse ${DR} cx="${w / 2}" cy="${e}" rx="${w / 2 - 4}" ry="${e - 4}" fill="${CARD}" stroke="${INK}" stroke-width="4"/>
+        <path ${DR} d="M4,${h * 0.42} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h * 0.42} M4,${h * 0.66} A${w / 2 - 4},${e - 4} 0 0 0 ${w - 4},${h * 0.66}" ${st(3, INK2)}/>`; };
+      // an arrow as ONE drawable path (line + head)
+      const arr = (x1, y1, x2, y2, c, w) => { const g = Math.atan2(y2 - y1, x2 - x1), L = 20, s = 0.45;
+        return `<path ${DR} d="M${x1},${y1} L${x2},${y2} M${x2 - L * Math.cos(g - s)},${y2 - L * Math.sin(g - s)} L${x2},${y2} L${x2 - L * Math.cos(g + s)},${y2 - L * Math.sin(g + s)}" ${st(w || 4, c || INK)}/>`; };
+      const layer = (h, parts) => [...svg(h, 0, 0, 1080, 1240, parts.join("")).querySelectorAll(".dr")];
+      // sequence diagrams: a lifeline per actor, a message = arrow + label above it
+      const heads = (h, actors, t) => { const els = actors.map(([name, x, w]) => chip(h, x - w / 2, 384, w, name)); show(els, t, { y: 6, st: 0.08 }); return els; };
+      const lives = (h, xs, y1, y2, t) => { const L = layer(h, xs.map((x) => `<path ${DR} d="M${x},${y1} V${y2}" ${st(2, INK2)}/>`)); L.forEach((p) => draw(p, t, 0.6)); };
+      const msg = (h, x1, x2, y, text, t, c) => { const L = layer(h, [arr(x1, y, x2, y, c)]); draw(L[0], t, 0.45);
+        const l = lab(h, text, Math.min(x1, x2) + 18, y - 38, c ? "verm" : "", { fontSize: 24 }); show(l, t + 0.15, { y: 0 }); return l; };
+      const person = (s) => `<circle ${DR} cx="${s / 2}" cy="${s * 0.3}" r="${s * 0.2}" fill="${CARD}" stroke="${INK}" stroke-width="4"/><path ${DR} d="M${s * 0.1},${s} C${s * 0.1},${s * 0.6} ${s * 0.9},${s * 0.6} ${s * 0.9},${s}" ${st(4, INK)}/>`;
+
+      // ================= A: deleted, yet the cache shows the old price: how? =================
+      // diagram: A
+      {
+        const h = S(0);
+        const hd = serif(h, "Deleted, still stale", 72, 258, 100); show(hd, 0.1);
+        const d = svg(h, 110, 430, 220, 250, db(220, 250)); drawAll(d, 0.2, 0.6);
+        const dv = mono(h, "price 80", 110, 700, 40); const dl = lab(h, "database", 110, 760, "", { fontSize: 28 }); show([dv, dl], 0.4, { y: 6 });
+        const dc = chip(h, 620, 380, 260, "delete ✓"); show(dc, W("A", "delete") - 0.1, { y: 6 });
+        const cb = box(h, 620, 460, 360, 180); const cv = mono(h, "price 100", 660, 530, 44, { color: VERM }); const cl = lab(h, "cache", 620, 660, "", { fontSize: 28 });
+        show([cb, cl], W("A", "cache") - 0.2, { y: 8 }); show(cv, W("A", "purana") - 0.1, { y: 0 });
+        const q = mono(h, "?", 440, 480, 130, { color: VERM }); show(q, W("A", "kaise") - 0.2, { y: 0 });
+      }
+
+      // ================= B: invalidation; the standard flow: update DB, delete key, next read; Facebook too; but a race =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "Cache invalidation", 72, 258, 100); show(hd, W("B", "invalidation") - 0.2);
+        const d = svg(h, 90, 600, 200, 230, db(200, 230)); drawAll(d, W("B", "database") - 0.2, 0.6);
+        const dl = lab(h, "database", 90, 846, "", { fontSize: 26 }); show(dl, W("B", "database"));
+        const d100 = mono(h, "100", 130, 700, 50), d80 = mono(h, "80", 142, 700, 50, { color: VERM });
+        show(d100, W("B", "database"), { y: 0 }); hide(d100, W("B", "badle") - 0.1, 0.2); show(d80, W("B", "badle"), { y: 0 });
+        const cb = box(h, 720, 640, 290, 150); const cl = lab(h, "cache", 720, 806, "", { fontSize: 26 });
+        const row = mono(h, "price 100", 750, 680, 40); show([cb, cl, row], W("B", "database") + 0.1, { y: 8 });
+        tl.to(row, { color: VERM, duration: 0.3, immediateRender: false }, W("B", "copy") - 0.1);
+        const ab = box(h, 400, 400, 280, 100), at = mono(h, "app", 500, 425, 44); show([ab, at], W("B", "standard") - 0.1, { y: 8 });
+        const L = layer(h, [arr(430, 505, 240, 600), arr(650, 505, 840, 630), arr(300, 760, 708, 760, VERM)]);
+        draw(L[0], W("B", "update") - 0.3, 0.5); const l1 = lab(h, "1 update", 150, 520, "", { fontSize: 26 }); show(l1, W("B", "update") - 0.1);
+        draw(L[1], W("B", "delete") - 0.3, 0.5); const l2 = lab(h, "2 delete", 790, 520, "", { fontSize: 26 }); show(l2, W("B", "delete") - 0.1);
+        const strike = svg(h, 740, 690, 250, 30, `<path ${DR} d="M4,15 H246" ${st(5, VERM)}/>`); drawAll(strike, W("B", "delete"), 0.3);
+        tl.to(row, { opacity: 0.3, duration: 0.3, immediateRender: false }, W("B", "delete") + 0.2);
+        draw(L[2], W("B", "read") - 0.2, 0.5); const l3 = lab(h, "3 next read", 340, 780, "verm", { fontSize: 26 }); show(l3, W("B", "read"));
+        const row2 = mono(h, "price 80", 750, 730, 40, { color: VERM }); show(row2, W("B", "nayi") - 0.1, { y: 6 });
+        const fb = chip(h, 90, 930, 470, "facebook memcache: same"); show(fb, W("B", "facebook") - 0.1, { y: 8 });
+        stamp(h, "but: a race", 90, 1030, 0, W("B", "race") - 0.1, 36);
+      }
+
+      // ================= C: the race: A misses, reads 100, stalls; B writes 80, deletes; A sets 100 → stale set =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "The race", 72, 258, 110); show(hd, ST.C + 0.1);
+        const XA = 150, XC = 420, XD = 680, XB = 930;
+        heads(h, [["reader A", XA, 180], ["cache", XC, 140], ["DB", XD, 100]], W("C", "reader") - 0.3);
+        heads(h, [["writer B", XB, 180]], W("C", "writer") - 0.3);
+        lives(h, [XA, XC, XD], 450, 940, W("C", "reader")); lives(h, [XB], 450, 940, W("C", "writer"));
+        msg(h, XA, XC - 6, 500, "get: miss", W("C", "miss") - 0.3);
+        msg(h, XA, XD - 6, 580, "read", W("C", "padha") - 0.4);
+        msg(h, XD, XA + 6, 650, "100", W("C", "sau") - 0.2);
+        const pz = mk("a", h, px({ left: XA - 12, top: 680, width: 24, height: 190, border: "3px solid " + VERM, borderRadius: "4px", background: CARD }));
+        tl.set(pz, { scaleY: 0, transformOrigin: "50% 0" }, 0); tl.fromTo(pz, { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: "none", immediateRender: false }, W("C", "atak") - 0.2);
+        const pl = lab(h, "paused", XA + 26, 690, "verm", { fontSize: 24 }); show(pl, W("C", "atak"));
+        msg(h, XB, XD + 6, 740, "write 80", W("C", "assi") - 0.4);
+        msg(h, XB, XC + 6, 820, "delete", W("C", "delete") - 0.3);
+        msg(h, XA, XC - 6, 900, "set 100", W("C", "set", 1) - 0.4, VERM);
+        const r1 = chip(h, XD - 50, 960, 100, "80"), r2 = chip(h, XC - 60, 960, 120, "100", { borderColor: VERM, color: VERM });
+        show(r1, W("C", "assi", 1) - 0.2, { y: 6 }); show(r2, W("C", "sau", 2) - 0.2, { y: 6 });
+        stamp(h, "stale set", 560, 1050, 0, W("C", "stale") - 0.1, 36);
+        lab(h, "source: scaling memcache at facebook, nsdi 2013", 72, 1130, "", { fontSize: 20, color: INK2 });
+      }
+
+      // ================= D: a shop's price board: writing needs a manager's slip; old slips get cancelled =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const hd = serif(h, "A price board", 72, 258, 110); show(hd, W("D", "dukan") - 0.2);
+        const bb = box(h, 72, 430, 400, 260); const bl = lab(h, "price board", 72, 390, "", { fontSize: 26 });
+        const b1 = mono(h, "PRICE", 110, 470, 34, { color: INK2 }), v100 = mono(h, "100", 110, 540, 96), v80 = mono(h, "80", 110, 540, 96, { color: VERM });
+        show([bb, bl, b1], W("D", "board") - 0.2, { y: 8 }); show(v100, W("D", "board"), { y: 0 });
+        hide(v100, W("D", "badalte") - 0.1, 0.2); show(v80, W("D", "badalte"), { y: 0 });
+        const sb = box(h, 640, 430, 340, 200), s1 = mono(h, "slip #7", 670, 460, 36), s2 = mono(h, "write 100", 670, 530, 40, { color: VERM });
+        show([sb, s1, s2], W("D", "parchi") - 0.2, { y: 8, st: 0.08 });
+        const mg = svg(h, 890, 680, 90, 90, person(90)); drawAll(mg, W("D", "manager") - 0.2, 0.5);
+        const ml = lab(h, "manager", 860, 790, "", { fontSize: 26 }); show(ml, W("D", "manager"));
+        const sx = svg(h, 640, 430, 340, 200, `<path ${DR} d="M10,10 L330,190 M330,10 L10,190" ${st(6, VERM)}/>`); drawAll(sx, W("D", "radd") - 0.2, 0.4);
+        stamp(h, "cancelled", 640, 660, 0, W("D", "radd"), 34);
+        const L = layer(h, [arr(630, 560, 486, 560, INK2)]); draw(L[0], W("D", "purana", 0) - 0.2, 0.5);
+        const ax = svg(h, 530, 530, 60, 60, cross(60)); drawAll(ax, W("D", "nahi") - 0.2, 0.35);
+      }
+
+      // ================= E: the lease: a 64-bit token on a miss; a delete invalidates it; the old set is rejected =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "The lease", 72, 258, 110); show(hd, W("E", "lease") - 0.2);
+        const XA = 180, XC = 540, XB = 900;
+        heads(h, [["reader A", XA, 180], ["cache", XC, 140], ["writer B", XB, 180]], W("E", "cache") - 0.4);
+        lives(h, [XA, XC, XB], 450, 960, W("E", "cache") - 0.2);
+        msg(h, XA, XC - 6, 510, "get", W("E", "miss") - 0.4);
+        msg(h, XC, XA + 6, 590, "miss + token T", W("E", "memcache") - 0.2, VERM);
+        const tb = lab(h, "T = 64-bit", 240, 610, "verm", { fontSize: 24 }); show(tb, W("E", "sixty-four") - 0.1);
+        const sn = lab(h, "set needs T", 570, 560, "", { fontSize: 24 }); show(sn, W("E", "set") - 0.2);
+        msg(h, XB, XC + 6, 690, "delete", W("E", "delete") - 0.3);
+        const ti = chip(h, XC + 20, 716, 200, "T invalid", { borderColor: VERM, color: VERM }); show(ti, W("E", "invalid") - 0.1, { y: 6 });
+        msg(h, XA, XC - 6, 820, "set 100 + T", W("E", "purana") - 0.3, VERM);
+        const rx = svg(h, XC - 60, 794, 52, 52, cross(52)); drawAll(rx, W("E", "nahi") - 0.2, 0.35);
+        const rj = lab(h, "rejected", XC + 20, 806, "verm", { fontSize: 26 }); show(rj, W("E", "kyonki") - 0.1);
+        msg(h, XA, XC - 6, 920, "next read", W("E", "agli") - 0.3);
+        const nr = chip(h, XC + 20, 890, 240, "DB → 80"); show(nr, W("E", "assi") - 0.2, { y: 6 });
+        lab(h, "source: scaling memcache at facebook, nsdi 2013", 72, 1050, "", { fontSize: 20, color: INK2 });
+      }
+
+      // ================= F: who sends deletes? code paths forget; mcsqueal reads committed changes → deletes → every cluster; replay from the log =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Who sends deletes?", 72, 258, 100); show(hd, W("F", "kaun") - 0.3);
+        const names = ["checkout", "admin", "import"], CP = names.map((n, i) => { const x = 72 + i * 330; const b = box(h, x, 400, 280, 90); const t = mono(h, n, x + 24, 424, 36); return [b, t]; });
+        show(CP.flat(), W("F", "code") - 0.3, { y: 8, st: 0.06 });
+        const dl = [0, 1, 2].map((i) => lab(h, "+ delete", 96 + i * 330, 506, i === 2 ? "verm" : "", { fontSize: 24 })); show(dl, W("F", "likhna") - 0.2, { y: 0 });
+        const fx = svg(h, 72 + 660, 400, 280, 90, `<path ${DR} d="M8,8 L272,82 M272,8 L8,82" ${st(5, VERM)}/>`); drawAll(fx, W("F", "bhoolna") - 0.2, 0.35);
+        const fg = lab(h, "forgot", 96 + 660, 506, "verm", { fontSize: 24 }); hide(dl[2], W("F", "bhoolna") - 0.1, 0.2); show(fg, W("F", "bhoolna") + 0.1, { y: 0 });
+        const d = svg(h, 72, 640, 170, 200, db(170, 200)); drawAll(d, W("F", "database") - 0.2, 0.5);
+        const ddl = lab(h, "database", 72, 600, "", { fontSize: 24 }); show(ddl, W("F", "database"));
+        const mb = box(h, 400, 680, 250, 110), mt = mono(h, "mcsqueal", 426, 704, 38); show([mb, mt], W("F", "mcsqueal") - 0.2, { y: 8 });
+        const mdl = lab(h, "daemon", 400, 640, "", { fontSize: 24 }); show(mdl, W("F", "daemon") - 0.1);
+        const L = layer(h, [arr(256, 735, 392, 735), arr(660, 735, 818, 640), arr(660, 735, 818, 750), arr(660, 735, 818, 860), `<path ${DR} d="M160,930 C260,980 470,940 520,800" ${st(4, VERM)}/>`, arr(530, 826, 520, 800, VERM)]);
+        draw(L[0], W("F", "commit") - 0.2, 0.5); const cml = lab(h, "commits", 262, 690, "", { fontSize: 22 }); show(cml, W("F", "commit"));
+        const dc = lab(h, "deletes", 680, 590, "verm", { fontSize: 22 }); show(dc, W("F", "deletes") - 0.1);
+        const CL = [600, 710, 820].map((y) => { const b = box(h, 830, y, 180, 80); const t = mono(h, "cache", 862, y + 18, 32); return [b, t]; });
+        show(CL.flat(), W("F", "cluster") - 0.3, { y: 6, st: 0.06 }); [1, 2, 3].forEach((i) => draw(L[i], W("F", "cache") - 0.2 + i * 0.1, 0.4));
+        const cll = lab(h, "clusters", 830, 910, "", { fontSize: 22 }); show(cll, W("F", "cluster"));
+        const lg = box(h, 72, 870, 170, 64), lgt = mono(h, "log", 126, 880, 34); show([lg, lgt], W("F", "log") - 0.2, { y: 6 });
+        draw(L[4], W("F", "dobara") - 0.3, 0.6); draw(L[5], W("F", "dobara") + 0.2, 0.2);
+        const rp = lab(h, "replay", 300, 990, "verm", { fontSize: 24 }); show(rp, W("F", "dobara"));
+        lab(h, "source: scaling memcache at facebook, nsdi 2013", 72, 1100, "", { fontSize: 20, color: INK2 });
+      }
+
+      // ================= G: the interview answer =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The answer", 72, 258, 110); show(hd, ST.G);
+        const items = [["write DB, then delete", "write"], ["race: old value set back", "miss"], ["stop it: lease or version", "lease"], ["deletes from commit log", "deletes"], ["TTL = safety net", "ttl"]];
+        items.forEach(([t, w], i) => { const y = 430 + i * 125; const n = mk("num", h, px({ left: 72, top: y + 8 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 64); show([n, s], W("G", w) - 0.3, { y: 10 }); });
+      }
+
+      // ================= H: no lease: how long does the old 100 stay? =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "Your turn", 72, 258, 110); show(hd, ST.H + 0.1);
+        const lc = chip(h, 72, 420, 180, "lease"); show(lc, W("H", "lease") - 0.2, { y: 6 });
+        const lx = svg(h, 72, 410, 180, 80, `<path ${DR} d="M8,8 L172,72" ${st(5, VERM)}/>`); drawAll(lx, W("H", "n"), 0.3);
+        const d = svg(h, 110, 560, 200, 230, db(200, 230)); drawAll(d, W("H", "lease"), 0.5);
+        const dv = mono(h, "80", 182, 660, 50); show(dv, W("H", "lease") + 0.2, { y: 0 });
+        const cb = box(h, 620, 600, 360, 160), cv = mono(h, "price 100", 660, 655, 44, { color: VERM }), cl = lab(h, "cache", 620, 560, "", { fontSize: 26 });
+        show([cb, cl], W("H", "purana") - 0.2, { y: 8 }); show(cv, W("H", "sau") - 0.1, { y: 0 });
+        const q = mono(h, "until ?", 660, 800, 56, { color: VERM }); show(q, W("H", "kab") - 0.1, { y: 6 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "6px", textAlign: "center", font: '500 40px/78px "IBM Plex Mono", monospace', color: INK }), "Comment");
+        show(cm, W("H", "comment") - 0.2);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
