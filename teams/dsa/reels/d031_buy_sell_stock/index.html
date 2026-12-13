@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Day 31: Best Time to Buy and Sell Stock</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .pbar { position: absolute; border: 3px solid var(--ink); border-bottom-width: 4px; border-radius: 6px 6px 0 0; background: #fff; }
+      .ptr { position: absolute; text-align: center; font: 700 52px/0.85 "Caveat", cursive; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 32px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="128.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div>
+      <div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div>
+      <div class="stop" id="p8"></div><div class="stop" id="p9"></div><div class="stop" id="p10"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="128.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="128.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="128.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@dsa.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const PR = [7, 1, 5, 3, 6, 4];
+      // price bars standing on a base line; returns bar, price label, day label and centre x per day
+      const chart = (h, prices, base, sc, o = {}) => { const x0 = o.x0 ?? 90, gap = o.gap ?? 150, w = o.w ?? 100;
+        return prices.map((p, i) => { const x = x0 + i * gap;
+          const b = mk("pbar", h, px({ left: x, top: base - p * sc, width: w, height: p * sc }));
+          const l = mono(h, String(p), x, base - p * sc - 46, 34, { width: w, textAlign: "center" });
+          const d = o.days ? mono(h, "day " + (i + 1), x, base + 10, 22, { width: w, textAlign: "center", color: INK2 }) : null;
+          return { b, l, d, cx: x + w / 2, els: d ? [b, l, d] : [b, l] }; }); };
+      const ptr = (h, cx, y, label, c) => mk("ptr", h, px({ left: cx - 50, top: y, width: 100, color: c || INK }), "↑<br>" + label);
+      const mv = (el, dx, t) => tl.to(el, { x: dx, duration: 0.5, ease: E, immediateRender: false }, t);
+      const arcs = (h, cs, pairs, y, k, c) => svg(h, 0, y, 1080, 200, pairs.map(([i, j]) => `<path ${DR} d="M${cs[i]},0 Q${(cs[i] + cs[j]) / 2},${(j - i) * k} ${cs[j]},0" ${st(3, c || INK2)}/>`).join(""));
+
+      // ================= A: one buy, one sell in a list of stock prices: what is the maximum profit? =================
+      // diagram: A
+      {
+        const h = S(0);
+        const hd = serif(h, "One buy, one sell", 72, 258, 96); show(hd, 0.1);
+        const C = chart(h, PR, 880, 55); C.forEach((c, i) => show(c.els, W("A", "prices") - 0.1 + i * 0.08, { y: 8 }));
+        const b = ptr(h, C[1].cx, 900, "buy", VERM), s = ptr(h, C[4].cx, 900, "sell");
+        show(b, W("A", "buy") - 0.1, { y: 10 }); show(s, W("A", "sell") - 0.1, { y: 10 });
+        const q = mono(h, "max profit = ?", 560, 400, 46, { color: VERM }); show(q, W("A", "maximum") - 0.1, { y: 8 });
+      }
+
+      // ================= B: the problem: daily prices, buy one day, sell a later day, max profit, else 0; 7 1 5 3 6 4 → 5 =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "The problem", 72, 258, 96); show(hd, ST.B + 0.1);
+        const r1 = chip(h, 72, 384, 290, "buy: one day"), r2 = chip(h, 420, 384, 360, "sell: a later day"), r3 = chip(h, 72, 466, 330, "no profit → 0");
+        show(r1, W("B", "buy") - 0.1, { y: 8 }); show(r2, W("B", "sell") - 0.1, { y: 8 }); show(r3, W("B", "zero") - 0.2, { y: 8 });
+        const C = chart(h, PR, 960, 50, { days: true }); const NW = ["seven", "one", "five", "three", "six", "four"];
+        C.forEach((c, i) => show(c.els, W("B", NW[i]) - 0.15, { y: 8 }));
+        const b = ptr(h, C[1].cx, 1010, "buy", VERM), s = ptr(h, C[4].cx, 1010, "sell");
+        show(b, W("B", "buy", 1) - 0.1, { y: 10 }); show(s, W("B", "sell", 1) - 0.1, { y: 10 });
+        const pf = chip(h, 560, 560, 330, "6 − 1 = 5", { borderColor: VERM, color: VERM }); show(pf, W("B", "answer") - 0.1, { y: 8 });
+      }
+
+      // ================= C: brute force: every buy day with every later sell day; 10,000 days ≈ 50 million pairs, O(n²), 6.6 s =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Brute force", 72, 258, 96); show(hd, W("C", "brute") - 0.2);
+        const C = chart(h, PR, 700, 40); C.forEach((c) => show(c.els, ST.C + 0.2, { y: 0 }));
+        const pairs = []; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) pairs.push([i, j]);
+        const ar = arcs(h, C.map((c) => c.cx), pairs, 704, 36); [...ar.querySelectorAll(".dr")].forEach((p, k) => draw(p, W("C", "har") + k * 0.16, 0.4));
+        const al = lab(h, "every pair: 15 for 6 days", 72, 916, "", { fontSize: 28 }); show(al, W("C", "check") - 0.2);
+        const n1 = mono(h, "10,000 days → ~50,000,000 pairs", 72, 990, 38); show(n1, W("C", "ten") - 0.2);
+        const n2 = mono(h, "O(n²)", 72, 1066, 46, { color: VERM }); show(n2, W("C", "o") - 0.1);
+        const n3 = mono(h, "our Python run: 6.6 s", 330, 1070, 40); show(n3, W("C", "six") - 0.3);
+      }
+
+      // ================= D: bottleneck: all pairs buying at 7 were checked, but the next day costs 1, so no pair with 7 can ever win =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const hd = serif(h, "The bottleneck", 72, 258, 96); show(hd, W("D", "bottleneck") - 0.2);
+        const C = chart(h, PR, 700, 40); C.forEach((c) => show(c.els, ST.D + 0.2, { y: 0 }));
+        tl.to([C[0].b, C[0].l], { borderColor: VERM, color: VERM, duration: 0.4, ease: E, immediateRender: false }, W("D", "seven") - 0.1);
+        const ar = arcs(h, C.map((c) => c.cx), [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]], 704, 36, VERM);
+        [...ar.querySelectorAll(".dr")].forEach((p, k) => draw(p, W("D", "saare") + k * 0.15, 0.4));
+        tl.to(C[1].b, { backgroundColor: VERM, borderColor: VERM, duration: 0.4, ease: E, immediateRender: false }, W("D", "one") - 0.1);
+        stamp(h, "cheaper", 190, 520, -4, W("D", "sasta") - 0.1, 42);
+        const cx = svg(h, 120, 712, 820, 190, `<path ${DR} d="M10,10 L810,180 M810,10 L10,180" ${st(6, VERM)}/>`); drawAll(cx, W("D", "jeet") - 0.2, 0.4);
+        const wl = lab(h, "buy at 7: never wins", 72, 940, "verm", { fontSize: 30 }); show(wl, W("D", "nahi") - 0.2);
+      }
+
+      // ================= E: two pointers: L = buy day, R = sell day; R moves every day; price[R] > price[L] → profit; else L jumps to R =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "Two pointers", 72, 258, 96); show(hd, W("E", "pointers") - 0.3);
+        const C = chart(h, PR, 700, 40); C.forEach((c) => show(c.els, ST.E + 0.2, { y: 0 }));
+        const L = ptr(h, C[0].cx - 24, 716, "L", VERM), R = ptr(h, C[1].cx + 24, 716, "R");
+        show(L, W("E", "left") - 0.1, { y: 10 }); show(R, W("E", "right") - 0.1, { y: 10 });
+        const l1 = lab(h, "L = buy day", 72, 830, "verm", { fontSize: 28 }), l2 = lab(h, "R = sell day", 400, 830, "", { fontSize: 28 });
+        show(l1, W("E", "buy") - 0.1); show(l2, W("E", "sell") - 0.1);
+        const rr = mono(h, "→ +1 day", 380, 740, 30, { color: INK2 }); show(rr, W("E", "aage") - 0.2);
+        const n1 = mk("num", h, px({ left: 72, top: 918 }), "01"), q1 = mono(h, "price[R] > price[L] → profit, best", 150, 914, 32);
+        show([n1, q1], W("E", "zyada") - 0.2, { y: 8 });
+        const n2 = mk("num", h, px({ left: 72, top: 998 }), "02"), q2 = mono(h, "price[R] < price[L] → L = R", 150, 994, 32, { color: VERM });
+        show([n2, q2], W("E", "kam") - 0.2, { y: 8 });
+        mv(L, C[1].cx - C[0].cx, W("E", "seedha") - 0.1);
+        const cw = lab(h, "cheaper buy wins", 72, 1080, "", { fontSize: 28 }); show(cw, W("E", "kyonki") - 0.1);
+      }
+
+      // ================= F: dry run on 7 1 5 3 6 4: L moves to 1; profits 4, 2, 5, 3; best 4 then 5; answer 5 =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Dry run", 72, 258, 96); show(hd, W("F", "dry") - 0.2);
+        const C = chart(h, PR, 700, 40); C.forEach((c) => show(c.els, ST.F + 0.2, { y: 0 }));
+        const X = C.map((c) => c.cx);
+        const L = ptr(h, X[0] - 24, 716, "L", VERM), R = ptr(h, X[1] + 24, 716, "R");
+        show(L, W("F", "left") - 0.1, { y: 10 }); show(R, W("F", "right") - 0.1, { y: 10 });
+        mv(L, X[1] - X[0], W("F", "left", 1) - 0.1);
+        const STEPS = [[2, "five", 0, "+4", "four", 0], [3, "three", 0, "+2", "two", 0], [4, "six", 0, "+5", "five", 1], [5, "four", 2, "+3", "three", 1]];
+        STEPS.forEach(([d, w, wi, pt, pw, pi]) => { mv(R, X[d] - X[1], W("F", w, wi) - 0.15);
+          const c = mono(h, pt, X[d] - 50, 830, 38, { width: 100, textAlign: "center", color: pt === "+5" ? VERM : INK }); show(c, W("F", pw, pi) - 0.1, { y: 6 }); });
+        const bl = lab(h, "profit", 72, 836, "", { fontSize: 26 }); show(bl, W("F", "profit") - 0.2);
+        const b4 = mono(h, "best = 4", 72, 930, 48), b5 = mono(h, "best = 5", 72, 930, 48, { color: VERM });
+        show(b4, W("F", "best") - 0.1, { y: 6 }); hide(b4, W("F", "best", 1) - 0.15, 0.2); show(b5, W("F", "best", 1) - 0.1, { y: 6 });
+        stamp(h, "answer 5", 560, 940, -3, W("F", "answer") - 0.1, 46);
+      }
+
+      // ================= G: the code =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "The code", 72, 258, 96); show(hd, W("G", "code") - 0.2);
+        const panel = mk("code", h, px({ left: 72, top: 380, width: 936, height: 420 })); show(panel, W("G", "code"));
+        const L = [["def max_profit(prices):", W("G", "code") + 0.2], ["    l, best = 0, 0", W("G", "l") - 0.2], ["    for r in range(1, len(prices)):", W("G", "r") - 0.2],
+          ["        if prices[r] < prices[l]:", W("G", "agar") - 0.2], ["            l = r", W("G", "l", 2) - 0.2], ["        else:", W("G", "varna") - 0.2],
+          ["            best = max(best, prices[r] - prices[l])", W("G", "max") - 0.3], ["    return best", W("G", "minus")]];
+        L.forEach(([t, at], i) => { const m = mono(h, t, 96, 398 + i * 48, 27, { whiteSpace: "pre" }); show(m, at, { y: 6 }); });
+        const tv = lab(h, "same answers as brute force on 200 random lists (our test)", 72, 830, "", { fontSize: 22, color: "#7a7f98" }); show(tv, W("G", "code") + 0.6);
+      }
+
+      // ================= H: measured: 10,000 days in 0.002 s, one lakh days in 0.015 s; O(n) time, O(1) space =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "Measured", 72, 258, 96); show(hd, ST.H + 0.1);
+        const out = mono(h, "max_profit([7,1,5,3,6,4]) → 5", 72, 384, 32); show(out, ST.H + 0.3);
+        const R = [["brute force · 10,000 days", 800, "6.6 s", INK2, ST.H + 0.6], ["two pointers · 10,000 days", 4, "0.002 s", VERM, W("H", "zero") - 0.2], ["two pointers · 1 lakh days", 6, "0.015 s", VERM, W("H", "lakh") - 0.2]];
+        R.forEach(([t, w, v, c, at], i) => { const y = 470 + i * 130; const l = lab(h, t, 72, y, "", { fontSize: 28 }); const b = bar(h, 72, y + 54, w, c);
+          const n = mono(h, v, 72 + w + 18, y + 48, 36, { color: c === VERM ? VERM : INK }); show([l, n], at, { y: 6 }); grow(b, at, 0.6); });
+        const c1 = chip(h, 72, 880, 280, "time O(n)", { borderColor: VERM, color: VERM }), c2 = chip(h, 400, 880, 300, "space O(1)");
+        show(c1, W("H", "time") - 0.2, { y: 8 }); show(c2, W("H", "space") - 0.2, { y: 8 });
+        lab(h, "our runs, Python 3.12", 72, 990, "", { fontSize: 22, color: "#7a7f98" });
+      }
+
+      // ================= I: signal: an ordered pair (buy before sell) → for every right keep the best left so far =================
+      // diagram: I
+      {
+        const h = S(8); go(8, ST.I - 0.2);
+        const hd = serif(h, "The signal", 72, 258, 96); show(hd, W("I", "signal") - 0.2);
+        const od = mono(h, "first buy ──→ then sell", 72, 390, 40); show(od, W("I", "order") - 0.2);
+        const C = chart(h, PR, 760, 40); C.forEach((c) => show(c.els, W("I", "har") - 0.4, { y: 0 }));
+        const R = ptr(h, C[4].cx, 776, "R"); show(R, W("I", "right") - 0.1, { y: 10 });
+        const br = svg(h, 90, 780, 560, 50, `<path ${DR} d="M4,4 V30 H556 V4" ${st(4, VERM)}/>`); drawAll(br, W("I", "pehle", 1) - 0.1, 0.5);
+        tl.to(C[1].b, { backgroundColor: VERM, borderColor: VERM, duration: 0.4, ease: E, immediateRender: false }, W("I", "achha") - 0.1);
+        const bl = lab(h, "best left so far", 90, 846, "verm", { fontSize: 30 }); show(bl, W("I", "achha"));
+        stamp(h, "no rechecking", 560, 960, -3, W("I", "dobara") - 0.2, 40);
+      }
+
+      // ================= J: the interview answer =================
+      // diagram: J
+      {
+        const h = S(9); go(9, ST.J - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.J);
+        const items = [["L = cheapest day so far", "left"], ["R moves one day at a time", "right"], ["cheaper → move L, else profit", "varna"], ["O(n²) → O(n)", "brute"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 58); show([n, s], W("J", w) - 0.3, { y: 10 }); });
+      }
+
+      // ================= K: prices 9 11 8 5 7 10: maximum profit? =================
+      // diagram: K
+      {
+        const h = S(10); go(10, ST.K - 0.2);
+        const q = serif(h, "max profit = ?", 72, 280, 110); show(q, W("K", "maximum") - 0.2, { y: 10 });
+        const C = chart(h, [9, 11, 8, 5, 7, 10], 900, 38); const NW = ["nine", "eleven", "eight", "five", "seven", "ten"];
+        C.forEach((c, i) => show(c.els, W("K", NW[i]) - 0.15, { y: 8 }));
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("K", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

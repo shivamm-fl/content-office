@@ -1,0 +1,19 @@
+# Visual plan: d031 Day 31: Best Time to Buy and Sell Stock (two pointers)
+
+Idea in one line: prices of each day; buy one day, sell on a later day, maximum profit (0 if none); brute force checks every buy with every later sell (10,000 days ≈ 50 million pairs, 6.6 s in our Python run); the bottleneck: every pair that buys at 7 is wasted once a cheaper day (1) comes; two pointers: L = buy day, R = sell day, R moves one day at a time, if price[R] > price[L] check the profit, else L jumps to R; dry run on 7 1 5 3 6 4 → 5; the code; measured 0.002 s for 10,000 days and 0.015 s for one lakh; O(n) time, O(1) space; signal: ordered pairs → keep the best left so far.
+Mute test: a price bar chart with "buy" and "sell" markers and "max profit?"; the chart 7 1 5 3 6 4 with the rules and the answer bracket "+5"; arcs for every pair and "10,000 days → ~50,000,000 pairs, O(n²), 6.6 s"; the arcs from 7 crossed out next to the cheaper 1; L and R arrows and two rule rows; the dry run with L and R moving, profits under each day and a best box 4 → 5; code lines; timing bars; the signal diagram; the answer list; the CTA chart 9 11 8 5 7 10.
+Look: notebook (look kit). Times are our own measured runs (reel-lab/briefs/daily-20261213/dsa/d031_time.py).
+
+| Scene | Spoken (short) | Picture | Labels | Built with |
+|---|---|---|---|---|
+| A | One buy, one sell in stock prices: maximum profit how? | A small price bar chart, a buy arrow under a low bar and a sell arrow under a later high bar, "max profit?" | buy, sell, max profit? | price bars, pointers |
+| B | Problem: a list of daily prices; buy one day, sell a later day, max profit, else 0; 7 1 5 3 6 4 → 5 (buy 1, sell 6) | Three rule chips, the chart 7 1 5 3 6 4 with day numbers, buy under 1, sell under 6 and a "+5" bracket | buy one day, sell a later day, no profit → 0, profit 5 | price bars, chips |
+| C | Brute force: every buy day with every later sell day; 10,000 days ≈ 50 million pairs, O(n²), 6.6 s in Python | The chart with 15 arcs drawn under it, then three lines: 10,000 days → ~50,000,000 pairs, O(n²), Python 6.6 s | every pair, O(n²), measured | svg arcs, mono |
+| D | Bottleneck: all pairs buying at 7 were checked, but the next day costs 1; buying at 1 is always cheaper, so no pair with 7 can win | The chart with 5 arcs from 7, the 1 bar highlighted with "cheaper", a cross over the 7 arcs | wasted pairs, cheaper, can never win | svg arcs, cross |
+| E | Two pointers: L = buy day, R = sell day, R moves daily; price[R] > price[L] → profit, update best; else L jumps to R, because a cheaper buy is better for every later sell | The chart with L and R arrows, two rule rows, L sliding onto R | L = buy, R = sell, profit & best, L = R | pointers, mono |
+| F | Dry run on 7 1 5 3 6 4: L moves to 1; profits 4, 2, 5, 3; best 4 then 5; answer 5 | The chart with L and R moving, profit chips under each day, a best box changing 4 → 5 | profit, best, answer 5 | pointers, chips |
+| G | Code: l = 0, best = 0; for r: if prices[r] < prices[l]: l = r, else best = max(best, prices[r] − prices[l]) | A code panel whose lines appear on their words, "checked against brute force" | code, tested | mono code |
+| H | Same 10,000 days: 0.002 s; one lakh days: 0.015 s; O(n) time, O(1) space | Three timing bars (6.6 s, 0.002 s, 0.015 s) and two complexity chips | measured, O(n) time, O(1) space | bars, chips |
+| I | Signal: order matters in the pair (buy before sell) → for each right keep the best left so far; never recheck all pairs | The chart with R on a late day, a bracket over the earlier days with the cheapest one marked, crossed arcs | ordered pair, best left so far | brackets, svg |
+| J | Interview answer | Four numbered lines appear one by one on their words | L = cheapest so far … O(n²) → O(n) | serif list |
+| K | Prices 9 11 8 5 7 10: maximum profit? | The chart 9 11 8 5 7 10 appearing on the numbers, "max profit = ?", Comment box | max profit = ?, Comment | price bars |
