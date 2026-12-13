@@ -1,0 +1,11 @@
+Mixture of Experts explained: the Amazon ML interview question
+
+A candidate-reported Amazon ML engineer onsite covered LLM fundamentals such as Transformer and MoE architecture. The problem MoE solves: more parameters hold more knowledge, but a dense model runs every parameter for every token, so a 10x larger model costs 10x compute per token. MoE replaces the feed-forward block of each Transformer layer with several experts and a small router (gating network). For each token the router scores the experts, picks the top 2 and adds their outputs weighted by those scores; the other experts stay idle for that token. Mixtral 8x7B has 8 experts per layer and uses 2 per token: 47B parameters in total, 13B active per token. DeepSeek-V3 has 671B parameters with 37B activated per token. The trade-offs: every expert must sit in GPU memory even though only two run, and the router can collapse onto a few favourite experts, so training adds a load-balancing rule (an auxiliary loss, or DeepSeek-V3's auxiliary-loss-free balancing).
+
+Sources:
+https://prachub.com/interview-experiences/amazon-machine-learning-engineer-interview-experience-onsite-loop-for-the-grand-challenge-health-ai-incubator
+https://arxiv.org/abs/2401.04088
+https://arxiv.org/abs/2412.19437
+https://huggingface.co/blog/moe
+
+AI-assisted visuals and narration.

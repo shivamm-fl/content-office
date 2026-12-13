@@ -1,0 +1,10 @@
+Speculative decoding explained: the SpaceX ML coding round question
+
+A candidate-reported SpaceX research scientist interview: implement speculative decoding, and the test requires it to run faster than normal decoding. Why LLMs are slow: they generate one token per step and each step reads the whole model from memory, so the GPU's compute mostly waits. Speculative decoding adds a small draft model that guesses the next few tokens; the large target model checks all of them in one forward pass, which costs about the same as generating one token because the spare compute is idle anyway. It keeps the tokens up to the first mismatch and puts its own token there, so the output is exactly what the large model would have written (with sampling, a modified accept-reject rule keeps the same distribution). Google's paper reports about 2-3x faster decoding on T5-XXL with identical outputs (about 3x with a 60M T5-small drafter for the 11B model), and Google uses it for AI Overviews in Search. The catch: if the drafter is often wrong or too expensive, its overhead outweighs the savings and speculative decoding is slower than normal decoding, which is exactly what the interview's test checks.
+
+Sources:
+https://prachub.com/interview-experiences/spacex-new-grad-research-scientist-interview-experience-speculative-decoding-in-a-60-minute-ml-coding-round
+https://arxiv.org/abs/2211.17192
+https://research.google/blog/looking-back-at-speculative-decoding/
+
+AI-assisted visuals and narration.

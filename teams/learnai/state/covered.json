@@ -1804,6 +1804,47 @@
         "https://arxiv.org/abs/1503.02531",
         "https://arxiv.org/html/2505.09388"
       ]
+    },
+    {
+      "id": "q187",
+      "day": null,
+      "title": "SpaceX: implement speculative decoding, faster than normal decoding",
+      "track": "interview",
+      "status": "built",
+      "production_date_ist": "2026-12-13",
+      "owner_approved": false,
+      "hook_type": "company_specific",
+      "company": "SpaceX",
+      "company_source": "https://prachub.com/interview-experiences/spacex-new-grad-research-scientist-interview-experience-speculative-decoding-in-a-60-minute-ml-coding-round",
+      "question_no": "083",
+      "topic": "Candidate-reported SpaceX new-grad Research Scientist ML coding round (Sep 2026, PracHub, first person): implement normal and speculative decoding; the test requires speculative to produce its output faster. Answer: decoding is one token per pass and each pass reads the whole model from memory (compute idle); a small draft model guesses k tokens, the target checks all k in one pass, keeps the prefix up to the first mismatch and adds its own token; identical output (modified rejection sampling keeps the distribution). Leviathan, Kalman, Matias 2023: 2-3x on T5-XXL; Google blog: ~3x with a 60M T5-small drafter for 11B, used in AI Overviews. Trap: a drafter often wrong or too heavy costs more than it saves (PracHub benchmark question). Example sentence 'The weather today is' is an example. Modelled on q186 (best recent reel) after the owner's 2026-12-13 ask; state/scripts/q187.txt. Notebook look.",
+      "sources": [
+        "https://prachub.com/interview-experiences/spacex-new-grad-research-scientist-interview-experience-speculative-decoding-in-a-60-minute-ml-coding-round",
+        "https://prachub.com/interview-questions/implement-and-benchmark-speculative-decoding",
+        "https://arxiv.org/abs/2211.17192",
+        "https://research.google/blog/looking-back-at-speculative-decoding/"
+      ]
+    },
+    {
+      "id": "q188",
+      "day": null,
+      "title": "Amazon: explain Mixture of Experts, what problem it solves",
+      "track": "interview",
+      "status": "built",
+      "production_date_ist": "2026-12-13",
+      "owner_approved": false,
+      "hook_type": "company_specific",
+      "company": "Amazon",
+      "company_source": "https://prachub.com/interview-experiences/amazon-machine-learning-engineer-interview-experience-onsite-loop-for-the-grand-challenge-health-ai-incubator",
+      "question_no": "084",
+      "topic": "Candidate-reported Amazon ML Engineer onsite (Dec 2025, PracHub, first person): LLM fundamentals, Transformer and MoE architecture; PracHub's Amazon question asks the problem MoE solves, routing (top-k gating) and trade-offs. Answer: dense models run every parameter per token (10x params = 10x compute); MoE replaces each layer's FFN with experts plus a router that scores them, picks top 2 and sums outputs weighted by score (hospital: 8 specialists, a receptionist). Mixtral 8x7B: 8 experts per layer, 2 per token, 47B total, 13B active (arXiv 2401.04088); DeepSeek-V3: 671B total, 37B active (arXiv 2412.19437). Trade-offs: all experts in memory, load balancing (aux loss; DeepSeek aux-loss-free), per HF blog. Router scores in scene D are an example. state/scripts/q188.txt. Notebook look.",
+      "sources": [
+        "https://prachub.com/interview-experiences/amazon-machine-learning-engineer-interview-experience-onsite-loop-for-the-grand-challenge-health-ai-incubator",
+        "https://prachub.com/interview-questions/explain-transformers-and-moe-in-llms",
+        "https://arxiv.org/abs/2401.04088",
+        "https://arxiv.org/abs/2412.19437",
+        "https://huggingface.co/blog/moe"
+      ]
     }
   ]
 }

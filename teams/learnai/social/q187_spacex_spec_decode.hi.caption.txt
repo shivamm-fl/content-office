@@ -1,0 +1,19 @@
+SpaceX ke interview mein poocha gaya: speculative decoding implement karo, aur ye normal decoding se fast hona chahiye.
+
+Kaise karoge? Pehle samjho LLM slow kyun hai. Wo ek baar mein ek hi word likhta hai, aur har word ke liye poora model (arbon numbers) memory se dobara padhta hai. GPU ka hisaab karne wala hissa zyaadatar khaali baitha memory ka intzaar karta hai.
+
+To saath mein ek chhota model lagao: junior. Wo tez hai, agle 4 words ka andaaza laga deta hai. Phir bada model (senior) chaaron words ek hi baar mein check karta hai. 4 check karne mein lagbhag utna hi time, jitna ek likhne mein, kyunki khaali pada GPU isi kaam aata hai.
+
+Example: "The weather today is". Junior likhta hai: very nice and sunny. Senior milata hai: very sahi, nice sahi, and sahi, sunny nahi, wo "warm" likhta. To pehle teen rakho, sunny ki jagah warm. Ek big pass mein 4 words, normally 1.
+
+Output bilkul wahi jo senior akele likhta, kyunki har word par aakhiri faisla senior ka hai. Sampling ho to ek accept-reject niyam se chances bhi wahi rehte hain.
+
+Google ke paper mein 11 billion wale T5 model ke saath 60 million ka junior: karib 3 guna fast, output wahi. Google Search ke AI Overviews isi se tez hue.
+
+Par ye hamesha fast nahi. Junior baar-baar galat ho, ya khud bhaari ho, to uska kharcha bachat se zyada, aur ye normal se bhi slow. SpaceX ka test yahi pakadta hai.
+
+Interview mein bolo: chhota model kuch words ka draft likhta hai, bada model ek hi pass mein sab check karta hai, pehli galti tak ke words rakhta hai aur wahan apna word lagata hai. Output wahi, paper mein speed 2-3 guna.
+
+Ab batao: junior 4 ki jagah 20 words guess kare, to speed badhegi ya ghategi? Comment karo.
+
+Sawal: PracHub par ek candidate ka apna interview experience (SpaceX, Research Scientist, Sep 2026). Sources: Leviathan, Kalman, Matias, Fast Inference from Transformers via Speculative Decoding (2023); Google Research blog, Looking back at speculative decoding.

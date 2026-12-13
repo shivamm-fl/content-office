@@ -1,0 +1,15 @@
+[warm, conversational] Amazon के interview में पूछा गया: Mixture of Experts समझाओ, ये model में कौन सी problem solve करता है?
+
+[thoughtful] Model में जितने ज़्यादा parameters, उतना ज़्यादा ज्ञान। पर आम model में हर word पर सारे parameters चलते हैं। Model दस गुना बड़ा, तो हर word का compute भी दस गुना।
+
+[curious] MoE कहता है: सबको हर बार मत चलाओ। Transformer की हर layer में एक feed-forward हिस्सा होता है। MoE उसे कई experts में बाँट देता है। जैसे hospital में आठ specialist doctors, और एक receptionist।
+
+[thoughtful] इस receptionist को router कहते हैं। हर word आने पर router आठों experts को score देता है, top दो चुनता है, और दोनों के जवाब उनके score के हिसाब से जोड़ देता है। बाकी छह उस word के लिए आराम करते हैं।
+
+[curious] Mixtral{मिक्सट्रल} में यही है: हर layer में आठ experts, हर word के लिए दो। कुल forty seven billion parameters, पर एक word पर सिर्फ़ thirteen billion चलते हैं। DeepSeek{डीपसीक} V3 में six hundred seventy one billion, और हर word पर सिर्फ़ thirty seven billion।
+
+[thoughtful] पर free कुछ नहीं। पहला, memory: चलते दो हैं, पर GPU में रखने आठों पड़ते हैं। दूसरा, router सबको एक ही expert के पास भेजने लगे, तो वो overloaded, बाकी खाली। इसलिए training में load balancing का नियम जोड़ते हैं।
+
+[warm, conversational] Interview में बोलो: MoE में feed-forward की जगह कई experts, और एक router जो हर word के लिए top दो चुनता है। Parameters बड़े model जितने, हर word का खर्चा छोटे model जितना। Trade-off: पूरी memory, और load balancing।
+
+[curious] अब बताओ: router हर word को आठों experts के पास भेज दे, तो MoE का क्या फ़ायदा बचेगा? Comment करो।

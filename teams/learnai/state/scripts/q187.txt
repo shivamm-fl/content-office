@@ -1,0 +1,17 @@
+[warm, conversational] SpaceX{स्पेसएक्स} के interview में पूछा गया: speculative decoding implement करो, और ये normal decoding से fast होना चाहिए। कैसे करोगे?
+
+[thoughtful] पहले समझो LLM slow क्यों है। वो एक बार में एक ही word लिखता है, और हर word के लिए पूरा model, अरबों numbers, memory से दोबारा पढ़ता है। GPU का हिसाब करने वाला हिस्सा ज़्यादातर खाली बैठा, memory का इंतज़ार करता है।
+
+[curious] तो साथ में एक छोटा model लगाओ, junior। वो तेज़ है, अगले चार words का अंदाज़ा लगा देता है। फिर बड़ा model, यानी senior, चारों words एक ही बार में check करता है। चार check करने में लगभग उतना ही time, जितना एक लिखने में, क्योंकि खाली पड़ा GPU इसी काम आ जाता है।
+
+[thoughtful] मान लो लिखा है: the weather today is. Junior आगे लिखता है: very, nice, and, sunny. Senior मिलाता है: very सही, nice सही, and सही, sunny नहीं, वो warm लिखता। तो पहले तीन रखो, और sunny की जगह senior का warm। एक बार में चार words, normally एक मिलता।
+
+[curious] और output बिल्कुल वही, जो senior अकेले लिखता, क्योंकि हर word पर आख़िरी फ़ैसला senior का है। Sampling हो, तो एक accept-reject नियम से chances भी वही रहते हैं।
+
+[curious] Google के paper में, eleven billion वाले T5 model के साथ sixty million का junior: करीब तीन गुना fast, output वही। Google Search के AI Overviews इसी से तेज़ हुए।
+
+[thoughtful] पर ये हमेशा fast नहीं। Junior बार-बार गलत हुआ, या ख़ुद भारी है, तो उसका खर्चा बचत से ज़्यादा, और ये normal से भी slow। SpaceX{स्पेसएक्स} का test यही पकड़ता है।
+
+[warm, conversational] Interview में बोलो: छोटा model कुछ words का draft लिखता है। बड़ा model एक ही pass में सबको check करता है, पहली गलती तक के words रखता है, और वहाँ अपना word लगाता है। Output वही, और paper में speed दो से तीन गुना।
+
+[curious] अब बताओ: junior चार की जगह बीस words guess करे, तो speed बढ़ेगी या घटेगी? Comment करो।

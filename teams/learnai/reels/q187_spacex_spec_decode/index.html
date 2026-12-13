@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>SpaceX interview: speculative decoding</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 44px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="109" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="109" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="109" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="109" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      // a model = a box of neuron dots; size says big or small
+      const net = (w, h, cols, rows, c) => { let s = `<rect ${DR} x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16" fill="#fff" stroke="${c || INK}" stroke-width="5"/>`;
+        for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<circle cx="${(w / (cols + 1)) * (i + 1)}" cy="${(h / (rows + 1)) * (j + 1)}" r="${Math.min(w / cols, h / rows) * 0.16}" fill="${c || INK}"/>`;
+        return s; };
+      const bar = (host, x, y, w, c) => mk("bar", host, px({ left: x, top: y, width: w, background: c || INK }));
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const dashed = (host, x, y, w, text, c) => chip(host, x, y, w, text, { borderStyle: "dashed", borderColor: c || INK2, color: c || INK2 });
+      const mark = (host, x, y, ok, t) => { const s = svg(host, x, y, 56, 56, ok ? tick(56) : cross(56)); drawAll(s, t, 0.35); return s; };
+
+      // ================= A: SpaceX asked: implement speculative decoding, and it must be faster than normal decoding =================
+      // diagram: A
+      {
+        const h = S(0);
+        lab(h, "SpaceX · ML coding round", 72, 252, "", { fontSize: 36 });
+        mk("card", h, px({ left: 72, top: 316, width: 936, height: 760, background: "#0a0a0c url(assets/q187_q.png) 0 0 / 936px 760px no-repeat" }));
+        lab(h, "Source: prachub.com (candidate's own report)", 72, 1088, "", { fontSize: 24, color: "#7a7f98" });
+      }
+
+      // ================= B: an LLM writes one word at a time and reads the whole model from memory for every word; the GPU's math waits =================
+      // diagram: B
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const hd = serif(h, "One word at a time", 72, 258, 96); show(hd, W("B", "ek") - 0.2);
+        // memory box: a grid of number cells (the weights); GPU box on the right
+        const mem = mk("box", h, px({ left: 72, top: 420, width: 400, height: 230 }));
+        const MV = "0.8 -.3 1.2 .05 -.9 .44 .18 -1. .61 -.2 .93 .07".split(" ");
+        MV.forEach((v, i) => mk("cell", mem, px({ left: 18 + (i % 4) * 92, top: 18 + Math.floor(i / 4) * 66, width: 80, fontSize: 24 }), v));
+        const ml = lab(h, "memory: billions of numbers", 72, 660, "", { fontSize: 30 });
+        const gpu = mk("box", h, px({ left: 700, top: 470, width: 300, height: 130, font: '700 60px/122px "Caveat", cursive' }), "GPU");
+        const ar = mk("dot", h, px({ left: 490, top: 534, width: 190 }));
+        show([mem, ml], W("B", "poora") - 0.3, { y: 8 }); show(gpu, W("B", "model") - 0.2, { y: 8 });
+        // four words, one per pass; the arrow re-grows for every word
+        const WD = ["The", "weather", "today", "is"], WX = [72, 232, 480, 712], WW = [140, 228, 212, 110];
+        const wc = WD.map((w, i) => chip(h, WX[i], 760, WW[i], w));
+        const wt = [W("B", "word") - 0.1, W("B", "har") + 0.2, W("B", "memory") - 0.1, W("B", "padhta")];
+        wc.forEach((c, i) => { show(c, wt[i], { y: 8, d: 0.4 }); grow(ar, wt[i] - 0.25, 0.5); });
+        const pl = lab(h, "1 word = 1 full read of the model", 72, 850, "", { fontSize: 30 }); show(pl, W("B", "dobara") - 0.2);
+        const g1 = lab(h, "GPU math", 72, 950, "", { fontSize: 30 }), g2 = lab(h, "waiting for memory", 72, 1030, "verm", { fontSize: 30 });
+        const b1 = bar(h, 470, 958, 110, INK), b2 = bar(h, 470, 1038, 500, VERM);
+        show([g1, g2], W("B", "gpu") - 0.2); grow(b1, W("B", "hisab") - 0.1, 0.5); grow(b2, W("B", "intzar") - 0.4, 0.8);
+        stamp(h, "mostly idle", 640, 930, -3, W("B", "khaali") - 0.1, 42);
+      }
+
+      // ================= C: a small junior drafts the next four words; the big senior checks all four in one pass, for about the cost of one word =================
+      // diagram: C
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        const hd = serif(h, "Draft, then check", 72, 258, 96); show(hd, ST.C + 0.1);
+        const jn = svg(h, 72, 420, 170, 100, net(170, 100, 3, 2)); const jl = lab(h, "junior: small model", 72, 530, "", { fontSize: 30 });
+        drawAll(jn, W("C", "chhota") - 0.2, 0.5); show(jl, W("C", "junior") - 0.1);
+        const G4 = [0, 1, 2, 3].map((i) => dashed(h, 290 + i * 180, 434, 150, "?", VERM));
+        show(G4, W("C", "chaar") - 0.1, { st: 0.12, y: 8 });
+        const gl = lab(h, "next 4 words (a guess)", 450, 515, "verm", { fontSize: 30 }); show(gl, W("C", "andaza") - 0.1);
+        const sn = svg(h, 72, 640, 330, 190, net(330, 190, 7, 4)); const sl = lab(h, "senior: big model", 72, 840, "", { fontSize: 30 });
+        drawAll(sn, W("C", "bada") - 0.2, 0.6); show(sl, W("C", "senior") - 0.1);
+        const down = svg(h, 430, 520, 560, 200, `<path ${DR} d="M520,30 C520,140 200,110 20,180" ${st(5, INK)}/><path ${DR} d="M20,180 l26,-4 M20,180 l14,-22" ${st(5, INK)}/>`);
+        drawAll(down, W("C", "chaaron") - 0.1, 0.6);
+        const ck = lab(h, "checks all 4 in ONE pass", 520, 720, "", { fontSize: 32 }); show(ck, W("C", "baar") - 0.2);
+        const c1 = lab(h, "write 1 word", 72, 940, "", { fontSize: 30 }), c2 = lab(h, "check 4 words", 72, 1020, "", { fontSize: 30 });
+        const k1 = bar(h, 400, 948, 360, INK), k2 = bar(h, 400, 1028, 390, VERM);
+        show(c2, W("C", "chaar", 1) - 0.2); grow(k2, W("C", "check", 1) - 0.1, 0.6); show(c1, W("C", "likhne") - 0.4); grow(k1, W("C", "likhne") - 0.3, 0.6);
+        const ab = lab(h, "≈ same time", 820, 990, "", { fontSize: 30 }); show(ab, W("C", "utna") - 0.1);
+        stamp(h, "idle GPU pays", 600, 1092, -2, W("C", "khaali") - 0.1, 40);
+      }
+
+      // ================= D: the weather today is: junior drafts very nice and sunny; senior keeps three, swaps sunny for warm; four words in one pass =================
+      // diagram: D
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        const sen = mono(h, "The weather today is …", 72, 270, 50); show(sen, W("D", "the") - 0.2);
+        const dl = lab(h, "junior's draft", 72, 370, "verm", { fontSize: 30 }); show(dl, W("D", "junior") - 0.1);
+        const DW = ["very", "nice", "and", "sunny"], DX = [72, 302, 532, 762];
+        const DC = DW.map((w, i) => dashed(h, DX[i], 430, 200, w, VERM));
+        DC.forEach((c, i) => show(c, W("D", DW[i]) - 0.1, { y: 8, d: 0.4 }));
+        const cl = lab(h, "senior checks", 72, 540, "", { fontSize: 30 }); show(cl, W("D", "senior") - 0.1);
+        mark(h, DX[0] + 72, 600, true, W("D", "sahi") - 0.1); mark(h, DX[1] + 72, 600, true, W("D", "sahi", 1) - 0.1); mark(h, DX[2] + 72, 600, true, W("D", "sahi", 2) - 0.1);
+        mark(h, DX[3] + 72, 600, false, W("D", "nahi") - 0.1);
+        const wm = chip(h, 762, 690, 200, "warm", { borderColor: VERM, color: VERM, borderWidth: "4px" }); show(wm, W("D", "warm") - 0.1, { y: 10 });
+        const wl = lab(h, "senior's word", 762, 776, "", { fontSize: 28 }); show(wl, W("D", "likhta", 1) - 0.1);
+        tl.to(DC[3], { opacity: 0.25, duration: 0.4, ease: E, immediateRender: false }, W("D", "jagah") - 0.1);
+        const kept = mono(h, "→ very nice and warm", 72, 700, 44); show(kept, W("D", "rakho") - 0.1);
+        const n1 = lab(h, "normal: 1 word per big pass", 72, 900, "", { fontSize: 30 }), n2 = lab(h, "here: 4 words per big pass", 72, 1010, "verm", { fontSize: 30 });
+        const nb1 = bar(h, 72, 950, 190, INK), nb2 = bar(h, 72, 1060, 760, VERM);
+        show(n2, W("D", "baar") - 0.2); grow(nb2, W("D", "chaar") - 0.1, 0.8); show(n1, W("D", "normally") - 0.3); grow(nb1, W("D", "normally") - 0.1, 0.5);
+      }
+
+      // ================= E: the output is exactly what the senior alone writes; with sampling an accept-reject rule keeps the same chances =================
+      // diagram: E
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const hd = serif(h, "Same output", 72, 258, 100); show(hd, W("E", "output") - 0.2);
+        const r1 = lab(h, "senior alone", 72, 410, "", { fontSize: 30 }), o1 = mono(h, "very nice and warm", 72, 466, 44);
+        const r2 = lab(h, "with junior", 72, 580, "", { fontSize: 30 }), o2 = mono(h, "very nice and warm", 72, 636, 44);
+        const eq = mono(h, "=", 720, 520, 90, { color: VERM });
+        show([r1, o1], W("E", "senior") - 0.2); show([r2, o2], W("E", "akele") - 0.1); show(eq, W("E", "likhta") - 0.1, { y: 0 });
+        stamp(h, "identical", 700, 420, -3, W("E", "bilkul") + 0.6, 40);
+        const fs = mk("box", h, px({ left: 72, top: 760, width: 520, height: 100, font: '700 50px/92px "Caveat", cursive' }), "final say: senior");
+        show(fs, W("E", "faisla") - 0.2, { y: 8 });
+        const sp = lab(h, "sampling: an accept-reject rule", 72, 900, "", { fontSize: 30 }); show(sp, W("E", "sampling") - 0.1);
+        const PV = [0.62, 0.25, 0.13], PB = [];
+        ["senior's chances", "after the rule"].forEach((n, k) => { const x = 72 + k * 470; const l = lab(h, n, x, 966, "", { fontSize: 26 });
+          PV.forEach((v, i) => { const b = bar(h, x, 1016 + i * 40, Math.round(v * 400), k ? VERM : INK); b.style.height = "26px"; PB.push(b); }); PB.push(l); });
+        show(PB, W("E", "chances") - 0.2, { st: 0.03, y: 6 });
+      }
+
+      // ================= F: Google's paper: an 11B T5 with a 60M junior, about 3x faster, same output; AI Overviews in Google Search =================
+      // diagram: F
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        const hd = serif(h, "Google's paper", 72, 258, 100); show(hd, W("F", "google") - 0.1);
+        const bn = svg(h, 72, 410, 360, 200, net(360, 200, 8, 4)), sm = svg(h, 600, 470, 90, 56, net(90, 56, 2, 1, VERM));
+        const bl = lab(h, "T5 · 11 billion", 72, 620, "", { fontSize: 30 }), sl = lab(h, "junior · 60 million", 600, 540, "verm", { fontSize: 30 });
+        drawAll(bn, W("F", "eleven") - 0.2, 0.6); show(bl, W("F", "billion") - 0.1); drawAll(sm, W("F", "sixty") - 0.2, 0.4); show(sl, W("F", "million") - 0.1);
+        const s1 = lab(h, "normal", 72, 730, "", { fontSize: 30 }), s2 = lab(h, "speculative", 72, 830, "", { fontSize: 30 });
+        const sb1 = bar(h, 340, 738, 230, INK), sb2 = bar(h, 340, 838, 690, VERM);
+        const sn1 = mono(h, "1×", 590, 734, 40), sn2 = mono(h, "~3×", 860, 884, 40, { color: VERM });
+        show([s1, sb1, sn1], W("F", "karib") - 0.3, { y: 0 }); show(s2, W("F", "teen") - 0.3); grow(sb2, W("F", "teen") - 0.2, 0.9); show(sn2, W("F", "guna") - 0.1, { y: 0 });
+        const so = lab(h, "same output", 600, 950, "", { fontSize: 32 }); show(so, W("F", "output") - 0.1);
+        const ao = chip(h, 72, 1010, 640, "Google Search · AI Overviews"); show(ao, W("F", "search") - 0.2, { y: 8 });
+        lab(h, "Source: Leviathan et al. 2023 (arxiv 2211.17192), Google Research blog", 72, 1110, "", { fontSize: 22, color: "#7a7f98" });
+      }
+
+      // ================= G: not always faster: a junior that is often wrong, or heavy, costs more than it saves; then slower than normal; SpaceX's test checks this =================
+      // diagram: G
+      {
+        const h = S(6); go(6, ST.G - 0.2);
+        const hd = serif(h, "Not always faster", 72, 258, 96); show(hd, W("G", "hamesha") - 0.2);
+        const wl = lab(h, "junior often wrong", 72, 400, "verm", { fontSize: 30 }); show(wl, W("G", "galat") - 0.2);
+        const GW = ["sunny", "very", "cold", "and"], GC = GW.map((w, i) => dashed(h, 72 + i * 230, 460, 200, w, VERM));
+        show(GC, W("G", "junior") - 0.1, { st: 0.08, y: 8 });
+        GW.forEach((w, i) => mark(h, 72 + i * 230 + 72, 548, false, W("G", "galat") + i * 0.12));
+        const hv = svg(h, 72, 640, 240, 120, net(240, 120, 5, 3, VERM)); const hl = lab(h, "or a heavy junior", 330, 676, "", { fontSize: 30 });
+        drawAll(hv, W("G", "bhaari") - 0.3, 0.5); show(hl, W("G", "bhaari") - 0.1);
+        const t1 = lab(h, "normal", 72, 820, "", { fontSize: 30 }), t2 = lab(h, "speculative", 72, 910, "", { fontSize: 30 });
+        const tb1 = bar(h, 340, 828, 520, INK), tj = bar(h, 340, 918, 260, VERM), ts = bar(h, 600, 918, 400, INK2);
+        const tjl = lab(h, "junior", 360, 966, "verm", { fontSize: 24 }), tsl = lab(h, "senior", 620, 966, "", { fontSize: 24 });
+        show(t1, W("G", "kharcha") - 0.3); grow(tb1, W("G", "kharcha") - 0.2, 0.6);
+        show(t2, W("G", "bachat") - 0.2); grow(tj, W("G", "bachat") - 0.1, 0.5); grow(ts, W("G", "zyada") - 0.1, 0.6); show([tjl, tsl], W("G", "zyada"));
+        stamp(h, "slower!", 760, 990, -4, W("G", "slow") - 0.1, 46);
+        const tt = lab(h, "SpaceX's test checks exactly this", 72, 1080, "", { fontSize: 32 }); show(tt, W("G", "test") - 0.2);
+      }
+
+      // ================= H: the interview answer =================
+      // diagram: H
+      {
+        const h = S(7); go(7, ST.H - 0.2);
+        const hd = serif(h, "The answer", 72, 262, 120); show(hd, ST.H);
+        const items = [["small model drafts a few words", "draft"], ["big model checks all in 1 pass", "pass"], ["keep words till the first miss", "galti"], ["same output, 2–3× faster", "output"]];
+        items.forEach(([t, w], i) => { const y = 440 + i * 150; const n = mk("num", h, px({ left: 72, top: y + 4 }), "0" + (i + 1));
+          const s = serif(h, t, 150, y - 4, 60); show([n, s], W("H", w) - 0.2, { y: 10 }); });
+      }
+
+      // ================= I: the junior guesses 20 words instead of 4: does the speed go up or down? =================
+      // diagram: I
+      {
+        const h = S(8); go(8, ST.I - 0.2);
+        const q = serif(h, "20 words?", 0, 290, 180, { width: 1080, textAlign: "center" }); show(q, W("I", "bees") - 0.2, { y: 14 });
+        const B = []; for (let i = 0; i < 20; i++) B.push(mk("a", h, px({ left: 90 + (i % 10) * 92, top: 600 + Math.floor(i / 10) * 92, width: 72, height: 66, border: "3px dashed " + VERM, borderRadius: 6 })));
+        show(B, W("I", "words") - 0.2, { st: 0.03, y: 6 });
+        const f1 = mono(h, "faster ?", 160, 850, 52), f2 = mono(h, "slower ?", 620, 850, 52, { color: VERM });
+        show(f1, W("I", "badhegi") - 0.1, { y: 8 }); show(f2, W("I", "ghategi") - 0.1, { y: 8 });
+        const cm = mk("a", h, px({ left: 380, top: 1010, width: 320, height: 84, border: "3px solid " + INK, borderRadius: "10px", textAlign: "center", font: '700 50px/78px "Caveat", cursive', color: INK }), "Comment");
+        show(cm, W("I", "comment") - 0.1);
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>

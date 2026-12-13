@@ -1,0 +1,17 @@
+Amazon ke interview mein poocha gaya: Mixture of Experts samjhao, ye model mein kaun si problem solve karta hai?
+
+Model mein jitne zyada parameters, utna zyada gyaan. Par aam (dense) model mein har word par saare parameters chalte hain. Model 10 guna bada, to har word ka compute bhi 10 guna.
+
+MoE kehta hai: sabko har baar mat chalao. Transformer ki har layer mein ek feed-forward hissa hota hai. MoE use kai experts mein baant deta hai. Jaise hospital mein 8 specialist doctors aur ek receptionist.
+
+Is receptionist ko router kehte hain. Har word aane par router aathon experts ko score deta hai, top 2 chunta hai, aur dono ke jawab unke score ke hisaab se jod deta hai. Baaki 6 us word ke liye aaram karte hain.
+
+Mixtral mein yahi hai: har layer mein 8 experts, har word ke liye 2. Kul 47 billion parameters, par ek word par sirf 13 billion chalte hain. DeepSeek-V3 mein 671 billion, aur har word par sirf 37 billion.
+
+Par free kuch nahi. Pehla, memory: chalte 2 hain, par GPU mein rakhne aathon padte hain. Doosra, router sabko ek hi expert ke paas bhejne lage to wo overloaded, baaki khaali. Isliye training mein load balancing ka niyam jodte hain.
+
+Interview mein bolo: MoE mein feed-forward ki jagah kai experts, aur ek router jo har word ke liye top 2 chunta hai. Parameters bade model jitne, har word ka kharcha chhote model jitna. Trade-off: poori memory, aur load balancing.
+
+Ab batao: router har word ko aathon experts ke paas bhej de, to MoE ka kya faayda bachega? Comment karo.
+
+Sawal: PracHub par ek candidate ka apna interview experience (Amazon, ML Engineer, Dec 2025). Sources: Mixtral of Experts (2024); DeepSeek-V3 technical report (2024); Hugging Face, Mixture of Experts Explained.
