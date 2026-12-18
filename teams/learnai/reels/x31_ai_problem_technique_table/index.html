@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Scenario to AI technique</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .tbl { position: absolute; left: 72px; top: 394px; width: 948px; height: 762px; background: #fff; border: 3px solid var(--ink); border-radius: 8px; }
+      .th { position: absolute; top: 0; height: 62px; font: 700 40px/62px "Caveat", cursive; color: var(--ink2); }
+      .rw { position: absolute; left: 0; width: 942px; height: 70px; border-top: 2px solid rgba(31,36,64,.25); }
+      .rw .hl { position: absolute; left: 10px; top: 10px; width: 540px; height: 50px; background: rgba(255,226,74,.8); transform-origin: 0 50%; border-radius: 3px; }
+      .rw .c { position: absolute; left: 22px; top: 0; font: 600 29px/70px "Inter", sans-serif; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+      .rw .q { position: absolute; left: 600px; top: 0; font: 700 44px/70px "Caveat", cursive; color: rgba(31,36,64,.3); }
+      .rw .t { position: absolute; left: 600px; top: 0; font: 700 46px/70px "Caveat", cursive; color: var(--verm); white-space: nowrap; }
+      .vl { position: absolute; left: 576px; top: 0; width: 2px; height: 756px; background: rgba(31,36,64,.35); }
+      .how { position: absolute; left: 72px; top: 1170px; width: 948px; font: 400 29px/1.2 "IBM Plex Mono", monospace; color: var(--ink); white-space: nowrap; }
+      .how b { color: var(--verm); font-weight: 400; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="65.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="65.0" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="65.0" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="65.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, mk, px, show, hide, grow, stamp, lab, serif, mono, S, go } = P;
+      const ROWS = [["Answer from private docs", "RAG", "fetch relevant chunks → put them in the prompt", "rag"], ["Output must be valid JSON", "Structured output", "give a JSON schema, validate in code", "structured"], ["Live data, or an action", "Tool calling", "model picks the tool, your code runs it", "tool"], ["Many dependent steps", "Agent loop", "think → act → observe, with a step limit", "agent"], ["Exact codes / names missed", "Hybrid search", "keyword search (BM25) + vectors, merged", "hybrid"], ["Same long prompt every call", "Prompt caching", "stable prefix first → cheaper, faster", "caching"], ["Easy + hard questions mixed", "Model routing", "easy → small model, hard → big model", "routing"], ["Prompt can't fix tone/format", "LoRA fine-tune", "train small adapters, not all weights", "lora"], ["Model won't fit on the GPU", "Quantization", "16-bit → 4-bit weights ≈ 4x smaller", "quantization"], ["Is the new prompt better?", "Evals, golden set", "same test set, compare case by case", "golden"]], SC = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
+
+      // ================= A: frame 0 = the question and the table with every scenario, techniques still "?" =================
+      const h = S(0);
+      serif(h, "Scenario → which AI technique?", 72, 254, 76);
+      lab(h, "AI engineer interview cheat sheet", 76, 338, "", { fontSize: 30 });
+      const tb = mk("tbl", h);
+      mk("th", tb, px({ left: 22 }), "if the problem is…");
+      mk("th", tb, px({ left: 600 }), "use");
+      mk("vl", tb);
+      const R = ROWS.map((r, i) => {
+        const row = mk("rw", tb, px({ top: 62 + i * 70 }));
+        const hl = mk("hl", row); const c = mk("c", row, {}, r[0]); const q = mk("q", row, {}, "?"); const t = mk("t", row, {}, r[1]);
+        return { row, hl, c, q, t };
+      });
+      R.forEach((r) => { tl.set(r.hl, { scaleX: 0 }, 0); tl.set(r.t, { opacity: 0 }, 0); });
+      tl.fromTo(tb, { scale: 1.015 }, { scale: 1, duration: 0.6, ease: E }, W("A", "table") - 0.1);
+
+      // ================= B-K: one row per scene: highlight the scenario, then write the technique on its word =================
+      ROWS.forEach((r, i) => {
+        const sc = SC[i], s0 = ST[sc], tw = W(sc, r[3]);
+        tl.fromTo(R[i].hl, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: E, immediateRender: false }, s0 + 0.05);
+        if (i > 0) tl.to(R[i - 1].hl, { opacity: 0.25, duration: 0.3, immediateRender: false }, s0 + 0.05);
+        tl.to(R[i].q, { opacity: 0, duration: 0.15, immediateRender: false }, tw - 0.15);
+        tl.fromTo(R[i].t, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.35, ease: E, immediateRender: false }, tw - 0.12);
+        const hw = mk("how", h, {}, `<b>${r[1]}:</b> ${r[2]}`); show(hw, tw + 0.25, { y: 8, d: 0.35 });
+        const nx = i < ROWS.length - 1 ? ST[SC[i + 1]] : ST.L; hide(hw, nx - 0.05, 0.15);
+      });
+      tl.to(R[9].hl, { opacity: 0.25, duration: 0.3, immediateRender: false }, ST.L - 0.2);
+
+      // ================= L: the call to action =================
+      {
+        const h2 = S(1); go(1, ST.L - 0.1);
+        const t1 = serif(h2, "Poori table +", 72, 262, 110), t2 = serif(h2, "interview answers", 72, 372, 110);
+        show([t1, t2], W("L", "poori") - 0.2, { st: 0.12, y: 10 });
+        const pdf = mk("a", h2, px({ left: 72, top: 540, width: 400, height: 566, background: "url(assets/x31_pdf_cover.png) 0 0 / 400px 566px no-repeat", border: "2px solid rgba(31,36,64,.5)", boxShadow: "0 24px 40px -26px rgba(0,0,0,.45)", transform: "rotate(-2deg)" }));
+        show(pdf, W("L", "pdf") - 0.2, { y: 30, d: 0.5 });
+        const cl = lab(h2, "comment karo", 530, 590, "", { fontSize: 46, color: INK }); show(cl, W("L", "comment") - 0.15);
+        stamp(h2, "TABLE", 540, 680, -3, W("L", "table") - 0.15, 96);
+        const d1 = lab(h2, "PDF seedha", 530, 880, "", { fontSize: 46, color: INK }), d2 = serif(h2, "DM mein", 530, 940, 120, { color: VERM });
+        show([d1, d2], W("L", "seedha") - 0.15, { st: 0.1, y: 10 });
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
