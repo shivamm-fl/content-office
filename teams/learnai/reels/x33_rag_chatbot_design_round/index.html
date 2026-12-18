@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Design round: chatbot on documents</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 104px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .sq { position: absolute; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 3px; background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="67.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="67.0" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="67.0" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="67.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const box = (host, x, y, w, hh, text, size, c) => mk("box", host, px({ left: x, top: y, width: w, height: hh, font: `700 ${size || 44}px/${hh - 8}px "Caveat", cursive`, borderColor: c || INK, color: c || INK }), text);
+      const num = (host, n, x, y) => mk("num", host, px({ left: x, top: y }), n);
+      const mark = (host, x, y, ok, t) => { const s = svg(host, x, y, 56, 56, ok ? tick(56) : cross(56)); drawAll(s, t, 0.35); return s; };
+      const arrow = (host, x1, y1, x2, y2, t, c) => { const s = svg(host, Math.min(x1, x2) - 20, Math.min(y1, y2) - 20, Math.abs(x2 - x1) + 40, Math.abs(y2 - y1) + 40,
+        `<path ${DR} d="M${x1 - Math.min(x1, x2) + 20},${y1 - Math.min(y1, y2) + 20} L${x2 - Math.min(x1, x2) + 20},${y2 - Math.min(y1, y2) + 20}" ${st(4, c || INK)}/>`); drawAll(s, t, 0.4); return s; };
+
+      // ================= A: frame 0 = the interview question; 4 steps promised =================
+      {
+        const h = S(0);
+        lab(h, "AI engineer interview · design round", 72, 252, "", { fontSize: 34 });
+        serif(h, "\u201cBuild a chatbot on our", 72, 320, 100);
+        serif(h, "5,000 documents.\u201d", 72, 420, 100, { color: VERM });
+        const d = []; for (let i = 0; i < 40; i++) d.push(mk("a", h, px({ left: 72 + (i % 10) * 92, top: 590 + Math.floor(i / 10) * 112, width: 70, height: 90, border: "3px solid " + INK2, borderRadius: "6px", background: "#fff" })));
+        tl.fromTo(d, { opacity: 0.35 }, { opacity: 1, duration: 0.3, stagger: 0.01, ease: "none", immediateRender: false }, W("A", "documents") - 0.1);
+        const s4 = ["01 clarify", "02 ingest", "03 answer", "04 measure"].map((t, i) => chip(h, 72 + i * 236, 1070, 216, t));
+        show(s4, W("A", "steps") - 0.3, { st: 0.12, y: 8 });
+      }
+
+      // ================= B: step 1 clarify: who uses it, who may see which document (HR salary file) =================
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        num(h, "01", 72, 262); serif(h, "Clarify first", 150, 250, 100);
+        const q1 = lab(h, "who will use it?", 72, 400, "", { fontSize: 40, color: INK }); show(q1, W("B", "kaun") - 0.2);
+        const q2 = lab(h, "can everyone see every document?", 72, 470, "", { fontSize: 40, color: INK }); show(q2, W("B", "sabko") - 0.2);
+        const f = box(h, 600, 600, 340, 300, "", 44); show(f, W("B", "salary") - 0.3, { y: 8 });
+        const ft = mk("a", h, px({ left: 630, top: 630, font: '700 48px/1.1 "Caveat", cursive', color: INK }), "HR / salaries.xlsx"); show(ft, W("B", "salary") - 0.2);
+        const lk = svg(h, 720, 720, 110, 130, P.padlock(110, 130, { c: VERM })); drawAll(lk, W("B", "employee") - 0.4, 0.6);
+        const ppl = []; for (let i = 0; i < 6; i++) ppl.push(mk("a", h, px({ left: 90 + (i % 3) * 140, top: 640 + Math.floor(i / 3) * 150, width: 90, height: 90, border: "4px solid " + INK2, borderRadius: "45px" })));
+        show(ppl, W("B", "employee") - 0.5, { st: 0.05, y: 6 });
+        const xs = arrow(h, 520, 760, 590, 760, W("B", "nahi") - 0.1, VERM);
+        mark(h, 520, 700, false, W("B", "nahi"));
+        stamp(h, "access rules = part of the design", 120, 1010, -2, W("B", "dikhni") - 0.1, 44);
+      }
+
+      // ================= C: step 2 ingest: chunks by headings, embedding = meaning in numbers, metadata: source + who can see =================
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        num(h, "02", 72, 262); serif(h, "Ingest", 150, 250, 100);
+        const doc = mk("a", h, px({ left: 72, top: 390, width: 260, height: 400, border: "4px solid " + INK, borderRadius: "8px", background: "#fff" })); show(doc, W("C", "documents") - 0.2, { y: 8 });
+        const hl = []; for (let i = 0; i < 4; i++) { hl.push(mk("a", h, px({ left: 96, top: 412 + i * 94, width: 150, height: 14, background: INK }))); for (let j = 0; j < 3; j++) hl.push(mk("a", h, px({ left: 96, top: 436 + i * 94 + j * 16, width: 200, height: 6, background: a(0.25) }))); }
+        show(hl, W("C", "headings") - 0.2, { st: 0.01, y: 0 });
+        const cuts = svg(h, 72, 390, 260, 400, [1, 2, 3].map((i) => `<path ${DR} d="M-10,${i * 94 + 6} L270,${i * 94 + 6}" ${st(4, VERM)} stroke-dasharray="1"/>`).join("")); drawAll(cuts, W("C", "todo") - 0.2, 0.5);
+        const ch = []; for (let i = 0; i < 4; i++) ch.push(box(h, 400, 390 + i * 104, 180, 84, "chunk " + (i + 1), 40));
+        show(ch, W("C", "chunks") - 0.3, { st: 0.1, y: 8 });
+        const vec = ["[0.12, -0.80, 0.33 …]", "[0.71, 0.05, -0.42 …]", "[-0.26, 0.64, 0.10 …]", "[0.45, -0.31, 0.88 …]"].map((t, i) => mono(h, t, 610, 412 + i * 104, 26));
+        show(vec, W("C", "embedding") - 0.1, { st: 0.08, y: 6 });
+        const ml = lab(h, "= meaning, as numbers", 610, 830, "", { fontSize: 34 }); show(ml, W("C", "meaning") - 0.1);
+        const tag = mk("card", h, px({ left: 72, top: 900, width: 936, height: 190 }));
+        const t1 = mono(h, "source: hr/leave-policy.pdf", 104, 930, 32), t2 = mono(h, "can see: HR, managers", 104, 990, 32, { color: VERM });
+        show([tag, t1], W("C", "file") - 0.3, { y: 8 }); show(t2, W("C", "kaun") - 0.2, { y: 8 });
+      }
+
+      // ================= D: step 3 answer: keyword + meaning search, merge, access filter, answer only from chunks with sources =================
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        num(h, "03", 72, 262); serif(h, "Answer", 150, 250, 100);
+        const qn = chip(h, 72, 390, 936,"\u201cWhat is POL-207's notice period?\u201d"); show(qn, W("D", "search") - 0.3, { y: 8 });
+        const m1 = box(h, 72, 500, 420, 110, "meaning search", 46); show(m1, W("D", "meaning") - 0.2, { y: 8 });
+        const k1 = box(h, 560, 500, 420, 110, "keyword search", 46, VERM); show(k1, W("D", "keyword") - 0.3, { y: 8 });
+        const ex = mono(h, "POL-207 → exact match", 590, 630, 28, { color: VERM }); show(ex, W("D", "exact") - 0.2);
+        arrow(h, 282, 620, 500, 720, W("D", "milao") - 0.3); arrow(h, 770, 680, 560, 720, W("D", "milao") - 0.3);
+        const mg = box(h, 380, 720, 320, 90, "merge", 46); show(mg, W("D", "milao") - 0.1, { y: 8 });
+        const fl = box(h, 380, 850, 320, 90, "access filter", 46, VERM); show(fl, W("D", "filter") - 0.3, { y: 8 });
+        arrow(h, 540, 815, 540, 845, W("D", "filter") - 0.2);
+        const ans = mk("card", h, px({ left: 72, top: 980, width: 936, height: 170 }));
+        const a1 = mono(h, "answer only from these chunks,", 104, 1004, 32), a2 = mono(h, "cite the source  [1] leave-policy.pdf", 104, 1060, 32, { color: VERM });
+        show([ans, a1], W("D", "bolo") - 0.2, { y: 8 }); show(a2, W("D", "source") - 0.2, { y: 8 });
+      }
+
+      // ================= E: step 4 measure: golden set of 100 real questions; two numbers: right chunk found? answer from that chunk? =================
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        num(h, "04", 72, 262); serif(h, "Measure", 150, 250, 100);
+        const wl = lab(h, "what the interviewer is waiting for", 72, 380, "verm", { fontSize: 40 }); show(wl, W("E", "interviewer") - 0.2);
+        const g = []; for (let i = 0; i < 100; i++) g.push(mk("sq", h, px({ left: 72 + (i % 20) * 46, top: 470 + Math.floor(i / 20) * 46 })));
+        show(g, W("E", "100") - 0.2, { st: 0.008, y: 0 });
+        const gl = lab(h, "golden set: 100 real questions + the right answer", 72, 712, "", { fontSize: 32 }); show(gl, W("E", "golden") - 0.2);
+        const r1 = lab(h, "1. right chunk retrieved?", 72, 800, "", { fontSize: 44, color: INK }); show(r1, W("E", "sahi") - 0.3);
+        const b1 = mk("bar", h, px({ left: 640, top: 812, width: 300, background: INK })); grow(b1, W("E", "mila") - 0.1, 0.8);
+        const r2 = lab(h, "2. answer from that chunk?", 72, 900, "", { fontSize: 44, color: INK }); show(r2, W("E", "jawab") - 0.3);
+        const b2 = mk("bar", h, px({ left: 640, top: 912, width: 300, background: VERM })); grow(b2, W("E", "nikla") - 0.1, 0.8);
+        const n1 = lab(h, "retrieval hit rate", 640, 860, "", { fontSize: 26 }), n2 = lab(h, "faithfulness", 640, 960, "", { fontSize: 26 });
+        show(n1, W("E", "mila") + 0.2); show(n2, W("E", "nikla") + 0.2);
+        stamp(h, "most people skip this", 520, 1060, -3, W("E", "nikla") + 0.5, 44);
+      }
+
+      // ================= F: 8 design rounds in the kit; comment INTERVIEW for this round free =================
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        serif(h, "8 design rounds", 72, 254, 110);
+        const R = ["chatbot on 5,000 docs", "debug a wrong RAG bot", "cut LLM cost by 50%", "agent that books meetings", "evaluate a support bot", "8 s latency → fast", "prompt injection via PDF", "RAG or fine-tuning?"];
+        const rows = R.map((t, i) => { const r = lab(h, `${String(i + 1).padStart(2, "0")}  ${t}`, 72, 400 + i * 62, i === 0 ? "verm" : "", { fontSize: 38, color: i === 0 ? VERM : INK }); return r; });
+        show(rows, W("F", "rounds") - 0.3, { st: 0.08, y: 6 });
+        const fr = lab(h, "\u2190 free in the PDF", 620, 400, "verm", { fontSize: 36 }); show(fr, W("F", "free") - 0.2);
+        const cm = lab(h, "comment", 72, 930, "", { fontSize: 46, color: INK }); show(cm, W("F", "comment") - 0.15);
+        stamp(h, "INTERVIEW", 72, 990, -3, W("F", "interview") - 0.15, 96);
+        const dm = serif(h, "seedha DM mein", 72, 1120, 90, { color: VERM }); show(dm, W("F", "dm") - 0.2, { y: 8 });
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
