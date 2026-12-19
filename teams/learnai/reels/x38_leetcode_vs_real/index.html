@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LeetCode vs real AI interviews</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 104px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .sq { position: absolute; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 3px; background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="46.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div><div class="stop" id="p6"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="46.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="46.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="46.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "newsprint", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const sq = (host, x, y, s, c, fill, text, tc) => mk("a", host, px({ left: x, top: y, width: s, height: s, border: "4px solid " + (c || INK), borderRadius: "10px", background: fill || "transparent",
+        font: `600 ${Math.round(s * 0.42)}px/${s - 8}px "IBM Plex Mono", monospace`, textAlign: "center", color: tc || c || INK }), text || "");
+      const wrap = (w) => ({ width: (w || 936) + "px", whiteSpace: "normal", lineHeight: 1.1 });
+      const tint = "rgba(127,127,127,.12)";
+      // question card: progress boxes, company, round chip, the question
+      function qcard(h, sc, i, n, co, rd, qt, size, y0) {
+        y0 = y0 || 252;
+        for (let k = 0; k < n; k++) sq(h, 72 + k * 116, y0, 92, k < i ? VERM : k === i ? INK : INK2, k <= i ? tint : "transparent", k < i ? "✓" : String(k + 1));
+        mono(h, "question " + (i + 1) + " / " + n, 72, y0 + 124, 32);
+        serif(h, co, 72, y0 + 172, 140, { color: VERM });
+        const c = chip(h, 72, y0 + 350, 460, rd); show(c, ST[sc] + 0.1, { y: 6 });
+        const q = serif(h, qt, 72, y0 + 450, size || 84, wrap()); show(q, ST[sc] + 0.3, { y: 10 });
+        return q;
+      }
+      // countdown bar under a question
+      function timer(h, sc, y) {
+        const bg = mk("a", h, px({ left: 72, top: y, width: 936, height: 14, background: tint, borderRadius: "7px" }));
+        const fg = mk("a", h, px({ left: 72, top: y, width: 936, height: 14, background: VERM, borderRadius: "7px", transformOrigin: "0 50%" }));
+        const d = Math.max(1, (E[sc] || (ST[sc] + 4)) - ST[sc]);
+        tl.fromTo(fg, { scaleX: 1 }, { scaleX: 0, duration: d, ease: "none" }, ST[sc]);
+        const tx = mono(h, "answer in 10 sec", 72, y + 30, 30, { color: VERM });
+      }
+      // the offer scene
+      function offer(h, sc) {
+        const big = serif(h, "282", 72, 220, 240, { color: VERM }); show(big, W(sc, "282") - 0.2, { y: 10 });
+        const sb = serif(h, "real interview questions", 72, 480, 78); show(sb, W(sc, "282") + 0.3, { y: 8 });
+        ["Netflix", "OpenAI", "Anthropic", "Swiggy", "Flipkart", "+41 more"].forEach((t, k) => {
+          const c = chip(h, 72 + (k % 3) * 314, 600 + Math.floor(k / 3) * 90, 290, t); show(c, W(sc, "forty-six") + k * 0.1, { y: 8 }); });
+        const fd = lab(h, "46 companies · AI eng + FDE · all answered", 72, 800, "", { fontSize: 34, color: INK }); show(fd, W(sc, "forty-six") + 0.3);
+        const cm = lab(h, "comment", 72, 850, "", { fontSize: 46, color: INK }); show(cm, W(sc, "comment") - 0.15);
+        stamp(h, "REAL", 72, 905, -3, W(sc, "real", 1) - 0.15, 120);
+        const dm = serif(h, "link seedha DM mein", 72, 1075, 76, { color: VERM }); show(dm, W(sc, "link") - 0.2, { y: 8 });
+      }
+      // answer card
+      function answer(h, title, lines, y) {
+        y = y || 520;
+        const card = mk("card", h, px({ left: 72, top: y, width: 936, height: 1180 - y }));
+        const t0 = lab(h, title, 104, y + 28, "verm", { fontSize: 34 });
+        let yy = y + 100;
+        const out = [card, t0];
+        lines.forEach(([txt, t, red]) => { const l = serif(h, txt, 104, yy, 62, Object.assign(wrap(860), red ? { color: VERM } : {})); show(l, t, { y: 8 }); yy += txt.length > 30 ? 170 : 100; });
+        return out;
+      }
+
+      {
+        const h = S(0);
+        lab(h, "AI engineer prep", 72, 252, "", { fontSize: 34 });
+        serif(h, "What you practise:", 72, 320, 90);
+        const L = ["Two Sum", "Sliding window", "DP on trees", "500 LeetCode"];
+        L.forEach((t, k) => { mono(h, t, 72, 450 + k * 80, 48); });
+        const cuts = L.map((t, k) => mk("a", h, px({ left: 64, top: 478 + k * 80, width: 520, height: 6, background: VERM, transformOrigin: "0 50%" })));
+        cuts.forEach((c, k) => grow(c, W("A", "dekho") - 0.3 + k * 0.08, 0.3));
+        const w = serif(h, "What they actually asked ↓", 72, 830, 80, { color: VERM }); show(w, W("A", "actually") - 0.2, { y: 8 });
+      }
+      const Q = [["B", "Amazon", "AI engineer interview", "“Your RAG started answering from outdated documents. How do you catch it?”"],
+        ["C", "Airbnb", "onsite", "“Offline metric went up. Online metric went down. Now what?”"],
+        ["D", "Apple", "onsite", "“The whole chat fits in the context window, but the model forgets the middle. Fix it.”"],
+        ["E", "Databricks", "onsite deep dive", "“Offline everything looks fine. In production the model is bad. Debug it.”"]];
+      Q.forEach(([sc, co, rd, qt], i) => { const h = S(i + 1); go(i + 1, ST[sc] - 0.2); qcard(h, sc, i, 4, co, rd, qt, 76); });
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        serif(h, "Not one Two Sum.", 72, 260, 110);
+        const o = answer(h, "Amazon · the hint", [["Log the document date with every chunk.", W("F", "date") - 0.3],
+          ["Keep canary questions whose answer you know today.", W("F", "canary") - 0.3, 1]], 480);
+        show(o, W("F", "hint") - 0.3, { y: 8 });
+      }
+      { const h = S(6); go(6, ST.G - 0.2); offer(h, "G"); }
+
+      {
+        const root = document.getElementById("root");
+        mk("a", root, px({ left: 72, top: 1500, width: 936, height: 104, background: "#14161f", borderRadius: "52px", zIndex: 50,
+          display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", padding: "0 30px", boxSizing: "border-box", font: '600 30px/1 "IBM Plex Sans", sans-serif', color: "#fff" }),
+          'Comment <span style="background:#ffd166;color:#1d1a16;padding:8px 18px;border-radius:10px;font-weight:800;letter-spacing:.04em">REAL</span> → 282 interview Qs + answers in DM');
+      }
+      P.finish();
+    </script>
+  </body>
+</html>

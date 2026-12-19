@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Hallucination: three answers</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 104px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .sq { position: absolute; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 3px; background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="41" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="41" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="41" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="41" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "blueprint", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const sq = (host, x, y, s, c, fill, text, tc) => mk("a", host, px({ left: x, top: y, width: s, height: s, border: "4px solid " + (c || INK), borderRadius: "10px", background: fill || "transparent",
+        font: `600 ${Math.round(s * 0.42)}px/${s - 8}px "IBM Plex Mono", monospace`, textAlign: "center", color: tc || c || INK }), text || "");
+      const wrap = (w) => ({ width: (w || 936) + "px", whiteSpace: "normal", lineHeight: 1.1 });
+      const tint = "rgba(127,127,127,.12)";
+      // question card: progress boxes, company, round chip, the question
+      function qcard(h, sc, i, n, co, rd, qt, size, y0) {
+        y0 = y0 || 252;
+        for (let k = 0; k < n; k++) sq(h, 72 + k * 116, y0, 92, k < i ? VERM : k === i ? INK : INK2, k <= i ? tint : "transparent", k < i ? "✓" : String(k + 1));
+        mono(h, "question " + (i + 1) + " / " + n, 72, y0 + 124, 32);
+        serif(h, co, 72, y0 + 172, 140, { color: VERM });
+        const c = chip(h, 72, y0 + 350, 460, rd); show(c, ST[sc] + 0.1, { y: 6 });
+        const q = serif(h, qt, 72, y0 + 450, size || 84, wrap()); show(q, ST[sc] + 0.3, { y: 10 });
+        return q;
+      }
+      // countdown bar under a question
+      function timer(h, sc, y) {
+        const bg = mk("a", h, px({ left: 72, top: y, width: 936, height: 14, background: tint, borderRadius: "7px" }));
+        const fg = mk("a", h, px({ left: 72, top: y, width: 936, height: 14, background: VERM, borderRadius: "7px", transformOrigin: "0 50%" }));
+        const d = Math.max(1, (E[sc] || (ST[sc] + 4)) - ST[sc]);
+        tl.fromTo(fg, { scaleX: 1 }, { scaleX: 0, duration: d, ease: "none" }, ST[sc]);
+        const tx = mono(h, "answer in 10 sec", 72, y + 30, 30, { color: VERM });
+      }
+      // the offer scene
+      function offer(h, sc) {
+        const big = serif(h, "282", 72, 220, 240, { color: VERM }); show(big, W(sc, "282") - 0.2, { y: 10 });
+        const sb = serif(h, "real interview questions", 72, 480, 78); show(sb, W(sc, "282") + 0.3, { y: 8 });
+        ["Netflix", "OpenAI", "Anthropic", "Swiggy", "Flipkart", "+41 more"].forEach((t, k) => {
+          const c = chip(h, 72 + (k % 3) * 314, 600 + Math.floor(k / 3) * 90, 290, t); show(c, W(sc, "forty-six") + k * 0.1, { y: 8 }); });
+        const fd = lab(h, "46 companies · AI eng + FDE · all answered", 72, 800, "", { fontSize: 34, color: INK }); show(fd, W(sc, "forty-six") + 0.3);
+        const cm = lab(h, "comment", 72, 850, "", { fontSize: 46, color: INK }); show(cm, W(sc, "comment") - 0.15);
+        stamp(h, "REAL", 72, 905, -3, W(sc, "real", 1) - 0.15, 120);
+        const dm = serif(h, "link seedha DM mein", 72, 1075, 76, { color: VERM }); show(dm, W(sc, "link") - 0.2, { y: 8 });
+      }
+      // answer card
+      function answer(h, title, lines, y) {
+        y = y || 520;
+        const card = mk("card", h, px({ left: 72, top: y, width: 936, height: 1180 - y }));
+        const t0 = lab(h, title, 104, y + 28, "verm", { fontSize: 34 });
+        let yy = y + 100;
+        const out = [card, t0];
+        lines.forEach(([txt, t, red]) => { const l = serif(h, txt, 104, yy, 62, Object.assign(wrap(860), red ? { color: VERM } : {})); show(l, t, { y: 8 }); yy += txt.length > 30 ? 170 : 100; });
+        return out;
+      }
+
+      function level(h, k, title, body, y, hgt, dim) {
+        const c = mk("card", h, px({ left: 72, top: y, width: 936, height: hgt, opacity: dim ? 0.4 : 1 }));
+        const t = lab(h, "LEVEL " + k + " · " + title, 104, y + 24, k === 3 ? "verm" : "", { fontSize: 32, opacity: dim ? 0.4 : 1 });
+        const b = serif(h, body, 104, y + 76, 58, Object.assign(wrap(860), { opacity: dim ? 0.4 : 1 }));
+        return [c, t, b];
+      }
+      {
+        const h = S(0);
+        lab(h, "Microsoft · phone screen", 72, 252, "", { fontSize: 34 });
+        serif(h, "“How do you stop LLM hallucinations?”", 72, 320, 100, wrap());
+        const y = mk("card", h, px({ left: 72, top: 720, width: 936, height: 200 }));
+        const y1 = lab(h, "your answer", 104, 744, "", { fontSize: 32 });
+        const y2 = serif(h, "“I'll lower the temperature.”", 104, 800, 72);
+        show([y, y1, y2], W("A", "temperature") - 0.3, { y: 8 });
+        stamp(h, "REJECT", 560, 960, -6, W("A", "reject") - 0.2, 90);
+      }
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        const l1 = level(h, 1, "fresher", "Lower the temperature.", 252, 230); show(l1, ST.B, { y: 8 });
+        const n = serif(h, "Cuts randomness. Wrong facts still come.", 72, 540, 70, Object.assign(wrap(), { color: VERM })); show(n, W("B", "randomness") - 0.3, { y: 8 });
+      }
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        level(h, 1, "fresher", "Lower the temperature.", 252, 230, 1);
+        const l2 = level(h, 2, "decent", "RAG: ground the answer in documents, ask for citations.", 512, 300); show(l2, ST.C, { y: 8 });
+      }
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        level(h, 1, "fresher", "Lower the temperature.", 252, 170, 1);
+        level(h, 2, "decent", "RAG + citations.", 442, 170, 1);
+        const c = mk("card", h, px({ left: 72, top: 632, width: 936, height: 540 }));
+        const t = lab(h, "LEVEL 3 · the hire answer", 104, 656, "verm", { fontSize: 32 });
+        show([c, t], ST.D, { y: 8 });
+        [["Verify every claim against the context.", "verify"], ["Not sure? The model says so.", "mana"], ["A hallucination eval set on every release.", "eval"]].forEach(([s, w], k) => {
+          const l = serif(h, s, 104, 720 + k * 150, 56, wrap(860)); show(l, W("D", w) - 0.3, { y: 8 }); });
+        stamp(h, "HIRED", 700, 650, -5, W("D", "hire") - 0.1, 70);
+      }
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        const big = serif(h, "282", 72, 220, 240, { color: VERM }); show(big, W("E", "282") - 0.2, { y: 10 });
+        const sb = serif(h, "real interview questions", 72, 480, 78); show(sb, W("E", "282") + 0.3, { y: 8 });
+        const lv = serif(h, "every answer written at level 3", 72, 590, 64, { color: VERM }); show(lv, W("E", "level") - 0.3, { y: 8 });
+        ["Netflix", "OpenAI", "Anthropic", "Swiggy", "Flipkart", "+41 more"].forEach((t, k) => {
+          const c = chip(h, 72 + (k % 3) * 314, 680 + Math.floor(k / 3) * 80, 290, t, { background: "transparent", color: INK, borderColor: INK }); show(c, W("E", "forty-six") + k * 0.1, { y: 8 }); });
+        const cm = lab(h, "comment", 72, 850, "", { fontSize: 46, color: INK }); show(cm, W("E", "comment") - 0.15);
+        stamp(h, "REAL", 72, 905, -3, W("E", "real", 1) - 0.15, 120);
+        const dm = serif(h, "link seedha DM mein", 72, 1075, 76, { color: VERM }); show(dm, W("E", "link") - 0.2, { y: 8 });
+      }
+
+      {
+        const root = document.getElementById("root");
+        mk("a", root, px({ left: 72, top: 1500, width: 936, height: 104, background: "#14161f", borderRadius: "52px", zIndex: 50,
+          display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", padding: "0 30px", boxSizing: "border-box", font: '600 30px/1 "IBM Plex Sans", sans-serif', color: "#fff" }),
+          'Comment <span style="background:#ffd166;color:#1d1a16;padding:8px 18px;border-radius:10px;font-weight:800;letter-spacing:.04em">REAL</span> → 282 interview Qs + answers in DM');
+      }
+      P.finish();
+    </script>
+  </body>
+</html>
