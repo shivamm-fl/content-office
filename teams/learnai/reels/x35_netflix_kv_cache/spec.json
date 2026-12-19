@@ -1,0 +1,48 @@
+{
+ "tts": "owner_v4",
+ "v4_voice": "Shivam",
+ "audio": "v2",
+ "tone": "calm",
+ "tail": {},
+ "cues": [],
+ "scenes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F"
+ ],
+ "min": {
+  "A": 2.0,
+  "B": 2.0,
+  "C": 2.0,
+  "D": 2.0,
+  "E": 2.0,
+  "F": 2.0
+ },
+ "copy": {
+  "hi": {
+   "A": "[warm, conversational] Netflix के phone screen में पूछा गया: KV cache क्या होता है? चार points।",
+   "B": "[thoughtful] पहला, problem। LLM एक-एक token लिखता है, और हर नए token को पिछले सारे tokens की keys और values चाहिए। Cache नहीं, तो हर step पर सब दोबारा।",
+   "C": "दूसरा, KV cache। हर layer में पुरानी keys और values memory में रखो, और सिर्फ़ नए token की key, value जोड़ो। जैसे बही-खाते में total carry forward।",
+   "D": "[thoughtful] तीसरा, catch: memory। Qwen{क्वेन} three, eight billion में हर token की cache one forty-four KB। Thirty-two thousand tokens की एक chat, साढ़े चार GB। Eighty GB के GPU पर बस तेरह chats।",
+   "E": "चौथा, fix। Grouped-query attention: thirty-two query heads, पर K V के सिर्फ़ eight, cache चार गुना छोटा। और paged attention, waste को sixty-eighty percent से four percent से नीचे लाता है।",
+   "F": "[curious] ऐसे company-wise 282{two-hundred-eighty-two} real interview questions, answers के साथ चाहिए? Comment करो, REAL, link सीधा DM में।"
+  }
+ },
+ "hook_type": "company_specific",
+ "company": "Netflix",
+ "company_source": "https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected",
+ "template": "interview_concept",
+ "look": "notebook (look kit)",
+ "keyword": "REAL",
+ "note": "Concept answer (q190 was the OpenAI implementation round). 144 KiB/token = 2 x 36 layers x 8 KV heads x 128 x 2 bytes (Qwen3-8B, bf16); 32,768 tokens = 4.83 GB; weights 8.2B x 2 B = 16.4 GB; (80-16.4)/4.83 = 13.2 chats; without GQA (32 KV heads) 19.3 GB/chat = 3.3 chats. 80 GB GPU is an example size. vLLM: existing systems waste 60-80%, PagedAttention under 4%. CTA: 282 real questions (Rs 299 page) via DM flow REAL.",
+ "sources": [
+  "https://prachub.com/interview-experiences/netflix-machine-learning-engineer-interview-experience-ml-fundamentals-plus-a-production-pr-review-rejected",
+  "https://huggingface.co/docs/transformers/main/en/cache_explanation",
+  "https://huggingface.co/Qwen/Qwen3-8B",
+  "https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json",
+  "https://vllm.ai/blog/2023-06-20-vllm"
+ ]
+}

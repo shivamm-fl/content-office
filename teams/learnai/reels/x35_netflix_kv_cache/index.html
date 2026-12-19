@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Netflix interview: what is a KV cache</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .bar { position: absolute; height: 40px; transform-origin: 0 50%; border-radius: 4px; }
+      .cell { position: absolute; width: 104px; height: 52px; border: 3px solid var(--ink); border-radius: 4px; font: 400 26px/46px "IBM Plex Mono", monospace; text-align: center; color: var(--ink); background: #fff; }
+      .sq { position: absolute; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 3px; background: #fff; }
+      .chip { position: absolute; border: 3px solid var(--ink); border-radius: 8px; padding: 6px 16px; font: 400 34px/1.2 "IBM Plex Mono", monospace; color: var(--ink); background: #fff; white-space: nowrap; text-align: center; }
+      .box { position: absolute; border: 4px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; color: var(--ink); }
+      .num { position: absolute; font: 700 46px/1 "Caveat", cursive; color: var(--verm); }
+      .code { position: absolute; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="59.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div>
+      <div class="stop" id="p5"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="59.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="59.5" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="59.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "notebook", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, CARD, T, a, mk, px, svg, hidden, show, hide, draw, drawAll, grow, stamp, lab, serif, mono, S, st, DR, tick, cross, go, count } = P;
+      const chip = (host, x, y, w, text, css) => mk("chip", host, px(Object.assign({ left: x, top: y, width: w }, css || {})), text);
+      const box = (host, x, y, w, hh, text, size, c) => mk("box", host, px({ left: x, top: y, width: w, height: hh, font: `700 ${size || 44}px/${hh - 8}px "Caveat", cursive`, borderColor: c || INK, color: c || INK }), text);
+      const num = (host, n, x, y) => mk("num", host, px({ left: x, top: y }), n);
+      const sq = (host, x, y, s, c, fill) => mk("a", host, px({ left: x, top: y, width: s, height: s, border: "3px solid " + (c || INK), borderRadius: "6px", background: fill || "#fff" }));
+      const line = (host, x1, y1, x2, y2, t, c, w) => { const L = Math.min(x1, x2) - 10, Tp = Math.min(y1, y2) - 10; const s = svg(host, L, Tp, Math.abs(x2 - x1) + 20, Math.abs(y2 - y1) + 20,
+        `<path ${DR} d="M${x1 - L},${y1 - Tp} L${x2 - L},${y2 - Tp}" ${st(w || 3, c || INK)}/>`); drawAll(s, t, 0.35); return s; };
+
+      // ================= A: the question, 4 points promised =================
+      {
+        const h = S(0);
+        lab(h, "Netflix · AI engineer phone screen", 72, 252, "", { fontSize: 34 });
+        serif(h, "\u201cWhat is a", 72, 330, 120);
+        serif(h, "KV cache?\u201d", 72, 460, 150, { color: VERM });
+        const rows = ["30 min", "3 ML questions", "this was #1"].map((t, i) => mono(h, t, 72, 680 + i * 70, 40, i === 2 ? { color: VERM } : {}));
+        show(rows, W("A", "phone") - 0.1, { st: 0.25, y: 6 });
+        const s4 = ["01 problem", "02 the cache", "03 memory", "04 the fix"].map((t, i) => chip(h, 72 + i * 236, 1000, 216, t));
+        show(s4, W("A", "points") - 0.3, { st: 0.12, y: 8 });
+      }
+
+      // ================= B: problem: one token at a time; each new token needs K,V of all past tokens; recomputed every step =================
+      {
+        const h = S(1); go(1, ST.B - 0.2);
+        num(h, "01", 72, 262); serif(h, "The problem", 150, 250, 100);
+        const words = ["The", "cat", "sat", "on", "the"];
+        const tk = words.map((w, i) => box(h, 72 + i * 150, 420, 130, 90, w, 44));
+        show(tk, W("B", "token") - 0.3, { st: 0.08, y: 8 });
+        const nw = box(h, 822, 420, 186, 90, "mat ?", 46, VERM); show(nw, W("B", "naye") - 0.2, { y: 8 });
+        for (let i = 0; i < 5; i++) line(h, 915, 420, 137 + i * 150, 515, W("B", "naye") + 0.3 + i * 0.06, VERM, 3);
+        const kv = lab(h, "needs keys + values of ALL past tokens", 72, 560, "", { fontSize: 38, color: INK }); show(kv, W("B", "keys") - 0.2);
+        const nc = lab(h, "no cache: recompute them every step", 72, 660, "verm", { fontSize: 36 }); show(nc, W("B", "cache") - 0.2);
+        const g = [];
+        for (let r = 0; r < 5; r++) { const l = mono(h, "step " + (r + 1), 72, 740 + r * 72, 30); g.push(l); for (let c = 0; c <= r; c++) g.push(sq(h, 250 + c * 70, 734 + r * 72, 54, INK, c < r ? "rgba(212,72,44,.18)" : "#fff")); }
+        show(g, W("B", "step") - 0.2, { st: 0.03, y: 0 });
+        stamp(h, "same work, again and again", 520, 1000, -3, W("B", "dobara") - 0.1, 42);
+      }
+
+      // ================= C: KV cache per layer: store past K,V; new token: compute k,v, append, attend. Ledger carry-forward =================
+      {
+        const h = S(2); go(2, ST.C - 0.2);
+        num(h, "02", 72, 262); serif(h, "The KV cache", 150, 250, 100);
+        const rows = [];
+        for (let l = 0; l < 3; l++) {
+          rows.push(mono(h, "layer " + (l + 1), 72, 420 + l * 110, 32));
+          for (let c = 0; c < 5; c++) rows.push(sq(h, 260 + c * 80, 405 + l * 110, 64, INK2, "rgba(0,0,0,.06)"));
+        }
+        show(rows, W("C", "layer") - 0.2, { st: 0.02, y: 0 });
+        const st1 = lab(h, "K, V of past tokens: stored", 72, 750, "", { fontSize: 36 }); show(st1, W("C", "memory") - 0.2);
+        const nn = []; for (let l = 0; l < 3; l++) nn.push(sq(h, 660, 405 + l * 110, 64, VERM, "rgba(212,72,44,.25)"));
+        show(nn, W("C", "jodo") - 0.3, { st: 0.08, y: -10 });
+        const ad = lab(h, "\u2190 only the new token is computed", 740, 520, "verm", { fontSize: 32 }); show(ad, W("C", "value") - 0.2);
+        const card = mk("card", h, px({ left: 72, top: 830, width: 936, height: 300 }));
+        const t0 = lab(h, "like a ledger", 104, 850, "", { fontSize: 34 });
+        const l1 = mono(h, "balance b/f    \u20b9 12,400", 104, 910, 36), l2 = mono(h, "+ today        \u20b9    350", 104, 970, 36, { color: VERM }), l3 = mono(h, "= balance      \u20b9 12,750", 104, 1040, 36);
+        show([card, t0], W("C", "bahi-khaate") - 0.3, { y: 8 }); show([l1, l2, l3], W("C", "carry") - 0.2, { st: 0.2, y: 6 });
+      }
+
+      // ================= D: memory: 144 KB/token (Qwen3-8B), 4.5 GB per 32k chat, 80 GB GPU - 16 GB weights = 13 chats =================
+      {
+        const h = S(3); go(3, ST.D - 0.2);
+        num(h, "03", 72, 262); serif(h, "The catch: memory", 150, 250, 100);
+        const f1 = mono(h, "Qwen3-8B: 2 \u00d7 36 layers \u00d7 8 KV heads", 72, 400, 34), f2 = mono(h, "         \u00d7 128 dims \u00d7 2 bytes", 72, 450, 34);
+        show([f1, f2], W("D", "qwen") - 0.2, { st: 0.2, y: 6 });
+        const pt = serif(h, "= 144 KB per token", 72, 520, 76, { color: VERM }); show(pt, W("D", "forty-four") - 0.3, { y: 8 });
+        const ch = serif(h, "32,000-token chat = 4.5 GB", 72, 630, 64); show(ch, W("D", "chat") - 0.3, { y: 8 });
+        const gl = lab(h, "one 80 GB GPU", 72, 780, "", { fontSize: 36 }); show(gl, W("D", "eighty") - 0.3);
+        const gpu = mk("a", h, px({ left: 72, top: 840, width: 936, height: 130, border: "4px solid " + INK, borderRadius: "10px", background: "#fff" })); show(gpu, W("D", "eighty") - 0.2);
+        const wt = mk("a", h, px({ left: 76, top: 844, width: 187, height: 122, background: INK, color: "#fff", font: '700 34px/122px "Caveat", cursive', textAlign: "center" }), "model 16 GB");
+        show(wt, W("D", "eighty") + 0.4, { y: 0 });
+        const cs = []; for (let i = 0; i < 13; i++) cs.push(mk("a", h, px({ left: 270 + i * 56, top: 850, width: 50, height: 110, background: "rgba(212,72,44,.35)", border: "2px solid " + VERM, borderRadius: "4px" })));
+        show(cs, W("D", "terah") - 0.5, { st: 0.04, y: 0 });
+        const tl13 = lab(h, "13 chats. that is all.", 72, 1010, "verm", { fontSize: 44 }); show(tl13, W("D", "chats") - 0.2);
+        stamp(h, "the cache fills the GPU, not the model", 120, 1100, -2, W("D", "chats") + 0.4, 40);
+      }
+
+      // ================= E: fix: GQA 32 Q heads share 8 KV heads -> 4x smaller (else 3 chats); PagedAttention 60-80% waste -> under 4% =================
+      {
+        const h = S(4); go(4, ST.E - 0.2);
+        num(h, "04", 72, 262); serif(h, "The fix", 150, 250, 100);
+        const gq = lab(h, "grouped-query attention", 72, 380, "", { fontSize: 38, color: INK }); show(gq, W("E", "grouped-query") - 0.2);
+        const qd = []; for (let i = 0; i < 32; i++) qd.push(mk("a", h, px({ left: 76 + i * 29, top: 450, width: 22, height: 22, borderRadius: "11px", background: INK })));
+        show(qd, W("E", "thirty-two") - 0.3, { st: 0.01, y: 0 });
+        const ql = mono(h, "32 query heads", 72, 485, 28); show(ql, W("E", "thirty-two") - 0.1);
+        const kd = []; for (let i = 0; i < 8; i++) kd.push(sq(h, 80 + i * 116, 560, 80, VERM, "rgba(212,72,44,.25)"));
+        show(kd, W("E", "eight") - 0.3, { st: 0.05, y: 8 });
+        const kl = mono(h, "8 K/V heads (each shared by 4 query heads)", 72, 655, 28, { color: VERM }); show(kl, W("E", "eight"));
+        const sm = lab(h, "cache 4\u00d7 smaller", 72, 710, "verm", { fontSize: 44 }); show(sm, W("E", "chhota") - 0.3);
+        const wo = mono(h, "without it: 19 GB/chat \u2192 3 chats", 520, 722, 28); show(wo, W("E", "chhota") + 0.5);
+        const pa = lab(h, "PagedAttention (vLLM): cache in small blocks", 72, 820, "", { fontSize: 36, color: INK }); show(pa, W("E", "paged") - 0.2);
+        const bl = []; for (let i = 0; i < 16; i++) bl.push(sq(h, 72 + i * 58, 880, 48, INK2, "rgba(0,0,0,.06)")); show(bl, W("E", "paged") + 0.2, { st: 0.02, y: 0 });
+        const b1l = mono(h, "wasted before", 72, 970, 28), b2l = mono(h, "with paging", 72, 1050, 28);
+        const b1 = mk("bar", h, px({ left: 360, top: 978, width: 520, background: VERM })); const b1t = mono(h, "60\u201380%", 895, 965, 32, { color: VERM });
+        const b2 = mk("bar", h, px({ left: 360, top: 1058, width: 28, background: INK })); const b2t = mono(h, "< 4%", 400, 1045, 32);
+        show(b1l, W("E", "sixty-eighty") - 0.3); grow(b1, W("E", "sixty-eighty") - 0.1, 0.6); show(b1t, W("E", "percent") - 0.1);
+        show(b2l, W("E", "four") - 0.3); grow(b2, W("E", "four") - 0.1, 0.4); show(b2t, W("E", "neeche") - 0.2);
+      }
+
+      // ================= F: CTA: 282 real company-wise questions with answers; comment REAL =================
+      {
+        const h = S(5); go(5, ST.F - 0.2);
+        serif(h, "282 real", 72, 254, 130, { color: VERM });
+        serif(h, "interview questions", 72, 390, 100);
+        const sub = lab(h, "company-wise \u00b7 with answers \u00b7 AI engineer + FDE", 72, 520, "", { fontSize: 34 }); show(sub, W("F", "answers") - 0.2);
+        const C = [["Netflix", "netflix"], ["OpenAI", "openai"], ["Anthropic", "anthropic"], ["Google", "google"]];
+        C.forEach(([t, k], i) => { const c = chip(h, 72 + (i % 2) * 470, 620 + Math.floor(i / 2) * 100, 440, t); show(c, W("F", "company-wise") + i * 0.15, { y: 8 }); });
+        const cm = lab(h, "comment", 72, 880, "", { fontSize: 46, color: INK }); show(cm, W("F", "comment") - 0.15);
+        stamp(h, "REAL", 72, 940, -3, W("F", "real", 1) - 0.15, 120);
+        const dm = serif(h, "link seedha DM mein", 72, 1110, 90, { color: VERM }); show(dm, W("F", "link") - 0.2, { y: 8 });
+      }
+
+      // ================= persistent CTA strip (owner 2026-12-19: on screen the whole reel) =================
+      {
+        const root = document.getElementById("root");
+        const bar = mk("a", root, px({ left: 72, top: 1500, width: 936, height: 104, background: INK, borderRadius: "52px", zIndex: 50,
+          display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", padding: "0 30px", boxSizing: "border-box", font: '600 30px/1 "IBM Plex Sans", sans-serif', color: "#fff" }),
+          'Comment <span style="background:#ffd166;color:#1d1a16;padding:8px 18px;border-radius:10px;font-weight:800;letter-spacing:.04em">REAL</span> \u2192 282 interview Qs + answers in DM');
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
