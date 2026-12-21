@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>AI engineer interview: 282 real questions</title>
+    <!-- Look kit (swiss): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <style>
+      .seg { position: absolute; top: 300px; width: 108px; height: 8px; background: rgba(14,14,14,.12); }
+      .seg.done { background: rgba(14,14,14,.55); } .seg.on { background: var(--verm); }
+      .qrow { position: absolute; left: 72px; width: 936px; display: flex; gap: 22px; align-items: baseline; }
+      .qrow b { flex: 0 0 auto; width: 74px; font: 500 28px/1 "IBM Plex Mono", monospace; color: var(--verm); }
+      .qrow span { font: 500 37px/1.2 "Inter", sans-serif; letter-spacing: -.015em; color: var(--ink); }
+      .ghost { position: absolute; right: 40px; top: 860px; font: 600 400px/1 "Inter", sans-serif; letter-spacing: -.06em; color: rgba(14,14,14,.06); }
+      .idx { position: absolute; left: 72px; width: 936px; height: 74px; border-top: 2px solid var(--ink); display: flex; align-items: center; gap: 26px; }
+      .idx b { font: 500 28px/1 "IBM Plex Mono", monospace; color: var(--verm); width: 50px; }
+      .idx span { font: 600 42px/1 "Inter", sans-serif; letter-spacing: -.03em; }
+      .idx i { margin-left: auto; font: 500 26px/1 "IBM Plex Mono", monospace; font-style: normal; color: var(--muted); }
+      .blk { position: absolute; background: var(--ink); color: var(--paper); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div><div class="stop" id="p9"></div><div class="stop" id="p10"></div>
+      <div id="handle"></div>
+      <div id="prog"><div id="progfill"></div></div>
+      <div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="37.0" data-track-index="20" data-volume="1"></audio>
+      <audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="37.0" data-track-index="21" data-volume="1"></audio>
+      <audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="37.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>
+      const P = Look({ look: "swiss", handle: "@ai.learnvora" });
+      const { tl, ST, W, E, INK, INK2, VERM, mk, px, show, hide, grow, stamp, lab, serif, mono, S, go, count } = P;
+      const SEC = [{"t": "OpenAI", "n": 21, "rows": [[1, "How do you know your AI system actually works?", "FDE"], [2, "Design RAG over a customer's private data", "FDE"], [3, "LLM pipeline is slow. Diagnose the latency", "FDE"], [4, "Design ChatGPT", "AI Eng"], [5, "Adapt a model to one specific domain", "AI Eng"], [6, "What would make you delay a big launch?", "AI Eng"]]}, {"t": "Anthropic", "n": 19, "rows": [[7, "Long task keeps timing out. Make it reliable", "FDE"], [8, "Huge document: manage context and memory", "FDE"], [9, "Design a batch inference API on GPUs", "AI Eng"], [10, "Confident but wrong on sensitive topics. Fix it", "AI Eng"], [11, "Loss spikes in a 100B model. Debug it", "AI Eng"], [12, "Why Anthropic? Why not OpenAI?", "AI Eng"]]}, {"t": "Google", "n": 6, "rows": [[13, "Design an enterprise RAG system", "AI Eng"], [14, "System instructions vs prompt injection", "AI Eng"], [15, "What does perplexity really tell you?", "AI Eng"], [16, "KL divergence: why does training use it?", "AI Eng"], [17, "SFT vs reward-based vs DPO vs GRPO", "AI Eng"], [18, "Catch reward hacking in post-training", "AI Eng"]]}, {"t": "Amazon", "n": 12, "rows": [[19, "Prompting vs fine-tuning vs LoRA?", "AI Eng"], [20, "RAG answering from outdated docs. Detect it", "AI Eng"], [21, "Attention is O(n²). How to cut it?", "AI Eng"], [22, "Temperature, top-k, top-p: what changes?", "AI Eng"], [23, "Q, K, V in BERT vs GPT", "AI Eng"], [24, "Walk me through your RAG project", "AI Eng"]]}, {"t": "Microsoft", "n": 5, "rows": [[25, "How would you deal with hallucinations?", "AI Eng"], [26, "Write a groundedness scorer", "AI Eng"], [27, "Design an eval loop for an LLM app", "AI Eng"], [28, "RAG with citations over changing docs", "AI Eng"], [29, "Gateway to switch between models", "AI Eng"]]}, {"t": "Meta", "n": 8, "rows": [[30, "Multi-head attention from scratch", "AI Eng"], [31, "Implement beam search", "AI Eng"], [32, "Stop coding agents leaking private code", "AI Eng"], [33, "Design a chatbot: pretraining to serving", "AI Eng"], [34, "RLHF on a chat model that's already live", "AI Eng"], [35, "AI coding round: why is this test failing?", "AI Eng"]]}, {"t": "NVIDIA", "n": 8, "rows": [[36, "Write int8 quantisation from scratch", "AI Eng"], [37, "Quantisation vs pruning vs distillation", "AI Eng"], [38, "Weather-to-music agent: which tools?", "AI Eng"], [39, "Fine-tune without catastrophic forgetting", "AI Eng"], [40, "Sliding-window attention in C++", "AI Eng"], [41, "Train a trillion-parameter model. How?", "AI Eng"]]}, {"t": "Indian companies", "n": 39, "rows": [[42, "Tool call failed, agent says 'order placed'", "Swiggy"], [43, "Training loss turns NaN. Why?", "Meesho"], [44, "DPO vs PPO?", "Flipkart"], [45, "RAG vs fine-tuning: when which?", "Infosys"], [46, "What is LLM-as-judge?", "Swiggy"], [47, "Encoder-decoder vs decoder-only?", "Sarvam AI"]]}];
+      const SC = ["B", "C", "D", "E", "F", "G", "H", "I"], KEY = ["openai", "anthropic", "google", "amazon", "microsoft", "meta", "nvidia", "indian"], SAMPLE = {"q": "How do you stop your agent from hallucinating a successful order when the tool call failed?", "tag": "Swiggy · AI Engineer · reported Mar 2026", "ctx": "The scenario the candidate found most pointed: a tool errors out and the agent still tells the user the order went through.", "pts": ["The tool result is the source of truth, never the model", "Reply only from structured status + confirmation id", "Retries with idempotency keys; test with injected failures"]};
+
+      // ================= A: hook. Frame 0 already shows the whole promise: AI engineer interview, 50 questions, 8 sections =================
+      {
+        const h = S(0);
+        lab(h, "AI engineer interview", 72, 262, "", { fontSize: 40, color: INK });
+        const big = serif(h, "282", 54, 300, 330, { letterSpacing: "-.07em" });
+        const qq = serif(h, "real", 640, 380, 120);
+        const ss = lab(h, "questions · 46 companies", 646, 530, "", { fontSize: 32 });
+        const rows = SEC.map((s, i) => mk("idx", h, px({ top: 650 + i * 64 }), `<b>${String(i + 1).padStart(2, "0")}</b><span>${s.t}</span><i>${s.n} Q</i>`));
+        rows.push(mk("idx", h, px({ top: 650 + 8 * 64 }), `<b>+</b><span style="color:var(--ink2)">31 more companies</span><i>164 Q</i>`));
+        mk("a", h, px({ left: 72, top: 1226, width: 936, height: 2, background: INK }));
+        tl.fromTo(big, { scale: 1.04, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.6, ease: E }, 0);
+        // the rows are on screen from frame 0; on "sections" each one gets an accent tick in turn
+        rows.forEach((r, i) => tl.fromTo(r.querySelector("b"), { color: VERM }, { color: INK, duration: 0.15, ease: "none", immediateRender: false }, W("A", "companies") + i * 0.07));
+        tl.to(big, { color: VERM, duration: 0.2, ease: "none" }, W("A", "282") - 0.05);
+      }
+
+      // ================= B-I: one page per section; the questions arrive with the section's name =================
+      SEC.forEach((s, i) => {
+        const h = S(i + 1), sc = SC[i], t0 = ST[sc];
+        go(i + 1, t0 - 0.25);
+        for (let k = 0; k < 8; k++) mk("seg" + (k < i ? " done" : k === i ? " on" : ""), h, px({ left: 72 + k * 118 }));
+        lab(h, `Company ${String(i + 1).padStart(2, "0")} / 08 · ${s.n} Q in the PDF`, 72, 248, "", { fontSize: 30, color: INK });
+        
+        mk("ghost", h, {}, String(i + 1).padStart(2, "0"));
+        const fs = s.t.length > 12 ? 100 : 128;
+        const tt = serif(h, s.t, 72, 338, fs, { width: 936 });
+        const two = false;
+        const y0 = 500;
+        let y = y0;
+        const rows = s.rows.map(([n, q, co]) => { const r = mk("qrow", h, px({ top: y }), `<b>Q${String(n).padStart(2, "0")}</b><span>${q} <em style="font:500 26px/1 'IBM Plex Mono',monospace;font-style:normal;color:var(--verm);white-space:nowrap">· ${co}</em></span>`); y += (q.length + co.length) > 34 ? 112 : 66; return r; });
+        show(tt, W(sc, KEY[i]) - 0.35, { y: 10, d: 0.4 });
+        show(rows, W(sc, KEY[i]) - 0.2, { y: 10, d: 0.35, st: 0.06 });
+      });
+
+      // ================= J: what every question comes with (the answers): one real card, Swiggy =================
+      {
+        const h = S(9); go(9, ST.J - 0.25);
+        lab(h, "Every question comes with", 72, 248, "", { fontSize: 30, color: VERM });
+        const qh = serif(h, "“" + SAMPLE.q + "”", 72, 300, 66, { width: 936 });
+        show(qh, W("J", "har") - 0.2, { y: 10 });
+        const r1 = mk("qrow", h, px({ top: 560 }), `<b>01</b><span><strong style="font-weight:600">The round</strong><br/><i style="font-style:normal;color:var(--ink2);font-size:31px">${SAMPLE.tag}</i></span>`);
+        const r2 = mk("qrow", h, px({ top: 690 }), `<b>02</b><span><strong style="font-weight:600">What happened</strong><br/><i style="font-style:normal;color:var(--ink2);font-size:31px">${SAMPLE.ctx}</i></span>`);
+        show(r1, W("J", "round") - 0.25, { y: 10 });
+        show(r2, W("J", "hua") - 0.3, { y: 10 });
+        const sc = mk("blk", h, px({ left: 72, top: 895, width: 936, height: 262 }), "");
+        const st1 = mk("a", h, Object.assign(px({ left: 104, top: 920 }), { font: '500 26px/1.2 "IBM Plex Mono", monospace', color: "#f1efe9", opacity: .7 }), "03 · A STRONG ANSWER COVERS");
+        const st2 = mk("a", h, Object.assign(px({ left: 104, top: 964, width: 880 }), { font: '500 31px/1.45 "Inter", sans-serif', color: "#f1efe9" }), SAMPLE.pts.map((p) => "→ " + p).join("<br/>"));
+        show([sc, st1, st2], W("J", "strong") - 0.3, { y: 10, st: 0.08 });
+      }
+
+      // ================= K: follow + comment REAL; free 20-question PDF + all 282 with answers, link in the DM =================
+      {
+        const h = S(10); go(10, ST.K - 0.25);
+        const fl = lab(h, "Follow", 72, 262, "", { fontSize: 40, color: INK });
+        const fh = serif(h, "@ai.learnvora", 72, 312, 88, { color: INK });
+        show([fl, fh], W("K", "follow") - 0.15, { st: 0.06, y: 10 });
+        const cl = lab(h, "Comment", 72, 432, "", { fontSize: 40, color: INK }); show(cl, W("K", "comment") - 0.15);
+        const kb = mk("blk", h, px({ left: 72, top: 482, width: 330, height: 140 })); show(kb, W("K", "real") - 0.3, { y: 0, d: 0.3 });
+        const kw = mk("a", h, Object.assign(px({ left: 100, top: 508 }), { font: '600 92px/1 "Inter", sans-serif', letterSpacing: "-.04em", color: "#f1efe9" }), "REAL");
+        show(kw, W("K", "real") - 0.2, { y: 0, d: 0.3 });
+        const c2 = mk("a", h, px({ left: 72, top: 664, width: 560, height: 315, background: "url(assets/kit_cover_16x9.png) 0 0 / 560px 315px no-repeat", boxShadow: "0 24px 40px -24px rgba(0,0,0,.5)" }));
+        const n2 = serif(h, "All 282", 664, 690, 84, { color: INK });
+        const l2 = lab(h, "real questions", 668, 800, "", { fontSize: 34, color: INK });
+        const l3 = serif(h, "with answers", 664, 850, 64, { color: VERM });
+        show(c2, W("K", "282") - 0.2, { y: 30, d: 0.5 });
+        show([n2, l2], W("K", "282") - 0.1, { y: 10, st: 0.08 });
+        show(l3, W("K", "answers") - 0.15, { y: 10 });
+        const d1 = lab(h, "Link seedha", 72, 1030, "", { fontSize: 40, color: INK }), d2 = serif(h, "DM mein.", 72, 1074, 130, { color: VERM });
+        show([d1, d2], W("K", "link") - 0.15, { st: 0.1, y: 10 });
+      }
+
+      // ================= persistent CTA strip (owner 2026-12-21: comment CTA on screen the whole reel, like x35) =================
+      {
+        const root = document.getElementById("root");
+        mk("a", root, px({ left: 72, top: 1500, width: 936, height: 104, background: INK, borderRadius: "52px", zIndex: 50,
+          display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", padding: "0 24px", whiteSpace: "nowrap", boxSizing: "border-box", font: '600 27px/1 "Inter", sans-serif', color: "#fff" }),
+          'Follow + comment <span style="background:#ffd166;color:#1d1a16;padding:8px 18px;border-radius:10px;font-weight:800;letter-spacing:.04em">REAL</span> → 282 interview Qs + answers in DM');
+      }
+
+      P.finish();
+    </script>
+  </body>
+</html>
