@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Expected CTC? Three levels of the answer</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="40.0" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="40.0" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="40.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x59", "slug": "x59_expected_ctc_levels", "look": "notebook", "kind": "levels", "title": "Expected CTC? Three levels of the answer", "co": "HR round", "rd": "salary question", "q": "“What is your expected CTC?”", "you": "“Current CTC plus 30%, please.”", "stamp": "LOW OFFER", "final": "BETTER OFFER", "l1": ["the mistake", "Current salary + a percentage.", "Level one: current salary पर percent जोड़ना। अगर current ही कम है, तो नई भी कम रहेगी।", "A low salary follows you to the next job."], "l2": ["better", "A range for this role, city and experience.", "Level two: इस role, city और experience का market range देखो, और range बोलो।"], "l3": ["Ask first: “What is the budget for this role?”", "Give a range, and accept its lowest number.", "Ask for fixed and variable separately."], "l3v": "Level three: पहले पूछो, इस role का budget क्या है? फिर ऐसा range दो जिसका सबसे छोटा number भी तुम्हें मंज़ूर हो। और fixed कितना, variable कितना, अलग पूछो।", "l3name": "what to say", "words": ["current", "low"]});</script>
+  </body>
+</html>

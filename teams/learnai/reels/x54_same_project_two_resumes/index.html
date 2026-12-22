@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Same project, two resumes</title>
+    <!-- Look kit (paper): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="42.0" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="42.0" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="42.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x54", "slug": "x54_same_project_two_resumes", "look": "paper", "kind": "list", "title": "Same project, two resumes", "kicker": "Same project, two resumes", "head": "Which one gets questions you can answer?", "idx_right": "", "index": ["The project name", "What you built", "How you built it", "The result"], "pages": [["The project name", "line 1 · example", "पहली line, नाम। RAG{रैग} Chatbot मत लिखो। लिखो, ये किसका काम आसान करता है।", ["vs", "RAG Chatbot", "Refund-policy assistant for a support team"]], ["What you built", "line 2 · example", "दूसरी, क्या बनाया। Tools की list नहीं, user को क्या मिला, वो लिखो।", ["vs", "Used LangChain, FAISS and OpenAI", "Agents ask in Hindi or English and get the exact policy clause"]], ["How you built it", "line 3 · example", "तीसरी, कैसे बनाया। एक decision लिखो, और उसकी वजह।", ["vs", "Implemented a vector database", "Keyword + vector search, because policy codes were being missed"]], ["The result", "line 4 · example", "चौथी, result। बिना number के मत छोड़ो, और number वही जो सच में नापा हो।", ["vs", "Gave accurate answers", "Right clause found for X of 100 test questions (put your real number)"]], ["Why it works", "what the interviewer sees", "[thoughtful] दूसरा वाला इसलिए अच्छा है, क्योंकि interviewer वही पूछेगा जो तुमने लिखा है, और उसका जवाब तुम्हारे पास है।", ["flow", ["Who has the problem", "What they get", "One decision, with a reason", "A number you measured"]]]]});</script>
+  </body>
+</html>

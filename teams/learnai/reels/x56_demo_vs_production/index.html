@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Is your AI project a demo or production? 8 checks</title>
+    <!-- Look kit (newsprint): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="48.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div><div class="stop" id="p9"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="48.0" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="48.0" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="48.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x56", "slug": "x56_demo_vs_production", "look": "newsprint", "kind": "list", "title": "Is your AI project a demo or production? 8 checks", "kicker": "Your AI project", "head": "Demo or production? 8 checks", "idx_right": "", "index": ["A test set", "Sources shown", "Logs", "Timeouts and retries", "A backup model", "Cost per request", "Prompt injection", "“I don't know”"], "pages": [["A test set", "check 1", "पहला, test set। बिना इसके पता नहीं चलेगा कि change से सुधरा या बिगड़ा।", ["vs", "I tried a few questions", "Real questions with known answers, run on each change"]], ["Sources shown", "check 2", "दूसरा, हर answer के साथ source दिखे, कि ये कहाँ से आया।", ["vs", "The answer, nothing else", "The answer and the page it came from"]], ["Logs", "check 3", "तीसरा, logs। गलत answer आया, तो पता चले क्यों।", ["vs", "“It gave a wrong answer once”", "Prompt, retrieved text and output saved per request"]], ["Timeouts and retries", "check 4", "चौथा, timeout और retry। API अटकेगी ज़रूर।", ["vs", "The screen just hangs", "Time limit, a few spaced retries, then a clear message"]], ["A backup model", "check 5", "पाँचवाँ, backup model। एक provider down हो, तो दूसरा संभाल ले।", ["vs", "Provider down, app down", "Second model takes over"]], ["Cost per request", "check 6", "छठा, एक request का खर्चा कितना है, ये पता हो।", ["vs", "A surprise bill at month end", "Tokens and cost logged, with a limit per user"]], ["Prompt injection", "check 7", "सातवाँ, prompt injection। Document के अंदर लिखा order, model माने नहीं।", ["vs", "Any text can give orders", "Documents are treated as data; risky actions need approval"]], ["I don't know", "check 8", "और आठवाँ, जब पता ना हो, तो model मना करे।", ["vs", "Always answers, even when wrong", "Says “not in the documents”"]]]});</script>
+  </body>
+</html>

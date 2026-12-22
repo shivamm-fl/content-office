@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>AI system design round: 8 systems to prepare</title>
+    <!-- Look kit (blueprint): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="48.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div class="stop" id="p8"></div><div class="stop" id="p9"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="48.5" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="48.5" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="48.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x51", "slug": "x51_ai_design_round_8", "look": "blueprint", "kind": "list", "title": "AI system design round: 8 systems to prepare", "kicker": "AI system design round", "head": "8 systems to prepare", "idx_right": "", "index": ["RAG on private docs", "ChatGPT", "Batch inference API", "Model gateway", "Eval platform", "Harmful content filter", "Cancellation agent", "Enterprise search"], "idx_tags": ["OpenAI", "OpenAI", "Anthropic", "Microsoft", "Microsoft", "Databricks", "Sierra", "Atlassian"], "pages": [["RAG on private docs", "asked at OpenAI", "पहला, private documents पर RAG{रैग}। Permission check search के अंदर।", ["flow", ["Question + user's permissions", "Search only allowed documents", "Rerank the best few", "Answer with citations"]]], ["ChatGPT", "asked at OpenAI", "दूसरा, ChatGPT। असली दिक्कत GPU की capacity है।", ["flow", ["Message + chat history", "Fit it into the context window", "Queue, then batch on GPUs", "Stream tokens back"]]], ["Batch inference API", "asked at Anthropic", "तीसरा, batch inference API। Queue, फिर scheduler।", ["flow", ["Submit a job, get an id", "Queue", "Group by model and length", "GPU workers", "Fetch the results"]]], ["Model gateway", "asked at Microsoft", "चौथा, model gateway। एक model गिरे, तो दूसरा संभाले।", ["flow", ["One API for every team", "Auth and quotas", "Choose a model", "Fall back if it fails"]]], ["Eval platform", "asked at Microsoft", "पाँचवाँ, eval platform। ख़राब version release ही ना हो।", ["flow", ["Prompt or model changes", "Run the test set", "Compare with the last version", "Release or block"]]], ["Harmful content filter", "asked at Databricks", "छठा, harmful content filter। पहले सस्ता model, फिर बड़ा।", ["flow", ["Prompt or reply", "Small fast classifier", "Unsure? Larger model", "Allow, block or cut the stream"]]], ["Cancellation agent", "asked at Sierra", "सातवाँ, cancellation agent। Cancel का फ़ैसला code में, prompt में नहीं।", ["flow", ["Verify the user", "Find the subscription", "Policy check, in code", "Cancel and confirm"]]], ["Enterprise search", "asked at Atlassian", "और आठवाँ, enterprise search। AI answer तभी, जब भरोसा हो।", ["flow", ["Keyword + semantic search", "Permission filter", "Rank the results", "AI answer only if confident"]]]]});</script>
+  </body>
+</html>

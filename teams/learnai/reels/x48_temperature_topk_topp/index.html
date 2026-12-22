@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Temperature, top-k, top-p in one minute</title>
+    <!-- Look kit (swiss): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="45.5" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="45.5" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="45.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x48", "slug": "x48_temperature_topk_topp", "look": "swiss", "kind": "sampling", "title": "Temperature, top-k, top-p in one minute", "pages": [["The model gives odds", "step 1", "LLM अगले हर possible word को एक probability देता है।", "base"], ["Temperature", "changes the shape", "Temperature कम करो, तो ऊपर वाला word और मज़बूत। ज़्यादा करो, तो सब बराबर होने लगते हैं।", "temp"], ["Top-k", "fixed count", "Top-k बोलता है, सिर्फ़ ऊपर के k words रखो। यहाँ k तीन है, बाकी सब बाहर।", "topk"], ["Top-p", "adds up to p", "Top-p बोलता है, ऊपर से जोड़ते जाओ, जब तक total p ना हो जाए। Model sure है, तो कम words बचेंगे।", "topp"], ["Even at temperature 0", "the follow-up", "[thoughtful] और follow-up: temperature zero पर भी answer कभी-कभी बदल सकता है, GPU की batching और rounding की वजह से।", "zero"]]});</script>
+  </body>
+</html>

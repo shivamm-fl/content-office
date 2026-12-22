@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Your GenAI project will be grilled: 10 real questions</title>
+    <!-- Look kit (swiss): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="46.0" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div class="stop" id="p7"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="46.0" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="46.0" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="46.0" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x45", "slug": "x45_resume_project_grilling", "look": "swiss", "kind": "list", "title": "Your GenAI project will be grilled: 10 real questions", "kicker": "GenAI project on your resume?", "head": "10 questions to prepare", "idx_right": "", "index": ["Architecture", "Retrieval", "The model", "Evaluation", "Failure and scale"], "idx_n": "2 Q", "pages": [["Architecture", "questions 1 and 2", "पहला, architecture। पूरा flow समझाओ, और यही design क्यों?", ["qs", [["Infosys", "Walk through the architecture of a GenAI project from your resume."], ["Harvey", "Why that architecture over alternatives?"]]]], ["Retrieval", "questions 3 and 4", "दूसरा, retrieval। यही chunking क्यों, दूसरा method क्यों नहीं?", ["qs", [["OpenAI", "Why this chunking strategy?"], ["OpenAI", "Why did you not use another retrieval method?"]]]], ["The model", "questions 5 and 6", "तीसरा, model। Llama ही क्यों, और resume में QLoRA लिखा है, तो समझाओ।", ["qs", [["Infosys", "Why did you choose a specific model such as Llama 3.2?"], ["Meesho", "How do PEFT and QLoRA work?"]]]], ["Evaluation", "questions 7 and 8", "चौथा, evaluation। कैसे पता कि ये सच में अच्छा चल रहा है?", ["qs", [["Amazon", "How did you evaluate your RAG project?"], ["OpenAI", "How do you know your AI system is actually working well?"]]]], ["Failure and scale", "questions 9 and 10", "पाँचवाँ, failure। क्या टूटा था, और data सौ गुना हो जाए तो?", ["qs", [["Amazon", "What went wrong?"], ["OpenAI", "How would the design change at 100x the data?"]]]], ["How to answer", "say it in this order", "[thoughtful] जवाब इसी order में दो: problem, design, जो option छोड़ा, नतीजा, और एक चीज़ जो टूटी।", ["flow", ["Problem and user", "Your design", "The option you rejected", "Result, and how you measured it", "One thing that broke"]]]]});</script>
+  </body>
+</html>

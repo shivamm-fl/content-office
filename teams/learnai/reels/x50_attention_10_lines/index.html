@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi" data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"hi","options":[{"value":"hi","label":"Hindi (Hinglish)"}]},
+  {"id":"voiceSrc","type":"string","label":"Voice track","default":"audio/hi/voice.wav"},
+  {"id":"bedSrc","type":"string","label":"Music bed (ducked)","default":"audio/hi/bed.wav"},
+  {"id":"sfxSrc","type":"string","label":"SFX track","default":"audio/hi/sfx.wav"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Attention from scratch in 10 lines</title>
+    <!-- Look kit (notebook): built on the principles of unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="data.js"></script>
+    <script src="kit/look.js"></script>
+    <script src="kit/batch.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="41.5" data-width="1080" data-height="1920">
+      <div class="stop" id="p0"></div><div class="stop" id="p1"></div><div class="stop" id="p2"></div><div class="stop" id="p3"></div><div class="stop" id="p4"></div><div class="stop" id="p5"></div><div class="stop" id="p6"></div><div id="handle"></div><div id="prog"><div id="progfill"></div></div><div id="caps"></div>
+      <audio id="voice" src="audio/hi/voice.wav" data-var-src="voiceSrc" data-start="0" data-duration="41.5" data-track-index="20" data-volume="1"></audio><audio id="bed" src="audio/hi/bed.wav" data-var-src="bedSrc" data-start="0" data-duration="41.5" data-track-index="21" data-volume="1"></audio><audio id="sfx" src="audio/hi/sfx.wav" data-var-src="sfxSrc" data-start="0" data-duration="41.5" data-track-index="22" data-volume="1"></audio>
+    </div>
+    <script>Batch({"id": "x50", "slug": "x50_attention_10_lines", "look": "notebook", "kind": "codewalk", "title": "Attention from scratch in 10 lines", "code": ["def attention(X, Wq, Wk, Wv):", "    Q, K, V = X @ Wq, X @ Wk, X @ Wv", "    d = Q.shape[-1]", "    S = Q @ K.T / np.sqrt(d)", "    m = np.triu(np.ones_like(S), 1)", "    S = np.where(m == 1, -np.inf, S)", "    S = S - S.max(-1, keepdims=True)", "    A = np.exp(S)", "    A = A / A.sum(-1, keepdims=True)", "    return A @ V"], "pages": [[[1, 1], "Make Q, K and V", "Q asks, K gets matched, V carries the content.", "पहले हर token से तीन चीज़ें बनाओ। Q पूछता है, K से match होता है, V में content है।"], [[2, 3], "Score every pair", "Divide by √d, or softmax becomes too sharp.", "फिर हर token का हर token से score निकालो, और root d से divide करो, वरना softmax बहुत sharp हो जाता है।"], [[4, 5], "Hide the future", "−inf becomes 0 after softmax.", "अब mask लगाओ, ताकि token आगे वाले words ना देख सके।"], [[6, 8], "Softmax", "Subtract the max first, so exp does not overflow.", "फिर softmax। पहले max घटाओ, वरना exponent overflow कर सकता है।"], [[9, 9], "Mix the values", "Weights × V = the new token vectors.", "आख़िर में weights को V से multiply करो। बस, यही attention है।"]]});</script>
+  </body>
+</html>
